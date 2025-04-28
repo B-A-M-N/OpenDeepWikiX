@@ -193,6 +193,35 @@ namespace KoalaWiki.Migrations
                     b.ToTable("DocumentFileItemSources");
                 });
 
+            modelBuilder.Entity("KoalaWiki.Entities.DocumentOverview", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DocumentId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("Title");
+
+                    b.ToTable("DocumentOverviews");
+                });
+
             modelBuilder.Entity("KoalaWiki.Entities.Warehouse", b =>
                 {
                     b.Property<string>("Id")
