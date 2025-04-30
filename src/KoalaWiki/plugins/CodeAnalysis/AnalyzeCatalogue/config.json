@@ -5,7 +5,31 @@
   "execution_settings": {
     "default": {
       "max_tokens": 32768,
-      "temperature": 0
+      "temperature": 0.5
+    },
+    "DeepSeek-V3": {
+      "max_tokens": 16384,
+      "temperature": 0.5
+    },
+    "gpt-4.1-mini": {
+      "max_tokens": 32768,
+      "temperature": 0.5
+    },
+    "gpt-4.1": {
+      "max_tokens": 32768,
+      "temperature": 0.5
+    },
+    "gpt-4o": {
+      "max_tokens": 16384,
+      "temperature": 0.5
+    },
+    "o4-mini": {
+      "max_tokens": 100000 ,
+      "temperature": 0.5
+    },
+    "o3-mini": {
+      "max_tokens": 100000 ,
+      "temperature": 0.5
     }
   },
   "input_variables": [
