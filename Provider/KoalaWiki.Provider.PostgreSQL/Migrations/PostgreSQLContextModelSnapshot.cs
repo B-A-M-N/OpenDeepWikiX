@@ -283,8 +283,17 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
                     b.Property<string>("Error")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("GitPassword")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GitUserName")
                         .HasColumnType("text");
 
                     b.Property<string>("Model")
