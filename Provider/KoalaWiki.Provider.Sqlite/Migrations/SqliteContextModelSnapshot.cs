@@ -70,6 +70,10 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Files")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("PromptToken")
                         .HasColumnType("INTEGER");
 
@@ -93,6 +97,8 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                     b.HasIndex("ChatShareMessageId");
 
                     b.HasIndex("Question");
+
+                    b.HasIndex("WarehouseId");
 
                     b.ToTable("ChatShareMessageItems");
                 });
