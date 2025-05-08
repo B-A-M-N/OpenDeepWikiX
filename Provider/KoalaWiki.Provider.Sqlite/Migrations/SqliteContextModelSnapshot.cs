@@ -383,6 +383,9 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                     b.Property<bool>("IsEmbedded")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsRecommended")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
