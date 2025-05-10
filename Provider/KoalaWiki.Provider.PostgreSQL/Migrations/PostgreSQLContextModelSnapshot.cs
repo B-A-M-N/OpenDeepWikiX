@@ -149,7 +149,7 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                     b.ToTable("Documents");
                 });
 
-            modelBuilder.Entity("KoalaWiki.Entities.DocumentCatalog", b =>
+            modelBuilder.Entity("KoalaWiki.Domains.DocumentCatalog", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -373,7 +373,6 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Branch")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
@@ -387,7 +386,6 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Error")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("GitPassword")
@@ -407,7 +405,6 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("OptimizedDirectoryStructure")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("OrganizationName")
@@ -415,18 +412,18 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Prompt")
-                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Readme")
                         .HasColumnType("text");
 
                     b.Property<byte>("Status")
                         .HasColumnType("smallint");
 
                     b.Property<string>("Type")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Version")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
