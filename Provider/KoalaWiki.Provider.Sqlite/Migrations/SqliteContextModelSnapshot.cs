@@ -103,7 +103,7 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                     b.ToTable("ChatShareMessageItems");
                 });
 
-            modelBuilder.Entity("KoalaWiki.Entities.Document", b =>
+            modelBuilder.Entity("KoalaWiki.Domains.Document", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -152,6 +152,10 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DependentFile")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -171,6 +175,10 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ParentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Url")
@@ -390,6 +398,10 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OptimizedDirectoryStructure")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
