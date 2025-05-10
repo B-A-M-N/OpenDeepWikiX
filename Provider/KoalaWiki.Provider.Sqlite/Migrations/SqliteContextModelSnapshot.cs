@@ -368,7 +368,6 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Branch")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
@@ -382,7 +381,6 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Error")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("GitPassword")
@@ -402,7 +400,6 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OptimizedDirectoryStructure")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OrganizationName")
@@ -410,18 +407,18 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Prompt")
-                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Readme")
                         .HasColumnType("TEXT");
 
                     b.Property<byte>("Status")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Type")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Version")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
