@@ -217,7 +217,7 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                     b.ToTable("DocumentCatalogs");
                 });
 
-            modelBuilder.Entity("KoalaWiki.Entities.DocumentCommitRecord", b =>
+            modelBuilder.Entity("KoalaWiki.Domains.DocumentCommitRecord", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -239,6 +239,10 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
 
                     b.Property<DateTime>("LastUpdate")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("WarehouseId")
                         .IsRequired()
