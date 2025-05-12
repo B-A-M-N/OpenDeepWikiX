@@ -212,7 +212,7 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                     b.ToTable("DocumentCatalogs");
                 });
 
-            modelBuilder.Entity("KoalaWiki.Entities.DocumentCommitRecord", b =>
+            modelBuilder.Entity("KoalaWiki.Domains.DocumentCommitRecord", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -233,6 +233,10 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("LastUpdate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("WarehouseId")
