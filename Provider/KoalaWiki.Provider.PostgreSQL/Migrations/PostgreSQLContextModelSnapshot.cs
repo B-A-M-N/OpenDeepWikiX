@@ -157,6 +157,9 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("DependentFile")
                         .IsRequired()
                         .HasColumnType("text");
@@ -170,6 +173,9 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Name")
@@ -199,6 +205,8 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("DucumentId");
+
+                    b.HasIndex("IsDeleted");
 
                     b.HasIndex("Name");
 

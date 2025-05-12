@@ -1,6 +1,7 @@
 ﻿using System.Text.RegularExpressions;
 using LibGit2Sharp;
 using Microsoft.SemanticKernel;
+using Newtonsoft.Json;
 
 namespace KoalaWiki.KoalaWarehouse;
 
@@ -9,7 +10,7 @@ public partial class DocumentsService
     /// <summary>
     /// 生成更新日志
     /// </summary>
-    public async Task<(string content, string committer)> GenerateUpdateLogAsync(string gitPath,
+    public async Task<List<CommitResultDto>> GenerateUpdateLogAsync(string gitPath,
         string readme, string gitRepositoryUrl, string branch, Kernel kernel)
     {
         // 读取git log
@@ -17,7 +18,6 @@ public partial class DocumentsService
 
         var log = repo.Commits
             .OrderByDescending(x => x.Committer.When)
-            // 只要最近的10条
             .Take(20)
             .OrderBy(x => x.Committer.When)
             .ToList();
@@ -47,6 +47,7 @@ public partial class DocumentsService
 
         var regex = new Regex(@"<changelog>(.*?)</changelog>",
             RegexOptions.Singleline);
+        
         var match = regex.Match(str);
 
         if (match.Success)
@@ -55,8 +56,17 @@ public partial class DocumentsService
             str = match.Groups[1].Value;
         }
 
-        // 获取最近一次提交
-        var lastCommit = log.First();
-        return (str, lastCommit.Committer.Name);
+        var result = JsonConvert.DeserializeObject<List<CommitResultDto>>(str);
+
+        return result;
+    }
+
+    public class CommitResultDto
+    {
+        public DateTime date { get; set; }
+
+        public string title { get; set; }
+
+        public string description { get; set; }
     }
 }
