@@ -92,4 +92,5 @@ public class Warehouse : Entity<string>
     /// 当前仓库的文档（默认使用仓库，如果没有则动态生成）
     /// </summary>
     public string? Readme { get; set; } 
+    
 }
