@@ -608,6 +608,9 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                     b.Property<string>("Branch")
                         .HasColumnType("text");
 
+                    b.Property<int?>("Classify")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp without time zone");
 
