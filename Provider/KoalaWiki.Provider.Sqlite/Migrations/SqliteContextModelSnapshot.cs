@@ -40,6 +40,9 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("WarehouseId")
                         .IsRequired()
                         .HasColumnType("TEXT");
