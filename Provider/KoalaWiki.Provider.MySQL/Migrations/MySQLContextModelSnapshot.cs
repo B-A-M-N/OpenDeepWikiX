@@ -935,6 +935,9 @@ namespace KoalaWiki.Provider.MySQL.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("longtext");
 
+                    b.Property<int>("Forks")
+                        .HasColumnType("int");
+
                     b.Property<string>("GitPassword")
                         .HasColumnType("longtext");
 
@@ -965,6 +968,9 @@ namespace KoalaWiki.Provider.MySQL.Migrations
 
                     b.Property<string>("Readme")
                         .HasColumnType("longtext");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("int");
 
                     b.Property<byte>("Status")
                         .HasColumnType("tinyint unsigned")
