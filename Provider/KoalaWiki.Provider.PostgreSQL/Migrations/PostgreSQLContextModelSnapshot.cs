@@ -1225,6 +1225,9 @@ namespace KoalaWiki.Provider.PostgreSQL.Migrations
                         .HasColumnType("text")
                         .HasComment("仓库类型");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
                     b.Property<string>("Version")
                         .HasColumnType("text");
 
