@@ -1210,19 +1210,10 @@ namespace KoalaWiki.Provider.Sqlite.Migrations
                         .HasColumnType("TEXT")
                         .HasComment("仓库名称");
 
-                    b.Property<string>("OptimizedDirectoryStructure")
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("OrganizationName")
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasComment("组织名称");
-
-                    b.Property<string>("Prompt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Readme")
-                        .HasColumnType("TEXT");
 
                     b.Property<int>("Stars")
                         .HasColumnType("INTEGER");
