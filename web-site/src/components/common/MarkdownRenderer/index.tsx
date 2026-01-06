@@ -2,90 +2,91 @@ import React, { lazy, Suspense, useEffect, useState, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import remarkDirective from 'remark-directive'
 import rehypeKatex from 'rehype-katex'
-import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
+import rehypeSlug from 'rehype-slug'
+import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import { cn } from '@/lib/utils'
+import Callout, { type CalloutType } from './Callout'
+import CodeBlock from './CodeBlock'
+import ImageZoom from './ImageZoom'
 import 'katex/dist/katex.min.css'
-import 'highlight.js/styles/github.css'
+import 'medium-zoom/dist/style.css'
+import './markdown.css'
+import { visit } from 'unist-util-visit'
+
+// Remark plugin to handle callout directives
+function remarkCallout() {
+  return (tree: any) => {
+    visit(tree, (node: any) => {
+      if (
+        node.type === 'textDirective' ||
+        node.type === 'leafDirective' ||
+        node.type === 'containerDirective'
+      ) {
+        const data = node.data || (node.data = {})
+        const hName = node.type === 'textDirective' ? 'span' : 'div'
+
+        data.hName = hName
+        data.hProperties = {
+          className: `callout callout-${node.name}`,
+          'data-callout-type': node.name,
+        }
+      }
+
+      // Handle GitHub-style callouts: > [!NOTE]
+      if (node.type === 'blockquote' && node.children && node.children.length > 0) {
+        const firstChild = node.children[0]
+        if (firstChild.type === 'paragraph' && firstChild.children && firstChild.children.length > 0) {
+          const firstText = firstChild.children[0]
+          if (firstText.type === 'text' && firstText.value) {
+            const match = firstText.value.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO|SUCCESS|DANGER)\]\s*/)
+            if (match) {
+              const calloutType = match[1].toLowerCase()
+
+              // Remove the callout marker from the text
+              firstText.value = firstText.value.replace(match[0], '')
+
+              // Transform blockquote to callout div
+              node.type = 'div'
+              node.data = node.data || {}
+              node.data.hName = 'div'
+              node.data.hProperties = {
+                className: `callout callout-${calloutType}`,
+                'data-callout-type': calloutType,
+              }
+            }
+          }
+        }
+      }
+    })
+  }
+}
 
 // 生成标题锚点ID的函数
 const generateHeadingId = (text: string): string => {
   return String(text)
     .trim()
     .toLowerCase()
-    // 移除特殊字符，保留中文、英文、数字和连字符
     .replace(/[^\u4e00-\u9fa5a-z0-9\s-]/gi, '')
-    // 将空格替换为连字符
     .replace(/\s+/g, '-')
-    // 移除多余的连字符
     .replace(/-+/g, '-')
-    // 移除开头和结尾的连字符
     .replace(/^-|-$/g, '')
 }
 
-// 常用语言映射，确保语法高亮正常工作
-const languageMap: Record<string, string> = {
-  'js': 'javascript',
-  'ts': 'typescript',
-  'jsx': 'javascript',
-  'tsx': 'typescript',
-  'py': 'python',
-  'rb': 'ruby',
-  'go': 'go',
-  'rust': 'rust',
-  'rs': 'rust',
-  'cpp': 'cpp',
-  'c++': 'cpp',
-  'c': 'c',
-  'java': 'java',
-  'kt': 'kotlin',
-  'php': 'php',
-  'cs': 'csharp',
-  'csharp': 'csharp',
-  'sh': 'bash',
-  'bash': 'bash',
-  'zsh': 'bash',
-  'powershell': 'powershell',
-  'ps1': 'powershell',
-  'sql': 'sql',
-  'html': 'html',
-  'css': 'css',
-  'scss': 'scss',
-  'sass': 'sass',
-  'less': 'less',
-  'json': 'json',
-  'xml': 'xml',
-  'yaml': 'yaml',
-  'yml': 'yaml',
-  'toml': 'toml',
-  'dockerfile': 'dockerfile',
-  'docker': 'dockerfile',
-  'makefile': 'makefile',
-  'make': 'makefile',
-  'vim': 'vim',
-  'lua': 'lua',
-  'perl': 'perl',
-  'r': 'r',
-  'swift': 'swift',
-  'dart': 'dart',
-  'scala': 'scala',
-  'clojure': 'clojure',
-  'haskell': 'haskell',
-  'elixir': 'elixir',
-  'erlang': 'erlang',
-  'fsharp': 'fsharp',
-  'ocaml': 'ocaml',
-  'julia': 'julia',
-  'matlab': 'matlab',
-  'latex': 'latex',
-  'tex': 'latex',
-  'md': 'markdown',
-  'markdown': 'markdown'
-}
+// Shiki 支持的语言列表
+const SUPPORTED_LANGUAGES = [
+  'javascript', 'typescript', 'jsx', 'tsx', 'python', 'ruby', 'go', 'rust',
+  'cpp', 'c', 'java', 'kotlin', 'php', 'csharp', 'bash', 'shell', 'powershell',
+  'sql', 'html', 'css', 'scss', 'sass', 'less', 'json', 'xml', 'yaml',
+  'toml', 'dockerfile', 'makefile', 'vim', 'lua', 'perl', 'r', 'swift',
+  'dart', 'scala', 'clojure', 'haskell', 'elixir', 'erlang', 'fsharp',
+  'ocaml', 'julia', 'matlab', 'latex', 'markdown'
+]
 
 const MermaidBlock = lazy(() => import('../MermaidBlock'))
-const MermaidEnhanced = lazy(() => import('../MermaidBlock/MermaidEnhanced'))
+const MermaidDiagram = lazy(() => import('../MermaidBlock/MermaidDiagram'))
 
 // 脚注悬停卡片组件
 const FootnoteHoverCard = ({
@@ -461,15 +462,12 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
         className
       )}>
         <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkDirective, remarkCallout]}
         rehypePlugins={[
           rehypeRaw,
           rehypeKatex,
-          [rehypeHighlight, {
-            subset: false,
-            ignoreMissing: true,
-            detect: true
-          }]
+          rehypeSlug,
+          [rehypeAutolinkHeadings, { behavior: 'wrap' }]
         ]}
         components={{
           // 自定义标题渲染，添加锚点
@@ -659,14 +657,14 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
             // 代码块由 rehype-highlight 处理，我们只需要添加样式
             return <code className={className} {...props}>{children}</code>
           },
-          // 自定义 pre 组件，添加工具栏
-          pre: ({ children, ...props }) => {
-            // 提取代码内容用于复制
+          // 自定义 pre 组件
+          pre: ({ children, ...props }: any) => {
+            // 提取代码内容和语言
             const codeElement = children as any
             let code = ''
             let language = 'text'
 
-            // Extract code content more robustly
+            // Extract code content
             if (codeElement?.props?.children) {
               if (typeof codeElement.props.children === 'string') {
                 code = codeElement.props.children
@@ -691,14 +689,7 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
               }
             }
 
-            console.log('Pre component:', {
-              code: code.substring(0, 50),
-              language,
-              className,
-              codeElementProps: codeElement?.props
-            })
-
-            // 检查是否是 Mermaid 代码块 - 更robust的检测
+            // 检查是否是 Mermaid 代码块
             const trimmedCode = code.trim()
             const mermaidKeywords = [
               'graph', 'flowchart', 'sequenceDiagram', 'gitGraph', 'pie', 'journey',
@@ -715,7 +706,6 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
                              )
 
             if (isMermaid) {
-              console.log('Mermaid code detected in pre:', code.substring(0, 100))
               return (
                 <Suspense fallback={<div className="flex justify-center p-8"><span className="text-muted-foreground">加载图表...</span></div>}>
                   <MermaidEnhanced code={code} />
@@ -723,31 +713,11 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
               )
             }
 
+            // 使用新的 CodeBlock 组件
             return (
-              <div className="relative group my-1">
-                <div className="flex items-center justify-between bg-muted/40 px-4 py-2 rounded-t-lg border border-b-0 border-border/50">
-                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                    {language}
-                  </span>
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(String(code))
-                    }}
-                    className="rounded bg-background/80 p-0.5 opacity-70 transition-all hover:bg-background hover:opacity-100"
-                    title="复制代码"
-                  >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </button>
-                </div>
-                <pre
-                  className="!mt-0 !mb-0 !rounded-t-none rounded-b-lg border border-t-0 border-border/50 shadow-sm bg-muted/60 dark:bg-muted/80 p-2 overflow-x-auto"
-                  {...props}
-                >
-                  {children}
-                </pre>
-              </div>
+              <CodeBlock language={language} showLineNumbers={false}>
+                {children}
+              </CodeBlock>
             )
           },
           // 自定义链接
@@ -798,25 +768,9 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
               </div>
             </blockquote>
           ),
-          // 自定义图片
-          img: ({ src, alt, ...props }) => (
-            <figure className="my-8 max-w-full overflow-hidden">
-              <div className="inline-block max-w-full overflow-hidden rounded-xl border border-border shadow-lg">
-                <img
-                  src={src}
-                  alt={alt}
-                  className="block w-full max-w-[800px] h-auto mx-auto"
-                  style={{ maxWidth: '100%' }}
-                  loading="lazy"
-                  {...props}
-                />
-              </div>
-              {alt && (
-                <figcaption className="text-center text-sm text-muted-foreground mt-3 italic">
-                  {alt}
-                </figcaption>
-              )}
-            </figure>
+          // 自定义图片 - 使用 ImageZoom
+          img: ({ src, alt, title, ...props }: any) => (
+            <ImageZoom src={src} alt={alt} title={title} {...props} />
           ),
           // 自定义列表
           ul: ({ children, ...props }) => (
@@ -829,11 +783,21 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
               {children}
             </ol>
           ),
-          li: ({ children, ...props }) => (
-            <li className="text-muted-foreground break-words" {...props}>
-              {children}
-            </li>
-          ),
+          // 自定义复选框（用于任务列表）
+          input: ({ checked, disabled, type, ...props }: any) => {
+            if (type === 'checkbox') {
+              return (
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={disabled}
+                  className="mt-1 w-4 h-4 rounded border-2 border-primary/40 text-primary focus:ring-2 focus:ring-primary/30 focus:ring-offset-0 disabled:opacity-100 cursor-default accent-primary"
+                  {...props}
+                />
+              )
+            }
+            return <input type={type} {...props} />
+          },
           // 自定义段落
           p: ({ children, ...props }) => {
             // 处理段落中的脚注引用
@@ -969,8 +933,18 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
 
             return <sup {...props}>{children}</sup>
           },
-          // 自定义脚注定义
-          div: ({ children, className, ...props }) => {
+          // 自定义脚注定义和 Callout
+          div: ({ children, className, ...props }: any) => {
+            // 检查是否是 Callout
+            const calloutType = props['data-callout-type'] as CalloutType
+            if (calloutType && className?.includes('callout')) {
+              return (
+                <Callout type={calloutType}>
+                  {children}
+                </Callout>
+              )
+            }
+
             // 检查是否是脚注定义容器
             if (className?.includes('footnotes')) {
               return (
@@ -982,8 +956,8 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
             }
             return <div className={className} {...props}>{children}</div>
           },
-          // 自定义脚注列表项
-          li: ({ children, id, ...props }) => {
+          // 自定义列表项（支持脚注和任务列表）
+          li: ({ children, id, ...props }: any) => {
             // 检查是否是脚注列表项
             if (id?.startsWith('fn-')) {
               const footnoteNum = id.replace('fn-', '')
@@ -1020,6 +994,19 @@ export default function MarkdownRenderer({ content, className }: MarkdownRendere
                       </div>
                     </div>
                   </div>
+                </li>
+              )
+            }
+
+            // 检查是否是任务列表项
+            const hasCheckbox = React.Children.toArray(children).some(
+              (child: any) => child?.type === 'input' && child?.props?.type === 'checkbox'
+            )
+
+            if (hasCheckbox) {
+              return (
+                <li className="flex items-start gap-2 text-muted-foreground break-words list-none" {...props}>
+                  {children}
                 </li>
               )
             }
