@@ -169,54 +169,6 @@ namespace OpenDeepWiki.Sqlite.Migrations
                     b.ToTable("DocCatalogs");
                 });
 
-            modelBuilder.Entity("OpenDeepWiki.Entities.DocDirectory", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("BranchLanguageId")
-                        .IsRequired()
-                        .HasMaxLength(36)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("DocFileId")
-                        .IsRequired()
-                        .HasMaxLength(36)
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Path")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<byte[]>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("BLOB");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DocFileId")
-                        .IsUnique();
-
-                    b.HasIndex("BranchLanguageId", "Path")
-                        .IsUnique();
-
-                    b.ToTable("DocDirectories");
-                });
-
             modelBuilder.Entity("OpenDeepWiki.Entities.DocFile", b =>
                 {
                     b.Property<string>("Id")
@@ -603,6 +555,54 @@ namespace OpenDeepWiki.Sqlite.Migrations
                     b.ToTable("RepositoryBranches");
                 });
 
+            modelBuilder.Entity("OpenDeepWiki.Entities.RepositoryProcessingLog", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsAiOutput")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RepositoryId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Step")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ToolName")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RepositoryId", "CreatedAt");
+
+                    b.ToTable("RepositoryProcessingLogs");
+                });
+
             modelBuilder.Entity("OpenDeepWiki.Entities.Role", b =>
                 {
                     b.Property<string>("Id")
@@ -960,25 +960,6 @@ namespace OpenDeepWiki.Sqlite.Migrations
                     b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("OpenDeepWiki.Entities.DocDirectory", b =>
-                {
-                    b.HasOne("OpenDeepWiki.Entities.BranchLanguage", "BranchLanguage")
-                        .WithMany()
-                        .HasForeignKey("BranchLanguageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("OpenDeepWiki.Entities.DocFile", "DocFile")
-                        .WithOne()
-                        .HasForeignKey("OpenDeepWiki.Entities.DocDirectory", "DocFileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("BranchLanguage");
-
-                    b.Navigation("DocFile");
-                });
-
             modelBuilder.Entity("OpenDeepWiki.Entities.DocFile", b =>
                 {
                     b.HasOne("OpenDeepWiki.Entities.BranchLanguage", "BranchLanguage")
@@ -1040,6 +1021,17 @@ namespace OpenDeepWiki.Sqlite.Migrations
                 });
 
             modelBuilder.Entity("OpenDeepWiki.Entities.RepositoryBranch", b =>
+                {
+                    b.HasOne("OpenDeepWiki.Entities.Repository", "Repository")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Repository");
+                });
+
+            modelBuilder.Entity("OpenDeepWiki.Entities.RepositoryProcessingLog", b =>
                 {
                     b.HasOne("OpenDeepWiki.Entities.Repository", "Repository")
                         .WithMany()
