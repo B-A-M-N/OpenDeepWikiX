@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "warningThreshold": 90,
+  "checkpointThreshold": 95,
+  "autoResume": true,
+  "stalenessHours": 24,
+  "checkpointPath": ".claude/handshake/checkpoint.json",
+  "markdownPath": ".claude/handshake/checkpoint.md",
+  "lastCheckpoint": null
+}

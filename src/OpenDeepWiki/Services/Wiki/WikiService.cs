@@ -32,7 +32,7 @@ public class WikiService(IContext context)
 
         if (catalogs.Count == 0)
         {
-            throw new InvalidOperationException("未找到 Wiki 目录");
+            throw new InvalidOperationException("Wiki directory not found");
         }
 
         var rootItems = BuildCatalogTree(catalogs);
@@ -65,12 +65,12 @@ public class WikiService(IContext context)
 
         if (catalog is null)
         {
-            throw new KeyNotFoundException($"文档路径 '{normalizedPath}' 不存在");
+            throw new KeyNotFoundException($"Document path '{normalizedPath}' not found");
         }
 
         if (string.IsNullOrEmpty(catalog.DocFileId))
         {
-            throw new KeyNotFoundException($"文档路径 '{normalizedPath}' 没有关联的文档内容");
+            throw new KeyNotFoundException($"Document path '{normalizedPath}' has no associated content");
         }
 
         var docFile = await context.DocFiles
@@ -79,7 +79,7 @@ public class WikiService(IContext context)
 
         if (docFile is null)
         {
-            throw new KeyNotFoundException($"文档内容不存在");
+            throw new KeyNotFoundException($"Document content not found");
         }
 
         return new WikiDocResponse
@@ -98,7 +98,7 @@ public class WikiService(IContext context)
 
         if (repository is null)
         {
-            throw new KeyNotFoundException($"仓库 '{org}/{repo}' 不存在");
+            throw new KeyNotFoundException($"Repository '{org}/{repo}' not found");
         }
 
         return repository;
@@ -113,7 +113,7 @@ public class WikiService(IContext context)
 
         if (branches.Count == 0)
         {
-            throw new KeyNotFoundException("仓库分支不存在");
+            throw new KeyNotFoundException("Repository branch not found");
         }
 
         return branches.FirstOrDefault(b => string.Equals(b.BranchName, "main", StringComparison.OrdinalIgnoreCase))
@@ -130,7 +130,7 @@ public class WikiService(IContext context)
 
         if (languages.Count == 0)
         {
-            throw new KeyNotFoundException("仓库语言不存在");
+            throw new KeyNotFoundException("Repository language not found");
         }
 
         return languages.FirstOrDefault(l => string.Equals(l.LanguageCode, DefaultLanguageCode, StringComparison.OrdinalIgnoreCase))

@@ -56,4 +56,11 @@ public interface IGitPlatformService
     /// <param name="repo">仓库名称</param>
     /// <returns>仓库信息</returns>
     Task<GitRepoInfo> CheckRepoExistsAsync(string owner, string repo);
+
+    /// <summary>
+    /// 根据Git URL检查仓库是否存在并获取基本信息（自动识别平台）
+    /// </summary>
+    /// <param name="gitUrl">Git仓库地址</param>
+    /// <returns>仓库信息</returns>
+    Task<GitRepoInfo> CheckRepoExistsByUrlAsync(string gitUrl);
 }

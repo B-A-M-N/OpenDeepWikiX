@@ -153,7 +153,7 @@ public static class AdminToolsEndpoints
             }
             catch (UnauthorizedAccessException)
             {
-                return Results.BadRequest(new { success = false, message = "非法路径" });
+                return Results.BadRequest(new { success = false, message = "Invalid path" });
             }
         }).WithName("AdminGetSkillFile");
 

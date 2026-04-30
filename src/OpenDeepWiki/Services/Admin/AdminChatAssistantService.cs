@@ -101,7 +101,7 @@ public class AdminChatAssistantService : IAdminChatAssistantService
 
         await _context.SaveChangesAsync();
 
-        _logger.LogInformation("对话助手配置已更新: IsEnabled={IsEnabled}, Models={ModelCount}, MCPs={McpCount}, Skills={SkillCount}, EnableImageUpload={EnableImageUpload}",
+        _logger.LogInformation("Chat assistant config updated: IsEnabled={IsEnabled}, Models={ModelCount}, MCPs={McpCount}, Skills={SkillCount}, EnableImageUpload={EnableImageUpload}",
             config.IsEnabled, request.EnabledModelIds.Count, request.EnabledMcpIds.Count, request.EnabledSkillIds.Count, config.EnableImageUpload);
 
         return MapToDto(config);
@@ -122,7 +122,7 @@ public class AdminChatAssistantService : IAdminChatAssistantService
             };
             _context.ChatAssistantConfigs.Add(config);
             await _context.SaveChangesAsync();
-            _logger.LogInformation("创建了新的对话助手配置");
+            _logger.LogInformation("Created new chat assistant configuration");
         }
 
         return config;

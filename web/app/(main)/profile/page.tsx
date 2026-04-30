@@ -20,7 +20,7 @@ export default function ProfilePage() {
   const t = useTranslations();
   const router = useRouter();
   const { user, isLoading: authLoading, isAuthenticated, refreshUser } = useAuth();
-  const [activeItem, setActiveItem] = useState(t("common.profile"));
+  const [activeItem, setActiveItem] = useState(t("profile.title"));
 
   // Profile form state
   const [name, setName] = useState("");

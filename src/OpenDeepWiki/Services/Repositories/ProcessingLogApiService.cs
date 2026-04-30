@@ -34,7 +34,7 @@ public class ProcessingLogApiService(IContext context, IProcessingLogService pro
 
         if (repository is null)
         {
-            return Results.NotFound(new { error = "仓库不存在" });
+            return Results.NotFound(new { error = "Repository not found" });
         }
 
         var response = await processingLogService.GetLogsAsync(repository.Id, since, limit);

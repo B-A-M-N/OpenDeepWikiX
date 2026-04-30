@@ -53,7 +53,7 @@ export default async function RepoDocPage({ params, searchParams }: RepoDocPageP
 
   const { doc, headings } = data;
   const cookieStore = await cookies();
-  const locale = cookieStore.get("NEXT_LOCALE")?.value === "en" ? "en" : "zh";
+  const locale = cookieStore.get("NEXT_LOCALE")?.value === "zh" ? "zh" : "en";
   const repoCopy = locale === "en"
     ? { tableOfContents: "Table of Contents" }
     : { tableOfContents: "目录" };

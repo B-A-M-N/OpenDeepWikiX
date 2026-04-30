@@ -348,8 +348,29 @@ public class GitPlatformService(IHttpClientFactory httpClientFactory, ILogger<Gi
 
     public async Task<GitRepoInfo> CheckRepoExistsAsync(string owner, string repo)
     {
-        // 默认检查GitHub
+        // 根据仓库信息判断平台
         return await CheckGitHubRepoAsync(owner, repo);
+    }
+
+    /// <summary>
+    /// 根据Git URL判断平台并检查仓库
+    /// </summary>
+    public async Task<GitRepoInfo> CheckRepoExistsByUrlAsync(string gitUrl)
+    {
+        var (platform, owner, repo) = ParseGitUrl(gitUrl);
+
+        if (platform == null || owner == null || repo == null)
+        {
+            return new GitRepoInfo(false, null, null, null, 0, 0, null, null);
+        }
+
+        return platform switch
+        {
+            "github" => await CheckGitHubRepoAsync(owner, repo),
+            "gitee" => await CheckGiteeRepoAsync(owner, repo),
+            "gitlab" => await CheckGitLabRepoAsync(owner, repo),
+            _ => new GitRepoInfo(false, null, null, null, 0, 0, null, null)
+        };
     }
 
     private async Task<GitRepoInfo> CheckGitHubRepoAsync(string owner, string repo)
@@ -395,6 +416,101 @@ public class GitPlatformService(IHttpClientFactory httpClientFactory, ILogger<Gi
         catch (Exception ex)
         {
             logger.LogWarning(ex, "检查GitHub仓库异常: {Owner}/{Repo}", owner, repo);
+            return new GitRepoInfo(false, null, null, null, 0, 0, null, null);
+        }
+    }
+
+    private async Task<GitRepoInfo> CheckGiteeRepoAsync(string owner, string repo)
+    {
+        try
+        {
+            var client = httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("User-Agent", "OpenDeepWiki");
+
+            var url = $"https://gitee.com/api/v5/repos/{owner}/{repo}";
+            if (!string.IsNullOrEmpty(GiteeToken))
+            {
+                url += $"?access_token={GiteeToken}";
+            }
+
+            var response = await client.GetAsync(url);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new GitRepoInfo(false, null, null, null, 0, 0, null, null);
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            var name = root.GetProperty("name").GetString();
+            var description = root.TryGetProperty("description", out var descProp) && descProp.ValueKind != JsonValueKind.Null
+                ? descProp.GetString()
+                : null;
+            var defaultBranch = root.GetProperty("default_branch").GetString();
+            var starCount = root.GetProperty("stargazers_count").GetInt32();
+            var forkCount = root.GetProperty("forks_count").GetInt32();
+            var language = root.TryGetProperty("language", out var langProp) && langProp.ValueKind != JsonValueKind.Null
+                ? langProp.GetString()
+                : null;
+            var avatarUrl = root.TryGetProperty("owner", out var ownerProp)
+                ? ownerProp.GetProperty("avatar_url").GetString()
+                : null;
+            var isPrivate = root.TryGetProperty("private", out var privateProp) && privateProp.GetBoolean();
+
+            return new GitRepoInfo(true, name, description, defaultBranch, starCount, forkCount, language, avatarUrl, isPrivate);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "检查Gitee仓库异常: {Owner}/{Repo}", owner, repo);
+            return new GitRepoInfo(false, null, null, null, 0, 0, null, null);
+        }
+    }
+
+    private async Task<GitRepoInfo> CheckGitLabRepoAsync(string owner, string repo)
+    {
+        try
+        {
+            var client = httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("User-Agent", "OpenDeepWiki");
+            if (!string.IsNullOrEmpty(GitLabToken))
+            {
+                client.DefaultRequestHeaders.Add("PRIVATE-TOKEN", GitLabToken);
+            }
+
+            var projectPath = Uri.EscapeDataString($"{owner}/{repo}");
+            var response = await client.GetAsync($"https://gitlab.com/api/v4/projects/{projectPath}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new GitRepoInfo(false, null, null, null, 0, 0, null, null);
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            var name = root.GetProperty("name").GetString();
+            var description = root.TryGetProperty("description", out var descProp) && descProp.ValueKind != JsonValueKind.Null
+                ? descProp.GetString()
+                : null;
+            var defaultBranch = root.GetProperty("default_branch").GetString();
+            var starCount = root.GetProperty("star_count").GetInt32();
+            var forkCount = root.GetProperty("forks_count").GetInt32();
+            var language = root.TryGetProperty("language", out var langProp) && langProp.ValueKind != JsonValueKind.Null
+                ? langProp.GetString()
+                : null;
+            var avatarUrl = root.TryGetProperty("avatar_url", out var avatarProp) && avatarProp.ValueKind != JsonValueKind.Null
+                ? avatarProp.GetString()
+                : null;
+            var isPrivate = root.TryGetProperty("visibility", out var visProp) && visProp.GetString() != "public";
+
+            return new GitRepoInfo(true, name, description, defaultBranch, starCount, forkCount, language, avatarUrl, isPrivate);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "检查GitLab仓库异常: {Owner}/{Repo}", owner, repo);
             return new GitRepoInfo(false, null, null, null, 0, 0, null, null);
         }
     }

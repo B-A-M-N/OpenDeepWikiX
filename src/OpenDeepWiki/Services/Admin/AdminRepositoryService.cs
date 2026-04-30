@@ -196,7 +196,7 @@ public class AdminRepositoryService : IAdminRepositoryService
 
         if (repo == null)
         {
-            return new SyncStatsResult { Success = false, Message = "仓库不存在" };
+            return new SyncStatsResult { Success = false, Message = "Repository not found" };
         }
 
         var stats = await _gitPlatformService.GetRepoStatsAsync(repo.GitUrl);
@@ -275,7 +275,7 @@ public class AdminRepositoryService : IAdminRepositoryService
             {
                 Id = id,
                 Success = false,
-                Message = "仓库不存在"
+                Message = "Repository not found"
             });
             result.FailedCount++;
         }
@@ -437,7 +437,7 @@ public class AdminRepositoryService : IAdminRepositoryService
             return new AdminRepositoryOperationResult
             {
                 Success = false,
-                Message = "仓库不存在"
+                Message = "Repository not found"
             };
         }
 
@@ -527,7 +527,7 @@ public class AdminRepositoryService : IAdminRepositoryService
             return new AdminRepositoryOperationResult
             {
                 Success = false,
-                Message = "仓库不存在"
+                Message = "Repository not found"
             };
         }
 
@@ -643,7 +643,7 @@ public class AdminRepositoryService : IAdminRepositoryService
             return new AdminRepositoryOperationResult
             {
                 Success = false,
-                Message = "仓库不存在"
+                Message = "Repository not found"
             };
         }
 
@@ -736,13 +736,12 @@ public class AdminRepositoryService : IAdminRepositoryService
         try
         {
             if (!IsPublicPlatform(repo.GitUrl) ||
-                string.IsNullOrWhiteSpace(repo.OrgName) ||
-                string.IsNullOrWhiteSpace(repo.RepoName))
+                string.IsNullOrWhiteSpace(repo.GitUrl))
             {
                 return;
             }
 
-            var repoInfo = await _gitPlatformService.CheckRepoExistsAsync(repo.OrgName, repo.RepoName);
+            var repoInfo = await _gitPlatformService.CheckRepoExistsByUrlAsync(repo.GitUrl);
             if (!repoInfo.Exists)
             {
                 return;
@@ -765,9 +764,25 @@ public class AdminRepositoryService : IAdminRepositoryService
     /// </summary>
     private static bool IsPublicPlatform(string gitUrl)
     {
+        if (string.IsNullOrWhiteSpace(gitUrl))
+        {
+            return false;
+        }
+
+        // Normalize SSH URLs before checking
+        var normalizedUrl = gitUrl;
+        var match = System.Text.RegularExpressions.Regex.Match(
+            gitUrl, @"^git@([^:]+):([^/]+/[^/]+?)(\.git)?$");
+        if (match.Success)
+        {
+            var host = match.Groups[1].Value;
+            var path = match.Groups[2].Value;
+            normalizedUrl = $"https://{host}/{path}";
+        }
+
         try
         {
-            var uri = new Uri(gitUrl);
+            var uri = new Uri(normalizedUrl);
             var host = uri.Host.ToLowerInvariant();
             return host is "github.com" or "gitee.com" or "gitlab.com";
         }

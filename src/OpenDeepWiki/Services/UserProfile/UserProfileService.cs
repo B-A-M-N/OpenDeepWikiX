@@ -24,7 +24,7 @@ public class UserProfileService : IUserProfileService
 
         if (user == null)
         {
-            throw new InvalidOperationException("用户不存在");
+            throw new InvalidOperationException("User not found");
         }
 
         // 检查邮箱是否被其他用户使用
@@ -71,7 +71,7 @@ public class UserProfileService : IUserProfileService
 
         if (user == null)
         {
-            throw new InvalidOperationException("用户不存在");
+            throw new InvalidOperationException("User not found");
         }
 
         // 验证当前密码
@@ -94,7 +94,7 @@ public class UserProfileService : IUserProfileService
 
         if (user == null)
         {
-            throw new InvalidOperationException("用户不存在");
+            throw new InvalidOperationException("User not found");
         }
 
         // 目前设置存储在用户扩展字段中，如果没有则返回默认值
@@ -115,7 +115,7 @@ public class UserProfileService : IUserProfileService
 
         if (user == null)
         {
-            throw new InvalidOperationException("用户不存在");
+            throw new InvalidOperationException("User not found");
         }
 
         // 目前设置存储在用户扩展字段中

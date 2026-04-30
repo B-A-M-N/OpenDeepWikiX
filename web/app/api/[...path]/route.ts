@@ -14,13 +14,13 @@ function getApiProxyUrl(): string {
   if (process.env.API_PROXY_URL) {
     return process.env.API_PROXY_URL;
   }
-  
+
   const now = Date.now();
-  // 使用缓存
-  if (cachedApiUrl !== null && (now - lastLoadTime) < CACHE_TTL) {
+  // 使用缓存（但不缓存空值）
+  if (cachedApiUrl !== null && cachedApiUrl !== '' && (now - lastLoadTime) < CACHE_TTL) {
     return cachedApiUrl;
   }
-  
+
   try {
     // 使用 require 避免构建时打包 Node.js 模块
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -29,36 +29,40 @@ function getApiProxyUrl(): string {
     const path = require('path');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const dotenv = require('dotenv');
-    
+
     // 动态读取 .env 文件
     const rootDir = process.cwd();
     const envLocalPath = path.resolve(rootDir, '.env.local');
     const envPath = path.resolve(rootDir, '.env');
-    
+
+    let parsedUrl: string | null = null;
+
     // 优先加载 .env.local
     if (fs.existsSync(envLocalPath)) {
       const result = dotenv.config({ path: envLocalPath });
       if (result.parsed?.API_PROXY_URL) {
-        cachedApiUrl = result.parsed.API_PROXY_URL;
-        lastLoadTime = now;
-        return cachedApiUrl!;
+        parsedUrl = result.parsed.API_PROXY_URL;
       }
     }
-    
-    // 其次加载 .env
-    if (fs.existsSync(envPath)) {
+
+    // 其次加载 .env（如果 .env.local 没有设置）
+    if (!parsedUrl && fs.existsSync(envPath)) {
       const result = dotenv.config({ path: envPath });
       if (result.parsed?.API_PROXY_URL) {
-        cachedApiUrl = result.parsed.API_PROXY_URL;
-        lastLoadTime = now;
-        return cachedApiUrl!;
+        parsedUrl = result.parsed.API_PROXY_URL;
       }
+    }
+
+    if (parsedUrl) {
+      cachedApiUrl = parsedUrl;
+      lastLoadTime = now;
+      return cachedApiUrl!;
     }
   } catch {
     // 模块加载失败
   }
-  
-  cachedApiUrl = '';
+
+  cachedApiUrl = null; // 不缓存空值，下次重新读取
   lastLoadTime = now;
   return '';
 }

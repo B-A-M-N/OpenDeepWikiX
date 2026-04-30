@@ -16,6 +16,8 @@ export interface ChatAssistantProps {
   appId?: string
   /** 自定义图标URL */
   iconUrl?: string
+  /** 用户级启用覆盖（localStorage 切换），undefined 时使用服务端配置 */
+  enabledOverride?: boolean
 }
 
 /**
@@ -29,6 +31,7 @@ export function ChatAssistant({
   context,
   appId,
   iconUrl,
+  enabledOverride,
 }: ChatAssistantProps) {
   const t = useTranslations("chat")
   const [isOpen, setIsOpen] = React.useState(false)
@@ -40,17 +43,18 @@ export function ChatAssistant({
     const checkEnabled = async () => {
       try {
         const config = await getChatConfig()
-        setIsEnabled(config.isEnabled)
+        // enabledOverride 优先，否则用服务端配置
+        setIsEnabled(enabledOverride ?? config.isEnabled)
       } catch (err) {
         console.error(t("assistant.loadConfigFailed"), err)
-        setIsEnabled(false)
+        setIsEnabled(enabledOverride ?? false)
       } finally {
         setIsLoading(false)
       }
     }
 
     checkEnabled()
-  }, [])
+  }, [enabledOverride])
 
   const handleToggle = React.useCallback(() => {
     setIsOpen(prev => !prev)

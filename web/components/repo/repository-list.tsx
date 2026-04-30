@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,6 +36,7 @@ import { toast } from "sonner";
 interface RepositoryListProps {
   ownerId?: string;
   refreshTrigger?: number;
+  keyword?: string;
 }
 
 const STATUS_CONFIG: Record<RepositoryStatus, {
@@ -107,18 +109,26 @@ function RepositoryCard({
   isRetrying: boolean;
 }) {
   const t = useTranslations();
+  const router = useRouter();
   const createdDate = new Date(repo.createdAt).toLocaleDateString();
 
-  // 生成正确编码的Wiki导航URL
-  // 使用encodeURIComponent处理特殊字符，确保URL安全
   const wikiUrl = buildRepoBasePath(repo.orgName, repo.repoName);
 
   const handleVisibilityChange = (newIsPublic: boolean) => {
     onVisibilityChange(repo.id, newIsPublic);
   };
 
+  const handleCardClick = () => {
+    if (repo.statusName === "Completed") {
+      router.push(wikiUrl);
+    }
+  };
+
   return (
-    <Card className="transition-shadow hover:shadow-md">
+    <Card 
+      className={`transition-shadow hover:shadow-md ${repo.statusName === "Completed" ? "cursor-pointer" : ""}`}
+      onClick={handleCardClick}
+    >
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -149,7 +159,12 @@ function RepositoryCard({
               onVisibilityChange={handleVisibilityChange}
             />
             {repo.statusName === "Completed" && (
-              <Button variant="outline" size="sm" asChild>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={(e) => { e.stopPropagation(); }}
+                asChild
+              >
                 <Link href={wikiUrl}>
                   <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
                   {t("home.repository.viewWiki")}
@@ -160,7 +175,7 @@ function RepositoryCard({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onRetry(repo)}
+                onClick={(e) => { e.stopPropagation(); onRetry(repo); }}
                 disabled={isRetrying}
               >
                 {isRetrying ? (
@@ -201,7 +216,7 @@ function RepositoryListSkeleton() {
   );
 }
 
-export function RepositoryList({ ownerId, refreshTrigger }: RepositoryListProps) {
+export function RepositoryList({ ownerId, refreshTrigger, keyword }: RepositoryListProps) {
   const t = useTranslations();
   const [repositories, setRepositories] = useState<RepositoryItemResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -212,7 +227,7 @@ export function RepositoryList({ ownerId, refreshTrigger }: RepositoryListProps)
     try {
       setIsLoading(true);
       setError(null);
-      const response = await fetchRepositoryList({ ownerId });
+      const response = await fetchRepositoryList({ ownerId, keyword: keyword || undefined });
       setRepositories(response.items);
     } catch (err) {
       setError("Failed to load repositories");
@@ -220,7 +235,7 @@ export function RepositoryList({ ownerId, refreshTrigger }: RepositoryListProps)
     } finally {
       setIsLoading(false);
     }
-  }, [ownerId]);
+  }, [ownerId, keyword]);
 
   // 处理可见性变化，更新本地状态
   const handleVisibilityChange = useCallback((repoId: string, newIsPublic: boolean) => {

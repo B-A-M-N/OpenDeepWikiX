@@ -37,7 +37,7 @@ public static class AdminRepositoryEndpoints
         {
             var result = await repositoryService.GetRepositoryByIdAsync(id);
             if (result == null)
-                return Results.NotFound(new { success = false, message = "仓库不存在" });
+                return Results.NotFound(new { success = false, message = "Repository not found" });
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetRepository")
@@ -50,7 +50,7 @@ public static class AdminRepositoryEndpoints
         {
             var result = await repositoryService.GetRepositoryManagementAsync(id);
             if (result == null)
-                return Results.NotFound(new { success = false, message = "仓库不存在" });
+                return Results.NotFound(new { success = false, message = "Repository not found" });
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetRepositoryManagement")
@@ -64,7 +64,7 @@ public static class AdminRepositoryEndpoints
         {
             var result = await repositoryService.UpdateRepositoryAsync(id, request);
             if (!result)
-                return Results.NotFound(new { success = false, message = "仓库不存在" });
+                return Results.NotFound(new { success = false, message = "Repository not found" });
             return Results.Ok(new { success = true, message = "更新成功" });
         })
         .WithName("AdminUpdateRepository")
@@ -77,7 +77,7 @@ public static class AdminRepositoryEndpoints
         {
             var result = await repositoryService.DeleteRepositoryAsync(id);
             if (!result)
-                return Results.NotFound(new { success = false, message = "仓库不存在" });
+                return Results.NotFound(new { success = false, message = "Repository not found" });
             return Results.Ok(new { success = true, message = "删除成功" });
         })
         .WithName("AdminDeleteRepository")
@@ -91,7 +91,7 @@ public static class AdminRepositoryEndpoints
         {
             var result = await repositoryService.UpdateRepositoryStatusAsync(id, request.Status);
             if (!result)
-                return Results.NotFound(new { success = false, message = "仓库不存在" });
+                return Results.NotFound(new { success = false, message = "Repository not found" });
             return Results.Ok(new { success = true, message = "状态更新成功" });
         })
         .WithName("AdminUpdateRepositoryStatus")

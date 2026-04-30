@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
-import { Send, Loader2, X, ImagePlus, Trash2, RefreshCw, GripVertical, Share2, Copy, Check } from "lucide-react"
+import { Send, Loader2, X, ImagePlus, Trash2, RefreshCw, GripVertical, Share2, Copy, Check, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -40,21 +40,21 @@ const DEFAULT_WIDTH = 420
 const STORAGE_KEY = "chat-panel-width"
 
 /**
- * 对话面板属性
+ * Chat panel props
  */
 export interface ChatPanelProps {
-  /** 是否展开 */
+  /** Whether the panel is open */
   isOpen: boolean
-  /** 关闭回调 */
+  /** Close callback */
   onClose: () => void
-  /** 文档上下文 */
+  /** Document context */
   context: DocContext
-  /** 应用ID（嵌入模式） */
+  /** App ID (embed mode) */
   appId?: string
 }
 
 /**
- * 错误状态
+ * Error state
  */
 interface ErrorState {
   message: string
@@ -64,10 +64,10 @@ interface ErrorState {
 }
 
 /**
- * 对话面板组件
+ * Chat panel component
  * 
- * 包含消息列表、输入框、发送按钮、模型选择器
- * 支持Markdown渲染、工具调用显示、错误处理和重试
+ * Contains message list, input box, send button, model selector
+ * Supports Markdown rendering, tool call display, error handling and retry
  * 
  * Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 11.1, 11.2, 11.3, 11.4
  */
@@ -97,8 +97,9 @@ export function ChatPanel({
   const [shareResult, setShareResult] = React.useState<ChatShareResponse | null>(null)
   const [shareError, setShareError] = React.useState<string | null>(null)
   const [shareCopied, setShareCopied] = React.useState(false)
-  // 引用的选中文本（包含标题）
+  // Quoted selected text (with title)
   const [quotedText, setQuotedText] = React.useState<{ title?: string; text: string } | null>(null)
+  const [deepResearch, setDeepResearch] = React.useState(false)
   const [lastRequest, setLastRequest] = React.useState<{
     input: string
     images: string[]
@@ -106,7 +107,7 @@ export function ChatPanel({
     assistantMessageId: string
   } | null>(null)
   
-  // 面板宽度状态
+  // Panel width state
   const [panelWidth, setPanelWidth] = React.useState(DEFAULT_WIDTH)
   const panelRef = React.useRef<HTMLDivElement>(null)
   const isDraggingRef = React.useRef(false)
@@ -202,7 +203,7 @@ export function ChatPanel({
     }
   }, [messages, selectedModelId, models, context, locale, shareTitle, shareDescription, shareExpireMinutes])
 
-  // 从 localStorage 加载保存的宽度
+  // Load saved width from localStorage
   React.useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) {
@@ -213,7 +214,7 @@ export function ChatPanel({
     }
   }, [])
 
-  // 拖动调整宽度
+  // Drag to resize width
   const handleResizeStart = React.useCallback((e: React.MouseEvent) => {
     e.preventDefault()
     isDraggingRef.current = true
@@ -241,7 +242,7 @@ export function ChatPanel({
         isDraggingRef.current = false
         document.body.style.cursor = ""
         document.body.style.userSelect = ""
-        // 保存到 localStorage
+        // Save to localStorage
         localStorage.setItem(STORAGE_KEY, panelWidth.toString())
       }
       if (rafRef.current) {
@@ -262,7 +263,7 @@ export function ChatPanel({
     }
   }, [panelWidth])
 
-  // 加载配置和模型列表
+  // Load config and model list
   React.useEffect(() => {
     if (!isOpen) return
 
@@ -276,7 +277,7 @@ export function ChatPanel({
         setEnableImageUpload(config.enableImageUpload)
         setModels(modelList)
         
-        // 设置默认模型
+        // Set default model
         if (config.defaultModelId) {
           setSelectedModelId(config.defaultModelId)
         } else if (modelList.length > 0) {
@@ -298,7 +299,7 @@ export function ChatPanel({
     loadConfig()
   }, [isOpen])
 
-  // 组件卸载时取消请求
+  // Cancel request on component unmount
   React.useEffect(() => {
     return () => {
       if (abortControllerRef.current) {
@@ -307,7 +308,7 @@ export function ChatPanel({
     }
   }, [])
 
-  // 滚动到底部的函数
+  // Function to scroll to bottom
   const scrollToBottom = React.useCallback((smooth = true) => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ 
@@ -317,15 +318,15 @@ export function ChatPanel({
     }
   }, [])
 
-  // 消息变化时滚动到底部
+  // Scroll to bottom when messages change
   React.useEffect(() => {
-    // 使用 requestAnimationFrame 确保 DOM 更新后再滚动
+    // Use requestAnimationFrame to ensure DOM updates before scrolling
     requestAnimationFrame(() => {
       scrollToBottom()
     })
   }, [messages, scrollToBottom])
 
-  // AI 回复时持续滚动到底部
+  // Keep scrolling to bottom during AI reply
   React.useEffect(() => {
     if (isLoading) {
       const interval = setInterval(() => scrollToBottom(false), 100)
@@ -333,7 +334,7 @@ export function ChatPanel({
     }
   }, [isLoading, scrollToBottom])
 
-  // 监听用户选中文本（只在文档内容区域）
+  // Listen for user text selection (only in document content area)
   React.useEffect(() => {
     if (!isOpen) return
 
@@ -341,7 +342,7 @@ export function ChatPanel({
       const selection = window.getSelection()
       const text = selection?.toString().trim()
       
-      // 如果没有选中文本，清除引用
+      // Clear reference if no text selected
       if (!text) {
         setQuotedText(null)
         return
@@ -350,7 +351,7 @@ export function ChatPanel({
       const anchorNode = selection?.anchorNode
       if (!anchorNode) return
       
-      // 检查选中的文本是否在文档内容区域
+      // Check if selected text is within document content area
       const docContentSelectors = [
         '[data-doc-content]',
         '.prose',
@@ -362,12 +363,12 @@ export function ChatPanel({
       const parentElement = anchorNode.parentElement
       if (!parentElement) return
       
-      // 检查是否在文档内容区域内
+      // Check if within document content area
       const isInDocContent = docContentSelectors.some(selector => 
         parentElement.closest(selector) !== null
       )
       
-      // 排除在对话面板内选中的文本
+      // Exclude text selected within chat panel
       const isInChatPanel = panelRef.current?.contains(anchorNode as Node)
       
       if (isInDocContent && !isInChatPanel) {
@@ -377,7 +378,7 @@ export function ChatPanel({
     }
 
     document.addEventListener("mouseup", handleSelectionChange)
-    // 监听 selectionchange 事件来检测取消选择
+    // Listen for selectionchange event to detect deselection
     document.addEventListener("selectionchange", () => {
       const selection = window.getSelection()
       if (!selection?.toString().trim()) {
@@ -390,13 +391,13 @@ export function ChatPanel({
     }
   }, [isOpen, context.currentDocPath])
 
-  // 处理图片上传
+  // Handle image upload
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
     if (!files) return
 
     Array.from(files).forEach(file => {
-      // 检查文件类型
+      // Check file type
       if (!["image/png", "image/jpeg", "image/gif", "image/webp"].includes(file.type)) {
         setError({
           message: t("image.unsupportedFormat"),
@@ -405,7 +406,7 @@ export function ChatPanel({
         return
       }
 
-      // 检查文件大小 (10MB)
+      // Check file size (10MB)
       if (file.size > 10 * 1024 * 1024) {
         setError({
           message: t("image.sizeTooLarge"),
@@ -422,16 +423,16 @@ export function ChatPanel({
       reader.readAsDataURL(file)
     })
 
-    // 清空input以便重复选择同一文件
+    // Clear input to allow re-selecting the same file
     e.target.value = ""
   }
 
-  // 移除图片
+  // Remove image
   const removeImage = (index: number) => {
     setImages(prev => prev.filter((_, i) => i !== index))
   }
 
-  // 发送消息
+  // Send message
   const handleSend = async () => {
     const trimmedInput = input.trim()
     if (!trimmedInput && images.length === 0 && !quotedText) return
@@ -447,10 +448,10 @@ export function ChatPanel({
     setError(null)
     setIsLoading(true)
 
-    // 创建新的AbortController
+    // Create new AbortController
     abortControllerRef.current = new AbortController()
 
-    // 添加用户消息（引用文本单独存储，不合并到 content）
+    // Add user message (quoted text stored separately, not merged into content)
     const userMessageId = addMessage({
       role: "user",
       content: trimmedInput,
@@ -458,7 +459,7 @@ export function ChatPanel({
       quotedText: quotedText || undefined,
     })
 
-    // 清空输入
+    // Clear input
     const savedInput = input
     const savedImages = [...images]
     const savedQuotedText = quotedText
@@ -466,7 +467,7 @@ export function ChatPanel({
     setImages([])
     setQuotedText(null)
 
-    // 准备请求
+    // Prepare request
     const allMessages = [...messages, {
       id: userMessageId,
       role: "user" as const,
@@ -476,13 +477,13 @@ export function ChatPanel({
       timestamp: Date.now(),
     }]
 
-    // 添加AI消息占位
+    // Add AI message placeholder
     const assistantMessageId = addMessage({
       role: "assistant",
       content: "",
     })
 
-    // 保存请求信息以便重试
+    // Save request info for retry
     setLastRequest({
       input: savedInput,
       images: savedImages,
@@ -493,7 +494,7 @@ export function ChatPanel({
     let assistantContent = ""
     let contentBlocks: ContentBlock[] = []
     let currentToolCalls: ToolCall[] = []
-    // 用于跟踪当前正在构建的内容块
+    // Used to track currently building Content block
     let currentThinkingContent = ""
 
     try {
@@ -506,6 +507,7 @@ export function ChatPanel({
             userLanguage: locale,
           },
           appId,
+          deepResearch: deepResearch || undefined,
         },
         {
           signal: abortControllerRef.current.signal,
@@ -517,7 +519,7 @@ export function ChatPanel({
           case "content":
             const textContent = event.data as string
             assistantContent += textContent
-            // 添加或更新 text 内容块
+            // Add or update text Content block
             const lastBlock = contentBlocks[contentBlocks.length - 1]
             if (lastBlock && lastBlock.type === "text") {
               lastBlock.content = (lastBlock.content || "") + textContent
@@ -534,12 +536,12 @@ export function ChatPanel({
           case "thinking":
             const thinkingEvent = event.data as ThinkingEvent
             if (thinkingEvent.type === "start") {
-              // 开始新的 thinking 块
+              // Start new thinking block
               currentThinkingContent = ""
               contentBlocks.push({ type: "thinking", content: "" })
             } else if (thinkingEvent.type === "delta" && thinkingEvent.content) {
               currentThinkingContent += thinkingEvent.content
-              // 更新最后一个 thinking 块
+              // Update last thinking block
               const thinkingBlock = contentBlocks.findLast(b => b.type === "thinking")
               if (thinkingBlock) {
                 thinkingBlock.content = currentThinkingContent
@@ -555,14 +557,14 @@ export function ChatPanel({
 
           case "tool_call":
             const toolCallEvent = event.data as ToolCallEvent
-            // 检查是否已存在相同 ID 的 tool call
+            // Check if tool call with same ID already exists
             const existingIndex = currentToolCalls.findIndex(t => t.id === toolCallEvent.id)
             
             if (existingIndex >= 0) {
-              // 更新已存在的 tool call（添加参数）
+              // Update existing tool call (add parameters)
               if (toolCallEvent.arguments) {
                 currentToolCalls[existingIndex].arguments = toolCallEvent.arguments
-                // 更新对应的 contentBlock
+                // Update corresponding contentBlock
                 const blockIndex = contentBlocks.findIndex(
                   b => b.type === "tool_call" && b.toolCall?.id === toolCallEvent.id
                 )
@@ -571,7 +573,7 @@ export function ChatPanel({
                 }
               }
             } else {
-              // 新的 tool call
+              // New tool call
               const newToolCall: ToolCall = {
                 id: toolCallEvent.id,
                 name: toolCallEvent.name,
@@ -590,7 +592,7 @@ export function ChatPanel({
 
           case "tool_result":
             const toolResult = event.data as ToolResult
-            // 添加工具结果消息
+            // Add tool result message
             addMessage({
               role: "tool",
               content: toolResult.result,
@@ -599,7 +601,7 @@ export function ChatPanel({
             break
 
           case "done":
-            // 对话完成，清除重试信息
+            // Chat complete, clear retry info
             setLastRequest(null)
             break
 
@@ -626,20 +628,20 @@ export function ChatPanel({
     }
   }
 
-  // 重试发送
+  // Retry sending
   const handleRetry = async () => {
     if (!lastRequest) return
     
-    // 恢复输入状态
+    // Restore input state
     setInput(lastRequest.input)
     setImages(lastRequest.images)
     setError(null)
     
-    // 重新发送
+    // Resend
     handleSend()
   }
 
-  // 处理键盘事件
+  // Handle keyboard events
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
@@ -654,12 +656,12 @@ export function ChatPanel({
 
   return (
     <>
-      {/* 背景遮罩 - 不关闭面板，仅作为视觉分隔 */}
+      {/* Background overlay - does not close panel, visual separator only */}
       <div
         className="fixed inset-0 z-40 bg-black/20 pointer-events-none"
       />
 
-      {/* 对话面板 */}
+      {/* Chat panel */}
       <div
         ref={panelRef}
         style={{ width: panelWidth }}
@@ -670,7 +672,7 @@ export function ChatPanel({
           isOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
-        {/* 左侧拖动条 */}
+        {/* Left drag handle */}
         <div
           onMouseDown={handleResizeStart}
           className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/20 active:bg-primary/30 transition-colors group flex items-center"
@@ -679,7 +681,7 @@ export function ChatPanel({
           <GripVertical className="h-6 w-6 text-muted-foreground/30 group-hover:text-muted-foreground/60 -ml-2.5" />
         </div>
 
-        {/* 头部 */}
+        {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
           <h2 className="font-semibold">{t("assistant.title")}</h2>
           <div className="flex items-center gap-1">
@@ -707,7 +709,7 @@ export function ChatPanel({
           </div>
         </div>
 
-        {/* 消息列表 - 底部留出空间给悬浮输入框 */}
+        {/* Message list - leave space at bottom for floating input */}
         <ScrollArea className="flex-1 overflow-hidden w-full">
           <div className="flex flex-col w-full">
             {!isEnabled ? (
@@ -739,7 +741,7 @@ export function ChatPanel({
               </div>
             )}
 
-            {/* 加载指示器 */}
+            {/* Loading indicator */}
             {isLoading && (
               <div className="flex items-center gap-2 p-4 text-muted-foreground animate-in fade-in-0 duration-200">
                 <div className="flex gap-1">
@@ -751,12 +753,12 @@ export function ChatPanel({
               </div>
             )}
             
-            {/* 滚动锚点 + 底部空白区域，确保内容不被输入框遮挡 */}
+            {/* Scroll anchor + bottom spacer to prevent content from being hidden by input */}
             <div ref={messagesEndRef} className="h-52 shrink-0" />
           </div>
         </ScrollArea>
 
-        {/* 错误提示 */}
+        {/* Error notification */}
         {error && (
           <div className="absolute bottom-44 left-4 right-4 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2 text-sm text-destructive shadow-lg">
             <div className="flex items-center justify-between">
@@ -783,10 +785,10 @@ export function ChatPanel({
           </div>
         )}
 
-        {/* 悬浮输入区域 - ChatGPT 风格 */}
+        {/* Floating input area - ChatGPT style */}
         <div className="absolute bottom-0 left-0 right-0 p-3">
           <div className="rounded-2xl border border-border/50 bg-background/90 backdrop-blur-sm shadow-lg">
-            {/* 引用文本预览 */}
+            {/* Quoted text preview */}
             {quotedText && (
               <div className="border-b border-border/50 px-3 py-2">
                 <div className="flex items-start justify-between gap-2">
@@ -810,7 +812,7 @@ export function ChatPanel({
               </div>
             )}
 
-            {/* 图片预览 */}
+            {/* Image preview */}
             {images.length > 0 && (
               <div className="border-b border-border/50 px-3 py-2">
                 <div className="flex flex-wrap gap-2">
@@ -834,7 +836,7 @@ export function ChatPanel({
               </div>
             )}
 
-            {/* 输入框 */}
+            {/* Input box */}
             <div className="px-3 py-1.5">
               <Textarea
                 ref={inputRef}
@@ -848,9 +850,9 @@ export function ChatPanel({
               />
             </div>
 
-            {/* 底部工具栏 */}
+            {/* Bottom toolbar */}
             <div className="flex items-center justify-between border-t border-border/50 px-2 py-1">
-              {/* 左侧按钮 */}
+              {/* Left buttons */}
               <div className="flex items-center gap-1">
                 <input
                   ref={fileInputRef}
@@ -874,8 +876,23 @@ export function ChatPanel({
                 )}
               </div>
 
-              {/* 右侧：模型选择 + 发送按钮 */}
+              {/* Right: Deep Research + Model selector + Send button */}
               <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant={deepResearch ? "default" : "outline"}
+                  size="sm"
+                  className={cn(
+                    "h-6 px-2 text-xs gap-1",
+                    deepResearch && "bg-primary/90"
+                  )}
+                  onClick={() => setDeepResearch(prev => !prev)}
+                  disabled={isLoading}
+                  title={t("panel.deepResearch") || "Deep Research"}
+                >
+                  <Search className="h-3 w-3" />
+                  <span className="hidden sm:inline">{t("panel.deepResearch") || "Deep Research"}</span>
+                </Button>
                 <ModelSelector
                   models={models}
                   selectedModelId={selectedModelId}

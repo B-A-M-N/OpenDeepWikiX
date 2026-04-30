@@ -16,10 +16,10 @@ public class RepositoryAnalyzerOptions
 {
     /// <summary>
     /// The base directory for storing repository clones.
-    /// Default: /data on Linux, C:\data on Windows.
+    /// Default: ./data directory relative to working directory.
     /// </summary>
     public string RepositoriesDirectory { get; set; } = 
-        OperatingSystem.IsWindows() ? @"C:\data" : "/data";
+        OperatingSystem.IsWindows() ? @"data" : "data";
 
     /// <summary>
     /// Whether to clean up the working directory after processing.
@@ -257,7 +257,15 @@ public class RepositoryAnalyzer : IRepositoryAnalyzer
         var safeOrg = SanitizePathComponent(organization);
         var safeRepo = SanitizePathComponent(repositoryName);
 
-        return Path.Combine(_options.RepositoriesDirectory, safeOrg, safeRepo, "tree");
+        var path = Path.Combine(_options.RepositoriesDirectory, safeOrg, safeRepo, "tree");
+        
+        // Resolve relative paths to absolute paths based on the application's working directory
+        if (!Path.IsPathRooted(path))
+        {
+            path = Path.GetFullPath(path);
+        }
+        
+        return path;
     }
 
     private async Task PrepareArchiveWorkspaceAsync(

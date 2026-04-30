@@ -12,11 +12,42 @@ import { RepositorySubmitForm } from "@/components/repo/repository-submit-form";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/auth-context";
 import { useScrollPosition } from "@/hooks/use-scroll-position";
 import { PublicRepositoryList } from "@/components/repo/public-repository-list";
 import { cn } from "@/lib/utils";
+
+/**
+ * Parse a GitHub/GitLab/Gitee web URL and extract owner + repo.
+ * Handles: https://github.com/owner/repo, /tree/branch, /blob/..., .git suffix, etc.
+ */
+function parseRepoUrl(url: string): { owner: string; repo: string } | null {
+  try {
+    const trimmed = url.trim();
+
+    // Try HTTPS URLs (GitHub, GitLab, Gitee, etc.)
+    if (trimmed.startsWith("http")) {
+      const u = new URL(trimmed);
+      const parts = u.pathname.replace(/^\//, "").split("/");
+      if (parts.length >= 2) {
+        return { owner: parts[0], repo: parts[1].replace(/\.git$/, "") };
+      }
+    }
+
+    // Try SSH pattern: git@host:owner/repo.git
+    const sshMatch = trimmed.match(/git@[^:]+:([^/]+)\/([^/]+?)(?:\.git)?$/);
+    if (sshMatch) {
+      return { owner: sshMatch[1], repo: sshMatch[2] };
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export default function Home() {
   const t = useTranslations();
@@ -31,6 +62,16 @@ export default function Home() {
   const handleSubmitSuccess = useCallback(() => {
     setIsFormOpen(false);
   }, []);
+
+  // When user pastes or types a GitHub/GitLab URL, navigate to the repo
+  const handleSearchKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
+    const parsed = parseRepoUrl(keyword);
+    if (parsed) {
+      e.preventDefault();
+      router.push(`/${parsed.owner}/${parsed.repo}`);
+    }
+  }, [keyword, router]);
 
   const handleAddRepoClick = useCallback(() => {
     if (!user) {
@@ -72,6 +113,7 @@ export default function Home() {
               <Input
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
                 placeholder={t("home.searchPlaceholder")}
                 maxLength={100}
                 className="h-14 rounded-full pl-12 text-lg shadow-sm transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary/20 bg-secondary/50 border-transparent"
@@ -89,6 +131,8 @@ export default function Home() {
                   {t("home.addPrivateRepo")}
                 </Button>
                 <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+                  <DialogTitle className="sr-only">{t("home.addPrivateRepo")}</DialogTitle>
+                  <DialogDescription className="sr-only">{t("home.addPrivateRepo")}</DialogDescription>
                   {user && (
                     <RepositorySubmitForm
                       onSuccess={handleSubmitSuccess}

@@ -95,7 +95,7 @@ public static class ChatErrorCodes
     public const string DOCUMENT_ACCESS_DENIED = "DOCUMENT_ACCESS_DENIED";
     
     /// <summary>
-    /// 仓库不存在
+    /// Repository not found
     /// </summary>
     public const string REPOSITORY_NOT_FOUND = "REPOSITORY_NOT_FOUND";
     
@@ -175,14 +175,14 @@ public static class ChatErrorCodes
             RATE_LIMIT_EXCEEDED => "请求频率超限，请稍后重试",
             DOCUMENT_NOT_FOUND => "文档不存在",
             DOCUMENT_ACCESS_DENIED => "文档访问被拒绝",
-            REPOSITORY_NOT_FOUND => "仓库不存在",
+            REPOSITORY_NOT_FOUND => "Repository not found",
             MCP_CALL_FAILED => "MCP工具调用失败",
             TOOL_EXECUTION_FAILED => "工具执行失败",
             TOOL_NOT_FOUND => "工具不存在",
             CONNECTION_FAILED => "连接失败，请检查网络",
             REQUEST_TIMEOUT => "请求超时，请重试",
             STREAM_INTERRUPTED => "数据流中断，请重试",
-            INTERNAL_ERROR => "服务器内部错误",
+            INTERNAL_ERROR => "Internal server error",
             UNKNOWN_ERROR => "未知错误",
             _ => "发生错误"
         };

@@ -14,7 +14,7 @@ const messages = {
 } as const;
 
 export default function GlobalError() {
-  const locale = typeof document !== "undefined" && document.cookie.includes("NEXT_LOCALE=en") ? "en" : "zh";
+  const locale = typeof document !== "undefined" && document.cookie.includes("NEXT_LOCALE=zh") ? "zh" : "en";
   const copy = messages[locale];
 
   return (

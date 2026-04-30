@@ -25,7 +25,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const { isLoading: authLoading, isAuthenticated } = useAuth();
   const { theme, setTheme } = useTheme();
-  const [activeItem, setActiveItem] = useState(t("common.settings.title"));
+  const [activeItem, setActiveItem] = useState(t("settings.title"));
 
   const [settings, setSettings] = useState<UserSettings>({
     theme: "system",

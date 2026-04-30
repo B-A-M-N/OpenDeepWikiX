@@ -105,7 +105,7 @@ public class RepositoryDocsService(IContext context, IGitPlatformService gitPlat
 
         var repository = await GetRepositoryAsync(owner, repo);
 
-        // 仓库不存在
+        // Repository not found
         if (repository is null)
         {
             return new RepositoryTreeResponse
@@ -258,14 +258,15 @@ public class RepositoryDocsService(IContext context, IGitPlatformService gitPlat
     }
 
     /// <summary>
-    /// 检查GitHub仓库是否存在
+    /// 检查仓库是否存在（支持多平台）
     /// </summary>
     [HttpGet("/{owner}/{repo}/check")]
     public async Task<GitRepoCheckResponse> CheckRepoAsync(string owner, string repo)
     {
         (owner, repo) = RepositoryRouteDecoder.DecodeOwnerAndRepo(owner, repo);
-        var repoInfo = await gitPlatformService.CheckRepoExistsAsync(owner, repo);
-        
+        var gitUrl = $"https://github.com/{owner}/{repo}";
+        var repoInfo = await gitPlatformService.CheckRepoExistsByUrlAsync(gitUrl);
+
         return new GitRepoCheckResponse
         {
             Exists = repoInfo.Exists,
@@ -277,7 +278,7 @@ public class RepositoryDocsService(IContext context, IGitPlatformService gitPlat
             Language = repoInfo.Language,
             AvatarUrl = repoInfo.AvatarUrl,
             IsPrivate = repoInfo.IsPrivate,
-            GitUrl = $"https://github.com/{owner}/{repo}"
+            GitUrl = gitUrl
         };
     }
 
@@ -428,7 +429,7 @@ public class RepositoryDocsService(IContext context, IGitPlatformService gitPlat
         var repository = await GetRepositoryAsync(owner, repo);
         if (repository is null)
         {
-            return new NotFoundObjectResult("仓库不存在");
+            return new NotFoundObjectResult("Repository not found");
         }
 
         var branchEntity = await GetBranchAsync(repository.Id, branch);

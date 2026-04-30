@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { RepoTreeNode, RepoBranchesResponse } from "@/types/repository";
 import { BranchLanguageSelector } from "./branch-language-selector";
 import { fetchRepoTree, fetchRepoBranches } from "@/lib/repository-api";
-import { Network, Download } from "lucide-react";
+import { Network, Download, ArrowLeft, MessageCircle, MessageCircleOff } from "lucide-react";
 import { ChatAssistant, buildCatalogMenu } from "@/components/chat";
 import { buildRepoBasePath, buildRepoDocPath, buildRepoMindMapPath } from "@/lib/repo-route";
 
@@ -97,7 +97,7 @@ export function RepoShell({
   initialBranches,
   initialBranch,
   initialLanguage,
-  uiLocale = "zh",
+  uiLocale = "en",
 }: RepoShellProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -111,7 +111,32 @@ export function RepoShell({
   const [currentLanguage, setCurrentLanguage] = useState(initialLanguage || "");
   const [isLoading, setIsLoading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [chatEnabled, setChatEnabled] = useState(true);
   const copy = repoUiText[uiLocale];
+
+  // 初始化：从 localStorage 读取用户偏好
+  React.useEffect(() => {
+    try {
+      const stored = localStorage.getItem(`chat-enabled-${owner}-${repo}`);
+      if (stored !== null) {
+        setChatEnabled(stored === "true");
+      }
+    } catch {
+      // localStorage 不可用，忽略
+    }
+  }, [owner, repo]);
+
+  const toggleChat = React.useCallback(() => {
+    setChatEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(`chat-enabled-${owner}-${repo}`, String(next));
+      } catch {
+        // localStorage 不可用，忽略
+      }
+      return next;
+    });
+  }, [owner, repo]);
 
   // 从pathname提取当前文档路径
   const currentDocPath = React.useMemo(() => {
@@ -254,6 +279,26 @@ export function RepoShell({
               {isExporting ? copy.exporting : copy.exportDocs}
             </span>
         </button>
+        <button
+          onClick={toggleChat}
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors w-full ${
+            chatEnabled
+              ? "bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
+              : "bg-gray-500/10 border-gray-500/30 text-gray-500 hover:bg-gray-500/20"
+          }`}
+        >
+          {chatEnabled ? <MessageCircle className="h-4 w-4" /> : <MessageCircleOff className="h-4 w-4" />}
+          <span className="font-medium text-sm">
+            {chatEnabled ? "Chat On" : "Chat Off"}
+          </span>
+        </button>
+	        <Link
+	          href={`/${owner}/${repo}/blast-radius${queryString ? `?${queryString}` : ''}`}
+	          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30 text-orange-700 dark:text-orange-300 hover:bg-orange-500/20 transition-colors w-full"
+	        >
+	          <GitCompare className="h-4 w-4" />
+	          <span className="font-medium text-sm">Blast Radius</span>
+	        </Link>
       </div>
     </div>
   );
@@ -261,9 +306,15 @@ export function RepoShell({
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b border-border/70 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-6 py-4">
+          <Link
+            href={buildRepoBasePath(owner, repo)}
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">{copy.wikiTitle}</span>
+          </Link>
           <div>
-            <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{copy.wikiTitle}</div>
             <div className="text-lg font-semibold">{title}</div>
           </div>
         </div>
@@ -308,6 +359,7 @@ export function RepoShell({
           currentDocPath,
           catalogMenu: buildCatalogMenu(nodes),
         }}
+        enabledOverride={chatEnabled}
       />
     </div>
   );

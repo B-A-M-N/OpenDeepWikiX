@@ -34,6 +34,10 @@ public class MindMapWorker : BackgroundService
         _logger.LogInformation("MindMap worker started. Polling interval: {PollingInterval}s",
             PollingInterval.TotalSeconds);
 
+        // Reset any stuck "Processing" mind maps to "Failed" on startup
+        // so they can be retried by the main processing loop
+        await ResetStuckMindMapsAsync(stoppingToken);
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -82,7 +86,7 @@ public class MindMapWorker : BackgroundService
                              bl.RepositoryBranch.Repository != null &&
                              !bl.RepositoryBranch.Repository.IsDeleted &&
                              bl.RepositoryBranch.Repository.Status == RepositoryStatus.Completed &&
-                             (bl.MindMapStatus == MindMapStatus.Pending || bl.MindMapStatus == MindMapStatus.Failed))
+                             (bl.MindMapStatus == MindMapStatus.Pending || bl.MindMapStatus == MindMapStatus.Processing || bl.MindMapStatus == MindMapStatus.Failed))
                 .OrderBy(bl => bl.CreatedAt)
                 .FirstOrDefaultAsync(stoppingToken);
 
@@ -99,6 +103,23 @@ public class MindMapWorker : BackgroundService
                 wikiGenerator,
                 processingLogService,
                 stoppingToken);
+        }
+    }
+
+    private async Task ResetStuckMindMapsAsync(CancellationToken stoppingToken)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetService<IContext>();
+        if (context == null) return;
+
+        var stuckCount = await context.BranchLanguages
+            .Where(bl => bl.MindMapStatus == MindMapStatus.Processing)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(bl => bl.MindMapStatus, MindMapStatus.Failed),
+                stoppingToken);
+
+        if (stuckCount > 0)
+        {
+            _logger.LogWarning("Reset {Count} stuck mind map tasks from Processing to Failed", stuckCount);
         }
     }
 

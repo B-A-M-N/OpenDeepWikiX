@@ -4,12 +4,15 @@ import { useState, useCallback } from "react";
 import { AppLayout } from "@/components/app-layout";
 import { useTranslations } from "@/hooks/use-translations";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Plus, Search } from "lucide-react";
 import { RepositorySubmitForm } from "@/components/repo/repository-submit-form";
 import { RepositoryList } from "@/components/repo/repository-list";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/auth-context";
 import Link from "next/link";
@@ -26,6 +29,7 @@ export default function PrivatePage() {
   const [activeItem, setActiveItem] = useState(t("sidebar.private"));
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [keyword, setKeyword] = useState("");
 
   const handleSubmitSuccess = useCallback(() => {
     setIsFormOpen(false);
@@ -58,6 +62,8 @@ export default function PrivatePage() {
             </Button>
             <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
               <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+                <DialogTitle className="sr-only">{t("home.addPrivateRepo")}</DialogTitle>
+                <DialogDescription className="sr-only">{t("home.addPrivateRepo")}</DialogDescription>
                 <RepositorySubmitForm
                   onSuccess={handleSubmitSuccess}
                 />
@@ -66,7 +72,16 @@ export default function PrivatePage() {
           </div>
         </div>
 
-        <RepositoryList ownerId={ownerUserId} refreshTrigger={refreshTrigger} />
+        <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder={t("home.searchPlaceholder") || "Search repositories..."}
+          className="pl-10"
+        />
+      </div>
+      <RepositoryList ownerId={ownerUserId} refreshTrigger={refreshTrigger} keyword={keyword} />
       </div>
     </AppLayout>
   );

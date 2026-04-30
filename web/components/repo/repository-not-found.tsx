@@ -43,7 +43,7 @@ export function RepositoryNotFound({ owner, repo, gitHubInfo }: RepositoryNotFou
         repoName: repo,
         orgName: owner,
         branchName: gitHubInfo.defaultBranch,
-        languageCode: "zh",
+        languageCode: "en",
         isPublic: true,
       });
       
@@ -66,7 +66,7 @@ export function RepositoryNotFound({ owner, repo, gitHubInfo }: RepositoryNotFou
           </div>
           <h1 className="text-2xl font-bold mb-2">{t("common.repository.notFound.title")}</h1>
           <p className="text-muted-foreground mb-6">
-            {t("common.repository.notFound.description").replace("{owner}", owner).replace("{repo}", repo)}
+            {t("common.repository.notFound.description", { owner, repo })}
           </p>
           <p className="text-sm text-muted-foreground mb-6">
             {t("common.repository.notFound.privateOrNotExist")}

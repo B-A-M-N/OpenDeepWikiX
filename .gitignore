@@ -500,3 +500,9 @@ src/OpenDeepWiki/opendeepwiki.db-shm
 src/OpenDeepWiki/opendeepwiki.db-wal
 src/OpenDeepWiki/opendeepwiki.db
 src/OpenDeepWiki/Properties/launchSettings.json
+
+# Ignore embedded git repos inside data directory
+src/OpenDeepWiki/data/**/.git
+src/OpenDeepWiki/data/**/tree
+src/OpenDeepWiki/data/B-A-M-N/
+src/OpenDeepWiki/data/mistralai/

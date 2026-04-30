@@ -76,7 +76,7 @@ public static class IncrementalUpdateEndpoints
                 return Results.NotFound(new IncrementalUpdateErrorResponse
                 {
                     Success = false,
-                    Error = "仓库不存在",
+                    Error = "Repository not found",
                     ErrorCode = "REPOSITORY_NOT_FOUND"
                 });
             }

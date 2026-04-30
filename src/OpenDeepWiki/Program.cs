@@ -59,7 +59,7 @@ try
 
     var builder = WebApplication.CreateBuilder(args);
 
-    // 加载 .env 文件到 Configuration
+    // Load .env file into Configuration
     LoadEnvFile(builder.Configuration);
 
     // Add Serilog logging
@@ -70,10 +70,10 @@ try
     builder.Services.AddOpenApi();
     builder.Services.AddMiniApis();
 
-    // 根据配置添加数据库服务
+    // Add database services based on configuration
     builder.Services.AddDatabase(builder.Configuration);
 
-    // 配置JWT
+    // Configure JWT
     builder.Services.AddOptions<JwtOptions>()
         .Bind(builder.Configuration.GetSection("Jwt"))
         .PostConfigure(options =>
@@ -81,11 +81,11 @@ try
             if (string.IsNullOrWhiteSpace(options.SecretKey))
             {
                 options.SecretKey = builder.Configuration["JWT_SECRET_KEY"]
-                    ?? throw new InvalidOperationException("JWT密钥未配置");
+                    ?? throw new InvalidOperationException("JWT secret key is not configured");
             }
         });
 
-    // 添加JWT认证
+    // Add JWT authentication
     var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
     var secretKey = jwtOptions.SecretKey;
     if (string.IsNullOrWhiteSpace(secretKey))
@@ -122,7 +122,7 @@ try
     builder.Services.AddScoped<IOAuthService, OAuthService>();
     builder.Services.AddScoped<IUserContext, UserContext>();
 
-    // 添加HttpClient
+    // Add HttpClient
     builder.Services.AddHttpClient();
 
     var mcpOAuthEnabled = !string.IsNullOrWhiteSpace(builder.Configuration["GOOGLE_CLIENT_ID"] ?? builder.Configuration["Google:ClientId"])
@@ -133,7 +133,7 @@ try
         builder.Services.AddHostedService<McpOAuthCleanupService>();
     }
 
-    // 注册Git平台服务
+    // Register Git platform services
     builder.Services.AddScoped<IGitPlatformService, GitPlatformService>();
 
     builder.Services.AddOptions<AiRequestOptions>()
@@ -172,7 +172,7 @@ try
         });
     builder.Services.AddSingleton<AgentFactory>();
 
-    // 配置 Repository Analyzer
+    // Configure Repository Analyzer
     builder.Services.AddOptions<RepositoryAnalyzerOptions>()
         .Bind(builder.Configuration.GetSection("RepositoryAnalyzer"))
         .PostConfigure(options =>
@@ -185,12 +185,12 @@ try
         });
     builder.Services.AddScoped<IRepositoryAnalyzer, RepositoryAnalyzer>();
 
-    // 配置 Wiki Generator
+    // Configure Wiki Generator
     builder.Services.AddOptions<WikiGeneratorOptions>()
         .Bind(builder.Configuration.GetSection(WikiGeneratorOptions.SectionName))
         .PostConfigure(options => WikiGeneratorOptionsConfigurator.Apply(options, builder.Configuration));
 
-    // 注册 Prompt Plugin
+    // Register Prompt Plugin
     builder.Services.AddSingleton<IPromptPlugin>(sp =>
     {
         var options = sp.GetRequiredService<IOptions<WikiGeneratorOptions>>().Value;
@@ -205,13 +205,13 @@ try
         return new FilePromptPlugin(promptsDir);
     });
 
-    // 注册 Wiki Generator
+    // Register Wiki Generator
     builder.Services.AddScoped<IWikiGenerator, WikiGenerator>();
 
-    // 注册缓存框架（默认内存实现）
+    // Register cache framework (default in-memory implementation)
     builder.Services.AddOpenDeepWikiCache();
 
-    // 注册处理日志服务（使用 Singleton，因为它内部使用 IServiceScopeFactory 创建独立 scope）
+    // Register processing log service (using Singleton)
     builder.Services.AddSingleton<IProcessingLogService, ProcessingLogService>();
 
     // Register GitHub App services
@@ -220,7 +220,7 @@ try
     builder.Services.AddScoped<IAdminGitHubImportService, AdminGitHubImportService>();
     builder.Services.AddScoped<IUserGitHubImportService, UserGitHubImportService>();
 
-    // 注册管理端服务
+    // Register admin services
     builder.Services.AddScoped<IAdminStatisticsService, AdminStatisticsService>();
     builder.Services.AddScoped<IAdminRepositoryService, AdminRepositoryService>();
     builder.Services.AddScoped<IAdminUserService, AdminUserService>();
@@ -232,51 +232,51 @@ try
     builder.Services.AddScoped<IAdminApiKeyService, AdminApiKeyService>();
     builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 
-    // 注册动态配置管理器
+    // Register dynamic config manager
     builder.Services.AddScoped<IDynamicConfigManager, DynamicConfigManager>();
 
-    // 注册推荐服务
+    // Register recommendation service
     builder.Services.AddScoped<RecommendationService>();
 
-    // 注册用户资料服务
+    // Register user profile service
     builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 
-    // 注册翻译服务
+    // Register translation service
     builder.Services.AddScoped<ITranslationService, TranslationService>();
 
     builder.Services.AddHostedService<RepositoryProcessingWorker>();
     builder.Services.AddHostedService<TranslationWorker>();
     builder.Services.AddHostedService<MindMapWorker>();
 
-    // 配置增量更新选项
+    // Configure incremental update options
     // Requirements: 6.2, 6.3, 6.6 - 可配置的更新间隔
     builder.Services.AddOptions<IncrementalUpdateOptions>()
         .Bind(builder.Configuration.GetSection(IncrementalUpdateOptions.SectionName));
 
-    // 注册增量更新服务
+    // Register incremental update service
     // Requirements: 2.1 - 增量更新服务接口
     builder.Services.AddScoped<IIncrementalUpdateService, IncrementalUpdateService>();
 
-    // 注册订阅者通知服务（空实现）
+    // Register subscriber notification service (null implementation)
     // Requirements: 4.1 - 订阅者通知服务接口
     builder.Services.AddScoped<ISubscriberNotificationService, NullSubscriberNotificationService>();
 
-    // 注册增量更新后台工作器
+    // Register incremental update background worker
     // Requirements: 1.1 - 独立的增量更新后台工作器
     builder.Services.AddHostedService<IncrementalUpdateWorker>();
 
-    // 注册 Chat 系统服务
+    // Register Chat system services
     // Requirements: 2.2, 2.4 - 通过依赖注入自动发现并加载 Provider
     builder.Services.AddChatServices(builder.Configuration);
 
-    // 注册对话助手服务
+    // Register chat assistant service
     // Requirements: 2.4, 3.1, 9.1 - 对话助手API服务
     builder.Services.AddScoped<IMcpToolConverter, McpToolConverter>();
     builder.Services.AddScoped<ISkillToolConverter, SkillToolConverter>();
     builder.Services.AddScoped<IChatAssistantService, ChatAssistantService>();
     builder.Services.AddScoped<IChatShareService, ChatShareService>();
 
-    // 注册用户应用管理服务
+    // Register user application management service
     // Requirements: 12.2, 12.6, 12.7 - 用户应用CRUD和密钥管理
     builder.Services.AddScoped<IChatAppService, ChatAppService>();
 
@@ -402,7 +402,7 @@ try
     {
         await DbInitializer.InitializeAsync(scope.ServiceProvider);
 
-        // 从数据库系统设置加载 AI 配置（覆盖环境变量/appsettings 的默认值）
+        // Load AI config from database system settings
         var settingsService = scope.ServiceProvider.GetRequiredService<IAdminSettingsService>();
         var wikiOptions = scope.ServiceProvider.GetRequiredService<IOptionsMonitor<WikiGeneratorOptions>>().CurrentValue;
         await SystemSettingDefaults.ApplyToWikiGeneratorOptions(wikiOptions, settingsService);
@@ -420,8 +420,8 @@ finally
 }
 
 /// <summary>
-/// 加载 .env 文件到 Configuration
-/// 支持从当前目录或应用程序目录加载 .env 文件
+/// Load .env file into Configuration
+/// Supports loading .env file from current directory or application directory
 /// </summary>
 static void LoadEnvFile(IConfigurationBuilder configuration)
 {

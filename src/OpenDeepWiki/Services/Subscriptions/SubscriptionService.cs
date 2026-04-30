@@ -32,7 +32,7 @@ public class SubscriptionService(IContext context)
                 return Results.NotFound(new SubscriptionResponse
                 {
                     Success = false,
-                    ErrorMessage = "仓库不存在"
+                    ErrorMessage = "Repository not found"
                 });
             }
 
@@ -45,7 +45,7 @@ public class SubscriptionService(IContext context)
                 return Results.NotFound(new SubscriptionResponse
                 {
                     Success = false,
-                    ErrorMessage = "用户不存在"
+                    ErrorMessage = "User not found"
                 });
             }
 
@@ -69,7 +69,7 @@ public class SubscriptionService(IContext context)
                 return Results.Json(new SubscriptionResponse
                 {
                     Success = false,
-                    ErrorMessage = "服务器内部错误"
+                    ErrorMessage = "Internal server error"
                 }, statusCode: StatusCodes.Status500InternalServerError);
             }
 
@@ -109,7 +109,7 @@ public class SubscriptionService(IContext context)
             return Results.Json(new SubscriptionResponse
             {
                 Success = false,
-                ErrorMessage = "服务器内部错误"
+                ErrorMessage = "Internal server error"
             }, statusCode: StatusCodes.Status500InternalServerError);
         }
     }
@@ -142,7 +142,7 @@ public class SubscriptionService(IContext context)
                 return Results.Json(new SubscriptionResponse
                 {
                     Success = false,
-                    ErrorMessage = "服务器内部错误"
+                    ErrorMessage = "Internal server error"
                 }, statusCode: StatusCodes.Status500InternalServerError);
             }
 
@@ -175,7 +175,7 @@ public class SubscriptionService(IContext context)
             return Results.Json(new SubscriptionResponse
             {
                 Success = false,
-                ErrorMessage = "服务器内部错误"
+                ErrorMessage = "Internal server error"
             }, statusCode: StatusCodes.Status500InternalServerError);
         }
     }

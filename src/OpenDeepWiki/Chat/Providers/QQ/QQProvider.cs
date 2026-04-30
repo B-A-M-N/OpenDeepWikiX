@@ -592,7 +592,7 @@ public class QQProvider : BaseMessageProvider
         {
             11281 => true,  // 频率限制
             11282 => true,  // 并发限制
-            11264 => true,  // 服务器内部错误
+            11264 => true,  // Internal server error
             _ => false
         };
     }

@@ -254,13 +254,12 @@ public class IncrementalUpdateWorker : BackgroundService
         try
         {
             if (!IsPublicPlatform(repository.GitUrl) ||
-                string.IsNullOrWhiteSpace(repository.OrgName) ||
-                string.IsNullOrWhiteSpace(repository.RepoName))
+                string.IsNullOrWhiteSpace(repository.GitUrl))
             {
                 return;
             }
 
-            var repoInfo = await gitPlatformService.CheckRepoExistsAsync(repository.OrgName, repository.RepoName);
+            var repoInfo = await gitPlatformService.CheckRepoExistsByUrlAsync(repository.GitUrl);
             if (!repoInfo.Exists)
             {
                 return;
@@ -293,9 +292,25 @@ public class IncrementalUpdateWorker : BackgroundService
     /// </summary>
     private static bool IsPublicPlatform(string gitUrl)
     {
+        if (string.IsNullOrWhiteSpace(gitUrl))
+        {
+            return false;
+        }
+
+        // Normalize SSH URLs before checking
+        var normalizedUrl = gitUrl;
+        var match = System.Text.RegularExpressions.Regex.Match(
+            gitUrl, @"^git@([^:]+):([^/]+/[^/]+?)(\.git)?$");
+        if (match.Success)
+        {
+            var host = match.Groups[1].Value;
+            var path = match.Groups[2].Value;
+            normalizedUrl = $"https://{host}/{path}";
+        }
+
         try
         {
-            var uri = new Uri(gitUrl);
+            var uri = new Uri(normalizedUrl);
             var host = uri.Host.ToLowerInvariant();
             return host is "github.com" or "gitee.com" or "gitlab.com";
         }

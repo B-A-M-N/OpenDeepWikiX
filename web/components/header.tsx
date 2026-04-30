@@ -105,11 +105,11 @@ export function Header({ title, currentWeekday, searchBox }: HeaderProps) {
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push("/profile")}>
                 <User className="mr-2 h-4 w-4" />
-                {t("common.profile.title")}
+                {t("profile.title")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/settings")}>
                 <Settings className="mr-2 h-4 w-4" />
-                {t("common.settings.title")}
+                {t("settings.title")}
               </DropdownMenuItem>
               {isAdmin && (
                 <>

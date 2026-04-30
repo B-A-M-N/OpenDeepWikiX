@@ -76,7 +76,7 @@ public class AuthService : IAuthService
 
         if (existingUser != null)
         {
-            throw new InvalidOperationException("该邮箱已被注册");
+            throw new InvalidOperationException("This email is already registered");
         }
 
         // 创建新用户

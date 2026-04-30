@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { redirect } from "next/redirect";
 import { fetchRepoTree } from "@/lib/repository-api";
 import { DocNotFound } from "@/components/repo/doc-not-found";
 import { buildRepoDocPath, decodeRouteSegment } from "@/lib/repo-route";

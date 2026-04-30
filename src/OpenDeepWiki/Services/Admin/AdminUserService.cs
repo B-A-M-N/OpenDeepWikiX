@@ -103,7 +103,7 @@ public class AdminUserService : IAdminUserService
     public async Task<AdminUserDto> CreateUserAsync(CreateUserRequest request)
     {
         var exists = await _context.Users.AnyAsync(u => u.Email == request.Email && !u.IsDeleted);
-        if (exists) throw new InvalidOperationException("该邮箱已被注册");
+        if (exists) throw new InvalidOperationException("This email is already registered");
 
         var user = new User
         {
@@ -156,7 +156,7 @@ public class AdminUserService : IAdminUserService
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
         if (user == null) return false;
-        if (user.IsSystem) throw new InvalidOperationException("系统用户不能删除");
+        if (user.IsSystem) throw new InvalidOperationException("System users cannot be deleted");
 
         user.IsDeleted = true;
         user.UpdatedAt = DateTime.UtcNow;

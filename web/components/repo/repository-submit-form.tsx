@@ -179,7 +179,11 @@ export function RepositorySubmitForm({ onSuccess }: RepositorySubmitFormProps) {
       const parsed = parseGitUrl(url.trim());
       if (parsed) {
         try {
-          const repoCheck = await checkGitHubRepo(parsed.orgName, parsed.repoName);
+          const repoCheck = await checkGitHubRepo(
+            parsed.orgName,
+            parsed.repoName,
+            url.trim()
+          );
           if (repoCheck.exists && repoCheck.isPrivate) {
             setIsPublic(false);
           }

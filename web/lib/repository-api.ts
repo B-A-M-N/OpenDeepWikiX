@@ -236,12 +236,42 @@ export async function fetchProcessingLogs(
 
 
 /**
- * Check if a GitHub repository exists
+ * Check if a repository exists (supports GitHub/Gitee/GitLab)
+ * Accepts a full Git URL and auto-detects the platform
  */
 export async function checkGitHubRepo(
   owner: string,
-  repo: string
+  repo: string,
+  gitUrl?: string
 ): Promise<GitRepoCheckResponse> {
+  // Use the new /check endpoint with full Git URL if available
+  if (gitUrl) {
+    const params = new URLSearchParams();
+    params.set("gitUrl", gitUrl);
+
+    const url = buildApiUrl(`/api/v1/repositories/check?${params.toString()}`);
+
+    const response = await fetch(url, { cache: "no-store", headers: await getSSRAuthHeaders() });
+
+    if (!response.ok) {
+      return {
+        exists: false,
+        name: null,
+        description: null,
+        defaultBranch: null,
+        starCount: 0,
+        forkCount: 0,
+        language: null,
+        avatarUrl: null,
+        isPrivate: false,
+        gitUrl: null,
+      };
+    }
+
+    return (await response.json()) as GitRepoCheckResponse;
+  }
+
+  // Fallback: construct GitHub URL from owner/repo
   const url = buildApiUrl(
     `/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/check`
   );

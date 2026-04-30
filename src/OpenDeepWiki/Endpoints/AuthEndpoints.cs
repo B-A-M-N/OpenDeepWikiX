@@ -75,7 +75,7 @@ public static class AuthEndpoints
 
             if (userInfo == null)
             {
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             }
 
             return Results.Ok(new { success = true, data = userInfo });

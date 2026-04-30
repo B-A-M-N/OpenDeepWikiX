@@ -37,7 +37,7 @@ public static class AdminUserEndpoints
         {
             var result = await userService.GetUserByIdAsync(id);
             if (result == null)
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetUser")
@@ -69,7 +69,7 @@ public static class AdminUserEndpoints
         {
             var result = await userService.UpdateUserAsync(id, request);
             if (!result)
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             return Results.Ok(new { success = true, message = "更新成功" });
         })
         .WithName("AdminUpdateUser")
@@ -82,7 +82,7 @@ public static class AdminUserEndpoints
         {
             var result = await userService.DeleteUserAsync(id);
             if (!result)
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             return Results.Ok(new { success = true, message = "删除成功" });
         })
         .WithName("AdminDeleteUser")
@@ -96,7 +96,7 @@ public static class AdminUserEndpoints
         {
             var result = await userService.UpdateUserStatusAsync(id, request.Status);
             if (!result)
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             return Results.Ok(new { success = true, message = "状态更新成功" });
         })
         .WithName("AdminUpdateUserStatus")
@@ -110,7 +110,7 @@ public static class AdminUserEndpoints
         {
             var result = await userService.UpdateUserRolesAsync(id, request.RoleIds);
             if (!result)
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             return Results.Ok(new { success = true, message = "角色更新成功" });
         })
         .WithName("AdminUpdateUserRoles")
@@ -124,7 +124,7 @@ public static class AdminUserEndpoints
         {
             var result = await userService.ResetPasswordAsync(id, request.NewPassword);
             if (!result)
-                return Results.NotFound(new { success = false, message = "用户不存在" });
+                return Results.NotFound(new { success = false, message = "User not found" });
             return Results.Ok(new { success = true, message = "密码重置成功" });
         })
         .WithName("AdminResetPassword")

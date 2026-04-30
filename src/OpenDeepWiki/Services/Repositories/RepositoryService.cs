@@ -28,19 +28,28 @@ public class RepositoryService(
 
         if (!request.IsPublic && string.IsNullOrWhiteSpace(request.AuthAccount) && string.IsNullOrWhiteSpace(request.AuthPassword))
         {
-            throw new InvalidOperationException("仓库凭据为空时不允许设置为私有");
+            throw new InvalidOperationException("Credentials are required when setting a repository to private");
+        }
+
+        // Normalize Git URL (convert SSH to HTTPS, clean up tree/blob paths)
+        var normalizedUrl = RepositorySource.Parse(request.GitUrl).Location;
+        if (string.IsNullOrWhiteSpace(normalizedUrl))
+        {
+            normalizedUrl = request.GitUrl;
         }
 
         // 校验是否已存在相同仓库（相同 GitUrl + BranchName）
-        var exists = await context.Repositories
+        var repoQuery = context.Repositories
             .AsNoTracking()
-            .Where(r => r.GitUrl == request.GitUrl && !r.IsDeleted)
+            .Where(r => r.GitUrl == normalizedUrl && !r.IsDeleted);
+
+        var exists = await repoQuery
             .Join(context.RepositoryBranches, r => r.Id, b => b.RepositoryId, (r, b) => b)
             .AnyAsync(b => b.BranchName == request.BranchName);
 
         if (exists)
         {
-            throw new InvalidOperationException("该仓库的相同分支已存在，请勿重复提交");
+            throw new InvalidOperationException("A repository with the same branch already exists for this Git URL. Please do not submit duplicates.");
         }
 
         // 获取公开仓库的star和fork数
@@ -57,11 +66,11 @@ public class RepositoryService(
             }
         }
 
-        // Server-side visibility verification: check actual GitHub repo visibility
+        // Server-side visibility verification: check actual repo visibility
         var effectiveIsPublic = request.IsPublic;
-        if (IsPublicPlatform(request.GitUrl) && !string.IsNullOrWhiteSpace(request.OrgName) && !string.IsNullOrWhiteSpace(request.RepoName))
+        if (IsPublicPlatform(request.GitUrl) && !string.IsNullOrWhiteSpace(request.GitUrl))
         {
-            var repoInfo = await gitPlatformService.CheckRepoExistsAsync(request.OrgName, request.RepoName);
+            var repoInfo = await gitPlatformService.CheckRepoExistsByUrlAsync(request.GitUrl);
             if (repoInfo.Exists)
             {
                 effectiveIsPublic = !repoInfo.IsPrivate;
@@ -89,12 +98,12 @@ public class RepositoryService(
 
         if (request.Archive == null || request.Archive.Length <= 0)
         {
-            throw new InvalidOperationException("请上传 ZIP 压缩包");
+            throw new InvalidOperationException("Please upload a ZIP archive");
         }
 
         if (!request.Archive.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("目前仅支持 ZIP 压缩包导入");
+            throw new InvalidOperationException("Only ZIP archives are supported for import");
         }
 
         var branchName = NormalizeBranchName(request.BranchName);
@@ -132,7 +141,7 @@ public class RepositoryService(
 
         if (!Directory.Exists(normalizedPath))
         {
-            throw new DirectoryNotFoundException("本地目录不存在");
+            throw new DirectoryNotFoundException("Local directory does not exist");
         }
 
         EnsureLocalPathAllowed(normalizedPath);
@@ -160,7 +169,7 @@ public class RepositoryService(
 
         if (repository is null)
         {
-            throw new InvalidOperationException("仓库不存在");
+            throw new InvalidOperationException("Repository not found");
         }
 
         var assignment = new RepositoryAssignment
@@ -290,7 +299,7 @@ public class RepositoryService(
                     Id = request.RepositoryId,
                     IsPublic = request.IsPublic,
                     Success = false,
-                    ErrorMessage = "用户未登录"
+                    ErrorMessage = "User not logged in"
                 }, statusCode: StatusCodes.Status401Unauthorized);
             }
 
@@ -298,7 +307,7 @@ public class RepositoryService(
             var repository = await context.Repositories
                 .FirstOrDefaultAsync(item => item.Id == request.RepositoryId);
 
-            // 仓库不存在
+            // Repository not found
             if (repository is null)
             {
                 return Results.NotFound(new UpdateVisibilityResponse
@@ -306,7 +315,7 @@ public class RepositoryService(
                     Id = request.RepositoryId,
                     IsPublic = request.IsPublic,
                     Success = false,
-                    ErrorMessage = "仓库不存在"
+                    ErrorMessage = "Repository not found"
                 });
             }
 
@@ -335,7 +344,7 @@ public class RepositoryService(
                         Id = request.RepositoryId,
                         IsPublic = repository.IsPublic,
                         Success = false,
-                        ErrorMessage = "无权限修改此仓库"
+                        ErrorMessage = "You do not have permission to modify this repository"
                     }, statusCode: StatusCodes.Status403Forbidden);
                 }
             }
@@ -348,7 +357,7 @@ public class RepositoryService(
                     Id = request.RepositoryId,
                     IsPublic = repository.IsPublic,
                     Success = false,
-                    ErrorMessage = "仓库凭据为空时不允许设置为私有"
+                    ErrorMessage = "Credentials are required when setting a repository to private"
                 });
             }
 
@@ -371,7 +380,7 @@ public class RepositoryService(
                 Id = request.RepositoryId,
                 IsPublic = request.IsPublic,
                 Success = false,
-                ErrorMessage = "服务器内部错误"
+                ErrorMessage = "Internal server error"
             }, statusCode: StatusCodes.Status500InternalServerError);
         }
     }
@@ -381,14 +390,30 @@ public class RepositoryService(
     /// </summary>
     private static bool IsPublicPlatform(string gitUrl)
     {
-        if (!RepositorySource.IsGit(gitUrl))
+        if (string.IsNullOrWhiteSpace(gitUrl))
+        {
+            return false;
+        }
+
+        // Normalize SSH URLs before checking
+        var normalizedUrl = gitUrl;
+        var match = System.Text.RegularExpressions.Regex.Match(
+            gitUrl, @"^git@([^:]+):([^/]+/[^/]+?)(\.git)?$");
+        if (match.Success)
+        {
+            var host = match.Groups[1].Value;
+            var path = match.Groups[2].Value;
+            normalizedUrl = $"https://{host}/{path}";
+        }
+
+        if (!RepositorySource.IsGit(normalizedUrl))
         {
             return false;
         }
 
         try
         {
-            var uri = new Uri(gitUrl);
+            var uri = new Uri(normalizedUrl);
             var host = uri.Host.ToLowerInvariant();
             return host is "github.com" or "gitee.com" or "gitlab.com";
         }
@@ -410,7 +435,7 @@ public class RepositoryService(
             return new RegenerateResponse
             {
                 Success = false,
-                ErrorMessage = "用户未登录"
+                ErrorMessage = "User not logged in"
             };
         }
 
@@ -422,7 +447,7 @@ public class RepositoryService(
             return new RegenerateResponse
             {
                 Success = false,
-                ErrorMessage = "仓库不存在"
+                ErrorMessage = "Repository not found"
             };
         }
 
@@ -449,7 +474,7 @@ public class RepositoryService(
                 return new RegenerateResponse
                 {
                     Success = false,
-                    ErrorMessage = "无权限操作此仓库"
+                    ErrorMessage = "You do not have permission to operate on this repository"
                 };
             }
         }
@@ -460,7 +485,7 @@ public class RepositoryService(
             return new RegenerateResponse
             {
                 Success = false,
-                ErrorMessage = "仓库正在处理中，无法重新生成"
+                ErrorMessage = "Repository is currently being processed and cannot be regenerated"
             };
         }
 
@@ -470,10 +495,19 @@ public class RepositoryService(
             .Join(context.BranchLanguages, b => b.Id, l => l.RepositoryBranchId, (b, l) => l.Id)
             .ToListAsync();
 
-        // 清空之前生成的文档目录
-        var oldCatalogs = await context.DocCatalogs
+        // 清空之前生成的文档目录、文档文件和处理日志（并行查询）
+        var oldCatalogsTask = context.DocCatalogs
             .Where(c => branchLanguageIds.Contains(c.BranchLanguageId))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
+
+        var oldLogsTask = context.RepositoryProcessingLogs
+            .Where(log => log.RepositoryId == repository.Id)
+            .ToListAsync(cancellationToken);
+
+        await Task.WhenAll(oldCatalogsTask, oldLogsTask);
+
+        var oldCatalogs = await oldCatalogsTask;
+        var oldLogs = await oldLogsTask;
 
         // 收集关联的文档文件ID
         var docFileIds = oldCatalogs
@@ -493,8 +527,8 @@ public class RepositoryService(
         {
             var oldDocFiles = await context.DocFiles
                 .Where(f => docFileIds.Contains(f.Id))
-                .ToListAsync();
-            
+                .ToListAsync(cancellationToken);
+
             if (oldDocFiles.Count > 0)
             {
                 context.DocFiles.RemoveRange(oldDocFiles);
@@ -502,10 +536,6 @@ public class RepositoryService(
         }
 
         // 清空之前的处理日志
-        var oldLogs = await context.RepositoryProcessingLogs
-            .Where(log => log.RepositoryId == repository.Id)
-            .ToListAsync();
-        
         if (oldLogs.Count > 0)
         {
             context.RepositoryProcessingLogs.RemoveRange(oldLogs);
@@ -551,12 +581,52 @@ public class RepositoryService(
         };
     }
 
+    /// <summary>
+    /// 检查仓库是否存在（支持多平台，接受完整 Git URL）
+    /// </summary>
+    [HttpGet("/check")]
+    public async Task<GitRepoCheckResponse> CheckByUrlAsync([FromQuery] string gitUrl)
+    {
+        if (string.IsNullOrWhiteSpace(gitUrl))
+        {
+            return new GitRepoCheckResponse
+            {
+                Exists = false,
+                Name = null,
+                Description = null,
+                DefaultBranch = null,
+                StarCount = 0,
+                ForkCount = 0,
+                Language = null,
+                AvatarUrl = null,
+                IsPrivate = false,
+                GitUrl = null
+            };
+        }
+
+        var repoInfo = await gitPlatformService.CheckRepoExistsByUrlAsync(gitUrl);
+
+        return new GitRepoCheckResponse
+        {
+            Exists = repoInfo.Exists,
+            Name = repoInfo.Name,
+            Description = repoInfo.Description,
+            DefaultBranch = repoInfo.DefaultBranch,
+            StarCount = repoInfo.StarCount,
+            ForkCount = repoInfo.ForkCount,
+            Language = repoInfo.Language,
+            AvatarUrl = repoInfo.AvatarUrl,
+            IsPrivate = repoInfo.IsPrivate,
+            GitUrl = gitUrl
+        };
+    }
+
     private string GetCurrentUserId()
     {
         var currentUserId = userContext.UserId;
         if (string.IsNullOrWhiteSpace(currentUserId))
         {
-            throw new UnauthorizedAccessException("用户未登录");
+            throw new UnauthorizedAccessException("User not logged in");
         }
 
         return currentUserId;
@@ -583,7 +653,7 @@ public class RepositoryService(
 
         if (exists)
         {
-            throw new InvalidOperationException("该仓库的相同分支已存在，请勿重复提交");
+            throw new InvalidOperationException("A repository with the same branch already exists for this Git URL. Please do not submit duplicates.");
         }
 
         var softDeletedRepositories = await context.Repositories
@@ -690,7 +760,7 @@ public class RepositoryService(
 
         if (allowedRoots.Count == 0)
         {
-            throw new InvalidOperationException("当前未配置允许导入的本地目录根路径");
+            throw new InvalidOperationException("Local directory import root path is not configured");
         }
 
         var normalizedPath = fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -701,7 +771,7 @@ public class RepositoryService(
 
         if (!isAllowed)
         {
-            throw new InvalidOperationException("本地目录不在允许导入的白名单范围内");
+            throw new InvalidOperationException("Local directory is not in the allowed import whitelist");
         }
     }
 }

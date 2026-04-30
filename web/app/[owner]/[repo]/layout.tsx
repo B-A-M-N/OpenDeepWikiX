@@ -82,7 +82,7 @@ export default async function RepoLayout({ children, params }: RepoLayoutProps) 
     // 获取分支和语言数据
     const branches = await getBranchesData(decodedOwner, decodedRepo);
     const cookieStore = await cookies();
-    const uiLocale = cookieStore.get("NEXT_LOCALE")?.value === "en" ? "en" : "zh";
+    const uiLocale = cookieStore.get("NEXT_LOCALE")?.value === "zh" ? "zh" : "en";
 
     return (
       <RepoShell

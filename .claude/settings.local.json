@@ -29,5 +29,11 @@
     ],
     "deny": [],
     "ask": []
-  }
+  },
+  "enabledMcpjsonServers": [
+    "blender"
+  ],
+  "disabledMcpjsonServers": [
+    "agentfabric"
+  ]
 }

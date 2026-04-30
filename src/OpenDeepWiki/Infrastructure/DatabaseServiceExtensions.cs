@@ -8,7 +8,7 @@ namespace OpenDeepWiki.Infrastructure;
 public static class DatabaseServiceExtensions
 {
     /// <summary>
-    /// 根据配置添加数据库服务
+    /// Add database services based on configuration
     /// </summary>
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {

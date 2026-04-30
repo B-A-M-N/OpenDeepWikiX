@@ -1,6 +1,7 @@
 {
   "login": "登录",
   "logout": "退出登录",
+  "profile": "个人资料",
   "theme": "主题",
   "language": "语言",
   "save": "保存",
@@ -38,28 +39,6 @@
     "total": "共 {count} 条记录",
     "confirmDelete": "确认删除",
     "deleteWarning": "此操作无法撤销，确定要继续吗？"
-  },
-  "profile": {
-    "title": "个人资料",
-    "description": "管理你的个人信息",
-    "name": "用户名",
-    "email": "邮箱",
-    "phone": "手机号",
-    "phonePlaceholder": "可选",
-    "avatarUrl": "头像链接",
-    "updateSuccess": "资料更新成功",
-    "updateFailed": "更新失败",
-    "nameRequired": "用户名不能为空",
-    "changePassword": "修改密码",
-    "passwordDescription": "定期更换密码以保护账户安全",
-    "currentPassword": "当前密码",
-    "newPassword": "新密码",
-    "confirmPassword": "确认新密码",
-    "passwordPlaceholder": "至少6位字符",
-    "passwordChanged": "密码修改成功",
-    "passwordChangeFailed": "密码修改失败",
-    "passwordMismatch": "两次密码输入不一致",
-    "passwordTooShort": "密码长度至少6位"
   },
   "settings": {
     "title": "设置",

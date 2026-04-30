@@ -31,7 +31,7 @@ public class MindMapApiService(IContext context)
 
         if (repository is null)
         {
-            return Results.NotFound(new { error = "仓库不存在" });
+            return Results.NotFound(new { error = "Repository not found" });
         }
 
         var branchQuery = context.RepositoryBranches
