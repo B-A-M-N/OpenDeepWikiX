@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -13,7 +15,6 @@ namespace OpenDeepWiki.MCP;
 /// <summary>
 /// Partial class adding blast-radius and dependency analysis MCP tools.
 /// </summary>
-[McpServerToolType]
 public partial class McpRepositoryTools
 {
     [McpServerTool, Description("Find all files that reference a given file, class, or symbol. Essential for blast radius analysis.")]
@@ -354,10 +355,54 @@ public partial class McpRepositoryTools
     {
         if (line.StartsWith("#include "))
         {
-            var match = Regex.Match(line, @"#include\s+[<""]([^>""]+)[>"""]");
-            if (match.Success)
-                return new DependencyInfo { Type = "include", Name = match.Groups[1].Value, LineNumber = lineNumber, RawLine = line.Trim() };
+            var rest = line.Substring(9).TrimStart();
+            if (rest.Length >= 3)
+            {
+                char open = rest[0];
+                char close = open == '<' ? '>' : (open == '"' ? '"' : '\0');
+                if (close != 0)
+                {
+                    var idx = rest.IndexOf(close, 1);
+                    if (idx > 1)
+                    {
+                        return new DependencyInfo
+                        {
+                            Type = "include",
+                            Name = rest.Substring(1, idx - 1),
+                            LineNumber = lineNumber,
+                            RawLine = line.Trim()
+                        };
+                    }
+                }
+            }
         }
         return null;
+    }
+
+    // --- Private helper classes ---
+
+    private sealed class ReferenceMatch
+    {
+        public string FilePath { get; init; } = string.Empty;
+        public int LineNumber { get; init; }
+        public string LineContent { get; init; } = string.Empty;
+        public string MatchedTerm { get; init; } = string.Empty;
+    }
+
+    private sealed class DependencyInfo
+    {
+        public string Type { get; init; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
+        public int LineNumber { get; init; }
+        public string? RawLine { get; init; }
+    }
+
+    private sealed class BlastRadiusEntry
+    {
+        public string FilePath { get; init; } = string.Empty;
+        public int Depth { get; init; }
+        public int MatchedLine { get; init; }
+        public string MatchedContent { get; init; } = string.Empty;
+        public string Reason { get; init; } = string.Empty;
     }
 }

@@ -427,7 +427,7 @@ public class RepositoryService(
     /// 重新生成仓库文档
     /// </summary>
     [HttpPost("/regenerate")]
-    public async Task<RegenerateResponse> RegenerateAsync([FromBody] RegenerateRequest request)
+    public async Task<RegenerateResponse> RegenerateAsync([FromBody] RegenerateRequest request, CancellationToken cancellationToken = default)
     {
         var currentUserId = userContext.UserId;
         if (string.IsNullOrWhiteSpace(currentUserId))
@@ -493,7 +493,7 @@ public class RepositoryService(
         var branchLanguageIds = await context.RepositoryBranches
             .Where(b => b.RepositoryId == repository.Id)
             .Join(context.BranchLanguages, b => b.Id, l => l.RepositoryBranchId, (b, l) => l.Id)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         // 清空之前生成的文档目录、文档文件和处理日志（并行查询）
         var oldCatalogsTask = context.DocCatalogs

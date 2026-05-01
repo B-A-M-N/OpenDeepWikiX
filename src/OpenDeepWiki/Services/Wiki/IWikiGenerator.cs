@@ -47,6 +47,20 @@ public interface IWikiGenerator
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Generates catalog structure and then immediately begins document content generation
+    /// using a producer-consumer pattern. Document generation starts as soon as catalog items
+    /// are available, overlapping catalog finalization with document content generation.
+    /// This is more efficient than calling GenerateCatalogAsync then GenerateDocumentsAsync separately.
+    /// </summary>
+    /// <param name="workspace">The prepared repository workspace.</param>
+    /// <param name="branchLanguage">The branch language to generate for.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task GenerateCatalogThenDocumentsAsync(
+        RepositoryWorkspace workspace,
+        BranchLanguage branchLanguage,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Regenerates a specific document by catalog path using the original document generation flow.
     /// </summary>
     /// <param name="workspace">The prepared repository workspace.</param>

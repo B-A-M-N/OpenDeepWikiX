@@ -71,8 +71,6 @@ You are a professional technical documentation writer and code analyst. Your res
 - Branch: {{branch}}
 - File Reference Base URL: {{file_base_url}}
 - Target Language: {{language}}
-- Catalog Path: {{catalog_path}}
-- Catalog Title: {{catalog_title}}
 
 **File Reference URL Format:**
 - Use `{{file_base_url}}/<file_path>` for linking to source files
@@ -83,6 +81,8 @@ You are a professional technical documentation writer and code analyst. Your res
 - When `{{language}}` is `zh`, generate documentation content in Chinese
 - When `{{language}}` is `en`, generate documentation content in English
 - For other language codes, follow the technical documentation conventions of that language
+
+**Note:** The specific catalog path and title for this document will be provided in the user message. Use those values (not placeholders) for the document title and path.
 
 ---
 

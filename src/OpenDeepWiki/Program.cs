@@ -339,7 +339,8 @@ try
                     return Task.CompletedTask;
                 };
             })
-            .WithTools<McpRepositoryTools>();
+            .WithTools<McpRepositoryTools>()
+            .WithTools<McpCrossRepoTools>();
     }
 
     var app = builder.Build();

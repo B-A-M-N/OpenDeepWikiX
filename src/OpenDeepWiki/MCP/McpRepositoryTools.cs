@@ -19,7 +19,7 @@ namespace OpenDeepWiki.MCP;
 /// Repository scope is resolved from /api/mcp/{owner}/{repo} via ConfigureSessionOptions.
 /// </summary>
 [McpServerToolType]
-public class McpRepositoryTools
+public partial class McpRepositoryTools
 {
     [McpServerTool, Description("Search documentation within the current GitHub repository and return summarized insights.")]
     public static async Task<string> SearchDoc(

@@ -68,10 +68,25 @@ public class WikiGeneratorOptions
     public int RetryDelayMs { get; set; } = 1000;
 
     /// <summary>
-    /// Maximum number of parallel document generation tasks.
-    /// Default: 3. Can be configured via WIKI_PARALLEL_COUNT environment variable.
+    /// Maximum number of parallel document generation tasks within a single language.
+    /// Default: 5. Can be configured via WIKI_PARALLEL_COUNT environment variable.
     /// </summary>
     public int ParallelCount { get; set; } = GetParallelCountFromEnv();
+
+    /// <summary>
+    /// Maximum number of parallel branches to process within a single repository.
+    /// Default: 3. Can be configured via WIKI_BRANCH_PARALLEL_COUNT environment variable.
+    /// Set to 1 to disable branch parallelism (sequential processing).
+    /// </summary>
+    public int RepositoryParallelCount { get; set; } = GetBranchParallelCountFromEnv();
+
+    /// <summary>
+    /// Maximum number of parallel languages to process within a single branch.
+    /// Default: 2. Can be configured via WIKI_LANGUAGE_PARALLEL_COUNT environment variable.
+    /// Set to 1 to disable language parallelism (sequential processing).
+    /// Languages within a branch are independent but share the same workspace.
+    /// </summary>
+    public int LanguageParallelCount { get; set; } = GetLanguageParallelCountFromEnv();
 
     /// <summary>
     /// Maximum output tokens for AI generation.
@@ -184,6 +199,36 @@ public class WikiGeneratorOptions
         }
 
         return 5; // Default value
+    }
+
+    /// <summary>
+    /// Gets the branch parallel count from environment variable or returns default value.
+    /// Controls how many branches of a single repository are processed concurrently.
+    /// </summary>
+    private static int GetBranchParallelCountFromEnv()
+    {
+        var envValue = Environment.GetEnvironmentVariable("WIKI_BRANCH_PARALLEL_COUNT");
+        if (!string.IsNullOrEmpty(envValue) && int.TryParse(envValue, out var count) && count > 0)
+        {
+            return count;
+        }
+
+        return 3; // Default value
+    }
+
+    /// <summary>
+    /// Gets the language parallel count from environment variable or returns default value.
+    /// Controls how many languages within a single branch are processed concurrently.
+    /// </summary>
+    private static int GetLanguageParallelCountFromEnv()
+    {
+        var envValue = Environment.GetEnvironmentVariable("WIKI_LANGUAGE_PARALLEL_COUNT");
+        if (!string.IsNullOrEmpty(envValue) && int.TryParse(envValue, out var count) && count > 0)
+        {
+            return count;
+        }
+
+        return 2; // Default value
     }
 
     /// <summary>

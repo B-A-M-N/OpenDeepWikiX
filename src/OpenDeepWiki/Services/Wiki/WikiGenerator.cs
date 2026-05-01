@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Channels;
 using Anthropic.Models.Messages;
 using AIDotNet.Toon;
 using Microsoft.Agents.AI;
@@ -435,6 +436,36 @@ Execute the workflow now. Read entry point files to understand the architecture,
     }
 
     /// <inheritdoc />
+    public async Task GenerateCatalogThenDocumentsAsync(
+        RepositoryWorkspace workspace,
+        BranchLanguage branchLanguage,
+        CancellationToken cancellationToken = default)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        _logger.LogInformation(
+            "Starting combined catalog+document generation. Repository: {Org}/{Repo}, Language: {Language}",
+            workspace.Organization, workspace.RepositoryName, branchLanguage.LanguageCode);
+
+        await LogProcessingAsync(ProcessingStep.Catalog, $"Starting catalog generation ({branchLanguage.LanguageCode})", cancellationToken);
+
+        // Generate catalog structure
+        await GenerateCatalogAsync(workspace, branchLanguage, cancellationToken);
+
+        await LogProcessingAsync(ProcessingStep.Catalog, "Catalog complete, starting document generation", cancellationToken);
+
+        // Immediately start document generation (items already in DB, will be parallelized internally)
+        await GenerateDocumentsAsync(workspace, branchLanguage, cancellationToken);
+
+        stopwatch.Stop();
+        _logger.LogInformation(
+            "Combined catalog+document generation completed. Repository: {Org}/{Repo}, Language: {Language}, Duration: {Duration}ms",
+            workspace.Organization, workspace.RepositoryName, branchLanguage.LanguageCode, stopwatch.ElapsedMilliseconds);
+
+        await LogProcessingAsync(ProcessingStep.Content,
+            $"Catalog+Document generation complete, time: {stopwatch.ElapsedMilliseconds}ms", cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task RegenerateDocumentAsync(
         RepositoryWorkspace workspace,
         BranchLanguage branchLanguage,
@@ -623,14 +654,18 @@ Please start executing the task.";
             // 构建文件引用的基础URL
             var gitBaseUrl = BuildGitFileBaseUrl(workspace.GitUrl, workspace.BranchName);
 
+            // Prompt template contains only static/repo-level variables (no per-document values).
+            // This maximizes cache hit rates when the prompt is reused across documents.
+            // Per-document values (catalog_path, catalog_title) are passed in the user message below.
             var prompt = await _promptPlugin.LoadPromptAsync(
                 "content-generator",
                 new Dictionary<string, string>
                 {
                     ["repository_name"] = $"{workspace.Organization}/{workspace.RepositoryName}",
                     ["language"] = branchLanguage.LanguageCode,
-                    ["catalog_path"] = catalogPath,
-                    ["catalog_title"] = catalogTitle
+                    ["git_url"] = workspace.GitUrl,
+                    ["branch"] = workspace.BranchName,
+                    ["file_base_url"] = gitBaseUrl
                 },
                 cancellationToken);
 

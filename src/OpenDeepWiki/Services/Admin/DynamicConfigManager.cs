@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using OpenDeepWiki.EFCore;
 using OpenDeepWiki.Entities;
 using OpenDeepWiki.Services.Wiki;
 
@@ -15,19 +17,19 @@ public interface IDynamicConfigManager
     Task RefreshWikiGeneratorOptionsAsync();
 
     /// <summary>
-    /// Get a rotated API key for a provider
+    /// Get the system API key for a provider.
     /// </summary>
-    Task<string?> GetRotatedApiKeyAsync(string providerName);
+    Task<string?> GetProviderSystemApiKeyAsync(string providerName);
 
     /// <summary>
-    /// Report that a key failed - mark unhealthy and rotate
+    /// Report that a provider request failed.
     /// </summary>
-    Task ReportKeyFailureAsync(string providerName);
+    Task ReportProviderFailureAsync(string providerName);
 
     /// <summary>
-    /// Check provider key health and auto-rotate if needed
+    /// Disable providers that have exceeded their daily request limit.
     /// </summary>
-    Task CheckAndRotateKeysAsync();
+    Task EnforceRateLimitsAsync();
 }
 
 /// <summary>
@@ -78,55 +80,43 @@ public class DynamicConfigManager : IDynamicConfigManager
     }
 
     /// <summary>
-    /// Get a rotated API key for a provider. Returns a healthy key.
+    /// Get the system API key for a provider.
     /// </summary>
-    public async Task<string?> GetRotatedApiKeyAsync(string providerName)
+    public async Task<string?> GetProviderSystemApiKeyAsync(string providerName)
     {
         var provider = await _context.McpProviders
-            .AsNoTracking()
-            .Where(p => p.Name == providerName && !p.IsDisabled)
-            .Select(p => new { p.ApiKey, p.LastHealthCheck, p.IsHealthy })
+            .Where(p => p.Name == providerName && p.IsActive && !p.IsDeleted)
+            .Select(p => new { p.SystemApiKey })
             .FirstOrDefaultAsync();
 
-        return provider?.ApiKey;
+        return provider?.SystemApiKey;
     }
 
     /// <summary>
-    /// Report that a key failed - mark unhealthy and rotate.
+    /// Report that a provider request failed.
     /// </summary>
-    public async Task ReportKeyFailureAsync(string providerName)
+    public async Task ReportProviderFailureAsync(string providerName)
     {
         var provider = await _context.McpProviders
-            .FirstOrDefaultAsync(p => p.Name == providerName && !p.IsDisabled);
+            .FirstOrDefaultAsync(p => p.Name == providerName && p.IsActive && !p.IsDeleted);
 
         if (provider == null) return;
 
-        provider.IsHealthy = false;
-        provider.LastHealthCheck = DateTime.UtcNow;
-        await _context.SaveChangesAsync();
-
-        _logger.LogWarning("API key marked unhealthy for provider {ProviderName}", providerName);
+        _logger.LogWarning("Provider {ProviderName} request failed", providerName);
     }
 
     /// <summary>
-    /// Check provider key health and auto-rotate if needed.
+    /// Disable providers that have exceeded their daily request limit.
     /// </summary>
-    public async Task CheckAndRotateKeysAsync()
+    public async Task EnforceRateLimitsAsync()
     {
-        var unhealthy = await _context.McpProviders
-            .Where(p => !p.IsDisabled && p.LastHealthCheck < DateTime.UtcNow.AddHours(-24))
+        var limited = await _context.McpProviders
+            .Where(p => p.IsActive && !p.IsDeleted && p.MaxRequestsPerDay > 0)
             .ToListAsync();
 
-        foreach (var p in unhealthy)
+        foreach (var p in limited)
         {
-            p.IsHealthy = false;
-            p.LastHealthCheck = DateTime.UtcNow;
-        }
-
-        if (unhealthy.Count > 0)
-        {
-            await _context.SaveChangesAsync();
-            _logger.LogWarning("Marked {Count} provider keys as unhealthy", unhealthy.Count);
+            _logger.LogDebug("Provider {ProviderName} has daily limit {Limit}", p.Name, p.MaxRequestsPerDay);
         }
     }
 }

@@ -203,19 +203,41 @@ public class RepositoryProcessingWorker(
             "Found {BranchCount} branches to process for repository {Org}/{Repo}",
             branches.Count, repository.OrgName, repository.RepoName);
 
-        foreach (var branch in branches)
+        var branchParallelOptions = new ParallelOptions
         {
-            stoppingToken.ThrowIfCancellationRequested();
+            MaxDegreeOfParallelism = Math.Min(branches.Count, _wikiOptions.RepositoryParallelCount),
+            CancellationToken = stoppingToken
+        };
+
+        await Parallel.ForEachAsync(branches, branchParallelOptions, async (branch, ct) =>
+        {
+            // Each branch needs its own DbContext for thread safety
+            using var branchScope = scopeFactory.CreateScope();
+            var branchContext = branchScope.ServiceProvider.GetService<IContext>();
+            var branchAnalyzer = branchScope.ServiceProvider.GetService<IRepositoryAnalyzer>();
+            var branchWikiGenerator = branchScope.ServiceProvider.GetService<IWikiGenerator>();
+            var branchLogService = branchScope.ServiceProvider.GetService<IProcessingLogService>();
+
+            if (branchContext is null || branchAnalyzer is null || branchWikiGenerator is null)
+            {
+                logger.LogWarning("Required services not available for branch processing, skipping branch {BranchName}", branch.BranchName);
+                return;
+            }
+
+            if (branchWikiGenerator is WikiGenerator generator)
+            {
+                generator.SetCurrentRepository(repository.Id);
+            }
 
             await ProcessBranchAsync(
                 repository,
                 branch,
-                context,
-                repositoryAnalyzer,
-                wikiGenerator,
-                processingLogService,
-                stoppingToken);
-        }
+                branchContext,
+                branchAnalyzer,
+                branchWikiGenerator,
+                branchLogService,
+                ct);
+        });
     }
 
     /// <summary>
@@ -326,19 +348,37 @@ public class RepositoryProcessingWorker(
                 }
             }
 
-            foreach (var language in languages)
+            var languageParallelOptions = new ParallelOptions
             {
-                stoppingToken.ThrowIfCancellationRequested();
+                MaxDegreeOfParallelism = Math.Min(languages.Count, _wikiOptions.LanguageParallelCount),
+                CancellationToken = stoppingToken
+            };
+
+            await Parallel.ForEachAsync(languages, languageParallelOptions, async (language, ct) =>
+            {
+                using var langScope = scopeFactory.CreateScope();
+                var langWikiGenerator = langScope.ServiceProvider.GetService<IWikiGenerator>();
+
+                if (langWikiGenerator is null)
+                {
+                    logger.LogWarning("IWikiGenerator not available, skipping language {Language}", language.LanguageCode);
+                    return;
+                }
+
+                if (langWikiGenerator is WikiGenerator generator)
+                {
+                    generator.SetCurrentRepository(repository.Id);
+                }
 
                 await ProcessLanguageAsync(
                     workspace,
                     language,
-                    wikiGenerator,
+                    langWikiGenerator,
                     context,
                     isIncremental,
                     changedFiles,
-                    stoppingToken);
-            }
+                    ct);
+            });
 
             // Update branch with new commit ID after successful processing
             branch.LastCommitId = workspace.CommitId;
@@ -397,12 +437,10 @@ public class RepositoryProcessingWorker(
                 // 思维导图由 MindMapWorker 独立后台任务生成
                 // 翻译任务由 TranslationWorker 独立后台任务扫描并创建
                 logger.LogDebug("Performing full wiki generation for {LanguageCode}", language.LanguageCode);
-                
-                logger.LogInformation("Generating catalog for {LanguageCode}", language.LanguageCode);
-                await wikiGenerator.GenerateCatalogAsync(workspace, language, stoppingToken);
-                
-                logger.LogInformation("Generating documents for {LanguageCode}", language.LanguageCode);
-                await wikiGenerator.GenerateDocumentsAsync(workspace, language, stoppingToken);
+
+                // Use combined catalog+documents method for cleaner pipeline
+                // (mind map handled by MindMapWorker, translation by TranslationWorker)
+                await wikiGenerator.GenerateCatalogThenDocumentsAsync(workspace, language, stoppingToken);
             }
 
             languageStopwatch.Stop();
