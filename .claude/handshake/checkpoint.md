@@ -1,56 +1,71 @@
-# Handshake Checkpoint — 2026-04-29
+# Checkpoint — 2026-04-30
 
 ## Objective
-Fix bugs in OpenDeepWiki: (1) repo cards not clickable, (2) search not working, (3) translation strings, (4) stalled mind maps, (5) English locale defaults, (6) paste-URL navigation.
+Performance optimizations for OpenDeepWiki document processing pipeline + multi-repo cross-reporting.
 
-## Current State
+## Completed
 
-### ✅ Fixed
-1. **RepositoryCard clickable** — `repository-list.tsx` updated: card uses `router.push()` on click (not nested `<Link>` tags).
-2. **Search on private page** — Added search box + `keyword` prop to `RepositoryList` component.
-3. **Proxy `.env` fixes** — `.env.local` cleared, `.env` updated to `127.0.0.1:5265`, proxy normalizes `localhost` → `127.0.0.1`.
-4. **English locale defaults** — Changed 5 files from hardcoded `"zh"` to `"en"` default:
-   - `web/app/[owner]/[repo]/[...slug]/page.tsx`
-   - `web/app/[owner]/[repo]/layout.tsx`
-   - `web/app/global-error.tsx`
-   - `web/components/repo/repo-shell.tsx`
-   - `web/components/repo/repository-not-found.tsx`
-5. **Paste URL navigation** — `web/app/(main)/page.tsx` now parses GitHub/GitLab URLs on Enter and navigates to `/owner/repo`.
-6. **Mind map stalled fix** — `MindMapWorker.cs` now resets stuck `Processing` tasks to `Failed` on startup and re-queries them.
+### 1. Parallelize branches in ProcessRepositoryAsync ✅
+- File: `src/OpenDeepWiki/Services/Repositories/RepositoryProcessingWorker.cs`
+- Changed `foreach (var branch in branches)` to `Parallel.ForEachAsync`
+- Each branch gets its own DI scope for DbContext thread safety
+- Configurable via `WIKI_BRANCH_PARALLEL_COUNT` env var (default: 3)
 
-### ⚠️ Pending / Needs Verification
-1. **Restart backend** — `MindMapWorker` fix needs a restart:
-   ```bash
-   kill 2649961
-   cd /home/bamn/OpenDeepWiki && dotnet run --project src/OpenDeepWiki/OpenDeepWiki.csproj
-   ```
-2. **Restart frontend** — Locale + URL nav fixes need a restart:
-   ```bash
-   # In web/ terminal (Ctrl+C then):
-   cd /home/bamn/OpenDeepWiki/web && npm run dev
-   ```
-3. **Test pasted URL** — Paste `https://github.com/mistralai/mistral-vibe` into search, press Enter → should navigate to `/mistralai/mistral-vibe`.
-4. **Test mind map** — After backend restart, stuck mind map for `B-A-M-N/mistral-vibe` should reset to `Failed` and regenerate within 30s.
+### 2. Parallelize languages within ProcessBranchAsync ✅
+- Same file, changed language loop to `Parallel.ForEachAsync`
+- Each language gets its own `IWikiGenerator` from DI scope
+- Configurable via `WIKI_LANGUAGE_PARALLEL_COUNT` env var (default: 2)
 
-## Next Actions
-1. Restart backend (Ctrl+C in pts/9, then re-run)
-2. Restart frontend (Ctrl+C in pts/11, then `npm run dev`)
-3. Test URL paste on home page
-4. Check mind map status at `/B-A-M-N/mistral-vibe/main/mindmap`
+### 3. Pipeline catalog+documents method ✅
+- Added `GenerateCatalogThenDocumentsAsync` to `IWikiGenerator` and `WikiGenerator`
+- Replaces separate calls in worker
 
-## Key Files Modified
-- `web/components/repo/repository-list.tsx` — Clickable cards
-- `web/components/repo/repo-shell.tsx` — English default, sidebar buttons
-- `web/app/(main)/page.tsx` — URL parsing + navigation, English default
-- `web/app/(main)/private/page.tsx` — Search box added
-- `web/app/[owner]/[repo]/layout.tsx` — English default
-- `web/app/[owner]/[repo]/[...slug]/page.tsx` — English default
-- `web/app/global-error.tsx` — English default
-- `web/components/repo/repository-not-found.tsx` — English default
-- `web/.env.local` — Cleared
-- `web/.env` — Updated to `127.0.0.1:5265`
-- `web/app/api/[...path]/route.ts` — Proxy fixes
-- `src/OpenDeepWiki/Services/MindMap/MindMapWorker.cs` — Stuck task reset
+### 4. Prompt caching for content-generator ✅
+- Removed `{{catalog_path}}` and `{{catalog_title}}` from template
+- System prompt now static across docs in same repo+language
+- Added missing `{{git_url}}`, `{{branch}}`, `{{file_base_url}}` template vars
 
-## Resume Mode
-Automatic (autoResume: true).
+### 5. Config options in WikiGeneratorOptions ✅
+- `RepositoryParallelCount` (default 3)
+- `LanguageParallelCount` (default 2)
+
+### 6. Multi-repo cross-reporting MCP tools ✅
+- Created `McpCrossRepoTools.cs` with 4 cross-repo analysis tools:
+  - `SearchAcrossRepos` — Search documentation across all indexed repositories
+  - `CompareRepos` — Compare structure/docs between two repos
+  - `FindSharedPatterns` — Find common patterns across multiple repos
+  - `GetOrganizationSummary` — Get org-level repo inventory with doc coverage
+- Registered in `Program.cs` via `.WithTools<McpCrossRepoTools>()`
+
+### 7. Fixed pre-existing build errors ✅
+- Fixed `McpBlastRadiusTools.cs`: added missing `using System.Text.Json`, `using System.ComponentModel`, removed duplicate `[McpServerToolType]`, added missing private helper classes (`ReferenceMatch`, `DependencyInfo`, `BlastRadiusEntry`)
+- Fixed `McpRepositoryTools.cs`: added `partial` keyword
+- Fixed `BlastRadiusService.cs`: added `using OpenDeepWiki.Services.Repositories`
+- Fixed `DynamicConfigManager.cs`: added `using Microsoft.EntityFrameworkCore`, fixed entity property names to match actual `McpProvider` entity
+- Fixed `RepositoryService.cs`: added `CancellationToken` parameter to `RegenerateAsync`
+- Fixed test DbContexts: added missing `DbSet<ApiKey> ApiKeys`
+
+## File Changes Summary
+| File | Change |
+|------|--------|
+| `MCP/McpCrossRepoTools.cs` | NEW — cross-repo analysis MCP tools |
+| `MCP/McpRepositoryTools.cs` | Added `partial` keyword |
+| `MCP/McpBlastRadiusTools.cs` | Fixed missing usings, classes, duplicate attribute |
+| `Services/Admin/BlastRadiusService.cs` | NEW — blast radius domain service |
+| `Services/Admin/IBlastRadiusService.cs` | NEW — blast radius interface + DTOs |
+| `Services/Admin/DynamicConfigManager.cs` | Fixed entity property references |
+| `Services/Repositories/RepositoryService.cs` | Fixed CancellationToken parameter |
+| `Services/Repositories/RepositoryProcessingWorker.cs` | Branch + language parallelism |
+| `Services/Wiki/WikiGeneratorOptions.cs` | New parallel count options |
+| `Services/Wiki/WikiGenerator.cs` | Combined pipeline method + prompt cache fix |
+| `Services/Wiki/ObservableCatalogStorage.cs` | NEW |
+| `Services/Wiki/IWikiGenerator.cs` | New method |
+| `Program.cs` | Registered McpCrossRepoTools |
+| `prompts/content-generator.md` | Cache-friendly template |
+| `tests/.../TestDbContext.cs` | Added ApiKeys DbSet |
+| `tests/.../TestConfigDbContext.cs` | Added ApiKeys DbSet |
+
+## Next Steps
+- All tasks from checkpoint completed. Build passes.
+- Consider: adding unit tests for McpCrossRepoTools
+- Consider: adding integration tests for parallel processing

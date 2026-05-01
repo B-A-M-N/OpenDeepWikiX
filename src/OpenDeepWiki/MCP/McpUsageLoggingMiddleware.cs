@@ -62,7 +62,10 @@ public class McpUsageLoggingMiddleware
                     UserAgent = userAgent?.Length > 500 ? userAgent[..500] : userAgent
                 };
 
-                // Don't await - fire and forget
+                // Fire-and-forget: usage logging is best-effort and must never
+                // break the MCP response pipeline. Exceptions are intentionally
+                // swallowed — this middleware has no ILogger injection, and
+                // logging failures are non-critical.
                 _ = Task.Run(async () =>
                 {
                     try
@@ -71,7 +74,7 @@ public class McpUsageLoggingMiddleware
                     }
                     catch
                     {
-                        // Silently ignore logging failures
+                        // Silently ignored — see comment above.
                     }
                 });
             }

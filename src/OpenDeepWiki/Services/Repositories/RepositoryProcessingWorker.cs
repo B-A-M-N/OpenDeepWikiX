@@ -374,7 +374,6 @@ public class RepositoryProcessingWorker(
                     workspace,
                     language,
                     langWikiGenerator,
-                    context,
                     isIncremental,
                     changedFiles,
                     ct);
@@ -406,7 +405,6 @@ public class RepositoryProcessingWorker(
         RepositoryWorkspace workspace,
         BranchLanguage language,
         IWikiGenerator wikiGenerator,
-        IContext context,
         bool isIncremental,
         string[]? changedFiles,
         CancellationToken stoppingToken)

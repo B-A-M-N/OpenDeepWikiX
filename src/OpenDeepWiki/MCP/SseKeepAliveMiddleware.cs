@@ -50,36 +50,60 @@ public class SseKeepAliveMiddleware
         private readonly Stream _inner;
         private readonly CancellationToken _ct;
         private readonly SemaphoreSlim _writeLock = new(1, 1);
-        private readonly Timer _timer;
+        private readonly CancellationTokenSource _keepAliveCts = new();
+        private Task? _keepAliveTask;
         private static readonly byte[] KeepAliveBytes = ": keep-alive\n\n"u8.ToArray();
 
         public SseKeepAliveStream(Stream inner, CancellationToken ct)
         {
             _inner = inner;
             _ct = ct;
-            _timer = new Timer(SendKeepAlive, null, KeepAliveInterval, KeepAliveInterval);
+            // Start the keep-alive loop as a tracked task instead of using Timer+async void.
+            // The loop monitors both _keepAliveCts (for Dispose) and _ct (for HTTP request abort).
+            _keepAliveTask = Task.Run(() => SendKeepAliveLoopAsync(_keepAliveCts.Token), _keepAliveCts.Token);
         }
 
-        private async void SendKeepAlive(object? state)
+        private async Task SendKeepAliveLoopAsync(CancellationToken linkedCt)
         {
-            if (_ct.IsCancellationRequested) return;
-
             try
             {
-                await _writeLock.WaitAsync(_ct);
-                try
+                while (!linkedCt.IsCancellationRequested && !_ct.IsCancellationRequested)
                 {
-                    await _inner.WriteAsync(KeepAliveBytes, _ct);
-                    await _inner.FlushAsync(_ct);
-                }
-                finally
-                {
-                    _writeLock.Release();
+                    try
+                    {
+                        await Task.Delay(KeepAliveInterval, linkedCt);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+
+                    if (linkedCt.IsCancellationRequested || _ct.IsCancellationRequested)
+                        break;
+
+                    try
+                    {
+                        await _writeLock.WaitAsync(linkedCt);
+                        try
+                        {
+                            await _inner.WriteAsync(KeepAliveBytes, linkedCt);
+                            await _inner.FlushAsync(linkedCt);
+                        }
+                        finally
+                        {
+                            _writeLock.Release();
+                        }
+                    }
+                    catch
+                    {
+                        // Connection closed, stop sending keep-alive
+                        break;
+                    }
                 }
             }
-            catch
+            catch (OperationCanceledException)
             {
-                // Connection closed, ignore
+                // Normal shutdown
             }
         }
 
@@ -151,7 +175,24 @@ public class SseKeepAliveMiddleware
         {
             if (disposing)
             {
-                _timer.Dispose();
+                // Signal the keep-alive loop to stop
+                _keepAliveCts.Cancel();
+
+                // Wait briefly for the task to complete (it should exit quickly after cancellation).
+                if (_keepAliveTask is { IsCompleted: false })
+                {
+                    try
+                    {
+                        _keepAliveTask.Wait(TimeSpan.FromMilliseconds(500));
+                    }
+                    catch (Exception)
+                    {
+                        // Task may fault on connection close — safe to ignore during disposal
+                    }
+                }
+
+                _keepAliveCts.Dispose();
+                _keepAliveTask?.Dispose();
                 _writeLock.Dispose();
             }
             base.Dispose(disposing);

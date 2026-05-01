@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppLayout } from "@/components/app-layout";
 import { Input } from "@/components/ui/input";
@@ -140,10 +141,12 @@ export default function Home() {
                   )}
                 </DialogContent>
               </Dialog>
-              <Button variant="secondary" className="gap-2 rounded-full h-10 px-6 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 hover:text-blue-400 border border-blue-500/20">
-                <Flame className="h-4 w-4" />
-                {t("home.exploreTrending")}
-              </Button>
+              <Link href="/recommend">
+                <Button variant="secondary" className="gap-2 rounded-full h-10 px-6 bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 hover:text-blue-400 border border-blue-500/20">
+                  <Flame className="h-4 w-4" />
+                  {t("home.exploreTrending")}
+                </Button>
+              </Link>
             </div>
             <div className="flex justify-center">
               <Button

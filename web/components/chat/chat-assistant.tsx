@@ -46,8 +46,10 @@ export function ChatAssistant({
         // enabledOverride 优先，否则用服务端配置
         setIsEnabled(enabledOverride ?? config.isEnabled)
       } catch (err) {
-        console.error(t("assistant.loadConfigFailed"), err)
-        setIsEnabled(enabledOverride ?? false)
+        console.warn(t("assistant.loadConfigFailed"), err)
+        // 配置接口不可用时默认开启，让用户可以尝试聊天
+        // 如果后端确实不支持_chat_，模型请求会返回明确的错误
+        setIsEnabled(enabledOverride ?? true)
       } finally {
         setIsLoading(false)
       }

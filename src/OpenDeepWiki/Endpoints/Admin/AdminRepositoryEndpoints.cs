@@ -167,6 +167,57 @@ public static class AdminRepositoryEndpoints
         .WithName("AdminBatchDeleteRepositories")
         .WithSummary("批量删除仓库");
 
+        // === Blast Radius & Dependency Analysis ===
+
+        // Find all files that reference a given file, class, or symbol
+        repoGroup.MapGet("/{id}/blast-radius/find-references", async (
+            string id,
+            [FromQuery] string target,
+            [FromQuery] int maxResults,
+            [FromServices] IBlastRadiusService blastRadiusService,
+            CancellationToken cancellationToken) =>
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return Results.BadRequest(new { success = false, message = "Target is required" });
+            var result = await blastRadiusService.FindReferencesAsync(id, target, maxResults > 0 ? maxResults : 50, cancellationToken);
+            return Results.Ok(new { success = result.Success, message = result.ErrorMessage, data = result });
+        })
+        .WithName("AdminFindReferences")
+        .WithSummary("查找引用指定文件/类/符号的所有文件");
+
+        // Get dependencies of a specific file
+        repoGroup.MapGet("/{id}/blast-radius/file-dependencies", async (
+            string id,
+            [FromQuery] string filePath,
+            [FromServices] IBlastRadiusService blastRadiusService,
+            CancellationToken cancellationToken) =>
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                return Results.BadRequest(new { success = false, message = "File path is required" });
+            var result = await blastRadiusService.GetFileDependenciesAsync(id, filePath, cancellationToken);
+            return Results.Ok(new { success = result.Success, message = result.ErrorMessage, data = result });
+        })
+        .WithName("AdminGetFileDependencies")
+        .WithSummary("获取指定文件的依赖项");
+
+        // Compute blast radius for a changed file
+        repoGroup.MapGet("/{id}/blast-radius/analyze", async (
+            string id,
+            [FromQuery] string filePath,
+            [FromQuery] int maxDepth,
+            [FromQuery] int maxResults,
+            [FromServices] IBlastRadiusService blastRadiusService,
+            CancellationToken cancellationToken) =>
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                return Results.BadRequest(new { success = false, message = "File path is required" });
+            var result = await blastRadiusService.GetBlastRadiusAsync(
+                id, filePath, maxDepth > 0 ? maxDepth : 3, maxResults > 0 ? maxResults : 100, cancellationToken);
+            return Results.Ok(new { success = result.Success, message = result.ErrorMessage, data = result });
+        })
+        .WithName("AdminGetBlastRadius")
+        .WithSummary("计算变更文件的影响范围（冲击波分析）");
+
         return group;
     }
 }
