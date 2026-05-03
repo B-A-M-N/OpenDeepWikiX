@@ -108,7 +108,8 @@ try
                 ValidateLifetime = true,
                 ClockSkew = TimeSpan.Zero
             };
-        });
+        })
+        .AddMcpApiKeyAuth();
 
     builder.Services.AddAuthorization(options =>
     {
@@ -121,6 +122,7 @@ try
     builder.Services.AddScoped<IAuthService, AuthService>();
     builder.Services.AddScoped<IOAuthService, OAuthService>();
     builder.Services.AddScoped<IUserContext, UserContext>();
+    builder.Services.AddScoped<IMcpUserResolver, McpUserResolver>();
 
     // Add HttpClient
     builder.Services.AddHttpClient();
@@ -129,12 +131,14 @@ try
                           && !string.IsNullOrWhiteSpace(builder.Configuration["GOOGLE_CLIENT_SECRET"] ?? builder.Configuration["Google:ClientSecret"]);
     if (mcpOAuthEnabled)
     {
+        builder.Services.AddAuthentication().AddMcpGoogleAuth(builder.Configuration);
         builder.Services.AddSingleton<McpOAuthServer>();
         builder.Services.AddHostedService<McpOAuthCleanupService>();
     }
 
     // Register Git platform services
     builder.Services.AddScoped<IGitPlatformService, GitPlatformService>();
+    builder.Services.AddScoped<IBlastRadiusService, BlastRadiusService>();
 
     builder.Services.AddOptions<AiRequestOptions>()
         .Bind(builder.Configuration.GetSection("AI"))
@@ -237,6 +241,7 @@ try
 
     // Register recommendation service
     builder.Services.AddScoped<RecommendationService>();
+	builder.Services.AddScoped<RecommendationApiService>();
 
     // Register user profile service
     builder.Services.AddScoped<IUserProfileService, UserProfileService>();
@@ -384,6 +389,7 @@ try
     }
 
     app.MapMiniApis();
+    app.MapRecommendationEndpoints();
     app.MapAuthEndpoints();
     app.MapApiKeyEndpoints();
     app.MapOAuthEndpoints();

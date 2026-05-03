@@ -55,8 +55,8 @@ public static class OAuthEndpoints
                 var response = await oauthService.HandleCallbackAsync(provider, code, state);
 
                 // Determine frontend URL for redirect after OAuth callback
+                // IMPORTANT: This must be the browser-accessible frontend URL, not the backend URL
                 var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/')
-                    ?? configuration["BASE_URL"]?.TrimEnd('/')
                     ?? "http://localhost:3001";
 
                 // Build callback URL with token in fragment (not query - more secure)
