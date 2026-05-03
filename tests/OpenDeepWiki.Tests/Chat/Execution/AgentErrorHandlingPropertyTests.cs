@@ -10,13 +10,13 @@ namespace OpenDeepWiki.Tests.Chat.Execution;
 
 /// <summary>
 /// Property-based tests for Agent error handling.
-/// Feature: multi-platform-agent-chat, Property 13: Agent 错误处理
+/// Feature: multi-platform-agent-chat, Property 13: Agent Error handling
 /// Validates: Requirements 9.4
 /// </summary>
 public class AgentErrorHandlingPropertyTests
 {
     /// <summary>
-    /// 生成有效的错误消息
+    /// Generate valid error message
     /// </summary>
     private static Gen<string> GenerateErrorMessage()
     {
@@ -30,7 +30,7 @@ public class AgentErrorHandlingPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的错误代码
+    /// Generate valid error code
     /// </summary>
     private static Gen<string> GenerateErrorCode()
     {
@@ -44,20 +44,20 @@ public class AgentErrorHandlingPropertyTests
     }
     
     /// <summary>
-    /// 生成友好错误消息模板
+    /// Generate friendly error message template
     /// </summary>
     private static Gen<string> GenerateFriendlyErrorTemplate()
     {
         return Gen.Elements(
-            "抱歉，处理您的消息时遇到了问题，请稍后重试。",
+            "Sorry，Encountered a problem while processing your message，Please try again later。",
             "Sorry, there was an issue processing your message.",
-            "服务暂时不可用，请稍后再试。"
+            "Service temporarily unavailable，Please try again later。"
         );
     }
 
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any Agent 执行错误，返回的响应应包含友好的错误消息。
+    /// Property 13: Agent Error handling
+    /// For any Agent Execution Error，Returned response should contain user-friendly error messages。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -67,17 +67,17 @@ public class AgentErrorHandlingPropertyTests
             GenerateErrorMessage().ToArbitrary(),
             (errorMessage) =>
             {
-                // 创建失败响应
+                // Create failure response
                 var response = AgentResponse.CreateFailure(errorMessage);
                 
-                // 验证错误消息存在且非空
+                // Verify error message exists and is not empty
                 return !string.IsNullOrEmpty(response.ErrorMessage);
             });
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any Agent 执行错误，返回的响应 Success 字段应为 false。
+    /// Property 13: Agent Error handling
+    /// For any Agent Execution Error，Returned response Success Field should be false。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -87,17 +87,17 @@ public class AgentErrorHandlingPropertyTests
             GenerateErrorMessage().ToArbitrary(),
             (errorMessage) =>
             {
-                // 创建失败响应
+                // Create failure response
                 var response = AgentResponse.CreateFailure(errorMessage);
                 
-                // 验证 Success 为 false
+                // Verification Success For/To be false
                 return response.Success == false;
             });
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any Agent 执行错误，返回的响应消息列表应为空。
+    /// Property 13: Agent Error handling
+    /// For any Agent Execution Error，Returned response message list should be empty。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -107,17 +107,17 @@ public class AgentErrorHandlingPropertyTests
             GenerateErrorMessage().ToArbitrary(),
             (errorMessage) =>
             {
-                // 创建失败响应
+                // Create failure response
                 var response = AgentResponse.CreateFailure(errorMessage);
                 
-                // 验证消息列表为空
+                // Verify message list is empty
                 return !response.Messages.Any();
             });
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any ChatException，错误响应应包含错误代码信息。
+    /// Property 13: Agent Error handling
+    /// For any ChatException，Error response should contain error code information。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -129,20 +129,20 @@ public class AgentErrorHandlingPropertyTests
             GenerateFriendlyErrorTemplate().ToArbitrary(),
             (errorMessage, errorCode, friendlyTemplate) =>
             {
-                // 创建 ChatException
+                // Create ChatException
                 var exception = new ChatException(errorMessage, errorCode);
                 
-                // 使用测试辅助方法创建友好错误消息
+                // Create friendly error messages using test helper methods
                 var friendlyMessage = TestErrorHandler.CreateFriendlyErrorMessage(exception, friendlyTemplate);
                 
-                // 验证错误消息包含错误代码
+                // Verify error message contains error code
                 return friendlyMessage.Contains(errorCode);
             });
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any TimeoutException，错误响应应包含超时相关信息。
+    /// Property 13: Agent Error handling
+    /// For any TimeoutException，Error response should contain timeout-related information。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -152,20 +152,20 @@ public class AgentErrorHandlingPropertyTests
             GenerateFriendlyErrorTemplate().ToArbitrary(),
             (friendlyTemplate) =>
             {
-                // 创建 TimeoutException
+                // Create TimeoutException
                 var exception = new TimeoutException("Operation timed out");
                 
-                // 使用测试辅助方法创建友好错误消息
+                // Create friendly error messages using test helper methods
                 var friendlyMessage = TestErrorHandler.CreateFriendlyErrorMessage(exception, friendlyTemplate);
                 
-                // 验证错误消息包含超时相关信息
-                return friendlyMessage.Contains("超时") || friendlyMessage.Contains("timeout");
+                // Verify error message contains timeout info
+                return friendlyMessage.Contains("Timeout") || friendlyMessage.Contains("timeout");
             });
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any 流式响应错误，AgentResponseChunk 应包含错误消息且 IsComplete 为 true。
+    /// Property 13: Agent Error handling
+    /// For any Streaming response error，AgentResponseChunk should contain error message and IsComplete For/To be true。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -175,10 +175,10 @@ public class AgentErrorHandlingPropertyTests
             GenerateErrorMessage().ToArbitrary(),
             (errorMessage) =>
             {
-                // 创建错误块
+                // Create error block
                 var chunk = AgentResponseChunk.CreateError(errorMessage);
                 
-                // 验证 IsComplete 为 true 且包含错误消息
+                // Verification IsComplete For/To be true And contains error messages
                 return chunk.IsComplete && 
                        !string.IsNullOrEmpty(chunk.ErrorMessage) &&
                        chunk.ErrorMessage == errorMessage;
@@ -186,8 +186,8 @@ public class AgentErrorHandlingPropertyTests
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any 成功的流式响应，AgentResponseChunk 不应包含错误消息。
+    /// Property 13: Agent Error handling
+    /// For any Successful streaming response，AgentResponseChunk Should not contain error messages。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -197,10 +197,10 @@ public class AgentErrorHandlingPropertyTests
             Gen.Elements("Hello", "World", "Test content", "Response text").ToArbitrary(),
             (content) =>
             {
-                // 创建内容块
+                // Create content block
                 var chunk = AgentResponseChunk.CreateContent(content);
                 
-                // 验证没有错误消息
+                // Verify no error messages
                 return chunk.ErrorMessage == null && 
                        chunk.Content == content &&
                        !chunk.IsComplete;
@@ -208,25 +208,25 @@ public class AgentErrorHandlingPropertyTests
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any 完成的流式响应，AgentResponseChunk 应标记为完成且无错误。
+    /// Property 13: Agent Error handling
+    /// For any Completed streaming response，AgentResponseChunk should be marked as completed and without errors。
     /// Validates: Requirements 9.4
     /// </summary>
     [Fact]
     public void AgentResponseChunk_OnComplete_ShouldBeCompleteWithoutError()
     {
-        // 创建完成块
+        // Create completion block
         var chunk = AgentResponseChunk.CreateComplete();
         
-        // 验证 IsComplete 为 true 且没有错误消息
+        // Verification IsComplete For/To be true And no error message
         Assert.True(chunk.IsComplete);
         Assert.Null(chunk.ErrorMessage);
         Assert.Equal(string.Empty, chunk.Content);
     }
     
     /// <summary>
-    /// Property 13: Agent 错误处理
-    /// For any 成功响应，AgentResponse 应包含消息且 Success 为 true。
+    /// Property 13: Agent Error handling
+    /// For any Success Response，AgentResponse should contain message and Success For/To be true。
     /// Validates: Requirements 9.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -246,10 +246,10 @@ public class AgentErrorHandlingPropertyTests
                     Timestamp = DateTimeOffset.UtcNow
                 };
                 
-                // 创建成功响应
+                // Create success response
                 var response = AgentResponse.CreateSuccess(message);
                 
-                // 验证 Success 为 true 且包含消息
+                // Verification Success For/To be true And contains messages
                 return response.Success && 
                        response.Messages.Any() &&
                        response.ErrorMessage == null;
@@ -258,26 +258,26 @@ public class AgentErrorHandlingPropertyTests
 }
 
 /// <summary>
-/// 测试用的错误处理器，模拟 AgentExecutor 的错误处理逻辑
+/// Error handler for testing，Simulation / Mock AgentExecutor Error handling logic of
 /// </summary>
 internal static class TestErrorHandler
 {
     /// <summary>
-    /// 创建友好的错误消息
-    /// 这个方法模拟 AgentExecutor.CreateFriendlyErrorMessage 的逻辑
+    /// Create friendly error message
+    /// This method simulates AgentExecutor.CreateFriendlyErrorMessage Logic of
     /// </summary>
     public static string CreateFriendlyErrorMessage(Exception ex, string friendlyTemplate)
     {
         var friendlyMessage = friendlyTemplate;
         
-        // 根据异常类型提供更具体的错误信息
+        // Provide more specific error messages based on exception type
         if (ex is ChatException chatEx)
         {
-            friendlyMessage = $"{friendlyTemplate} (错误代码: {chatEx.ErrorCode})";
+            friendlyMessage = $"{friendlyTemplate} (Error code: {chatEx.ErrorCode})";
         }
         else if (ex is TimeoutException or OperationCanceledException)
         {
-            friendlyMessage = "处理超时，请稍后重试。";
+            friendlyMessage = "Processing timeout，Please try again later。";
         }
 
         return friendlyMessage;

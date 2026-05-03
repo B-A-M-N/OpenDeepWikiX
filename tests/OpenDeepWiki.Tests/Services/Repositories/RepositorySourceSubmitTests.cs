@@ -327,7 +327,7 @@ public class RepositorySourceSubmitTests
     private sealed class TestUserContext(string? userId) : IUserContext
     {
         public string? UserId { get; } = userId;
-        public string? UserName => "token帅比";
+        public string? UserName => "tokenHandsome";
         public string? Email => "token@example.com";
         public bool IsAuthenticated => !string.IsNullOrWhiteSpace(UserId);
         public System.Security.Claims.ClaimsPrincipal? User => null;

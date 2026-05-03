@@ -11,13 +11,13 @@ namespace OpenDeepWiki.Tests.Chat.Sessions;
 
 /// <summary>
 /// Property-based tests for session persistence round-trip consistency.
-/// Feature: multi-platform-agent-chat, Property 8: 会话持久化往返一致性
+/// Feature: multi-platform-agent-chat, Property 8: Session persistence round-trip consistency
 /// Validates: Requirements 6.5
 /// </summary>
 public class SessionPersistencePropertyTests
 {
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -31,7 +31,7 @@ public class SessionPersistencePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -45,13 +45,13 @@ public class SessionPersistencePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello, world!",
-            "这是一条测试消息",
+            "This is a test message",
             "Test message",
             "Short",
             "Another message"
@@ -59,7 +59,7 @@ public class SessionPersistencePropertyTests
     }
     
     /// <summary>
-    /// 创建测试用的 SessionManager（禁用缓存以测试数据库持久化）
+    /// Create for testing SessionManager（Disable cache to test database persistence）
     /// </summary>
     private static SessionManager CreateSessionManager(TestDbContext context, bool enableCache = false)
     {
@@ -76,8 +76,8 @@ public class SessionPersistencePropertyTests
     }
 
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 有效的 ChatSession，保存到数据库后再加载，UserId 和 Platform 应保持一致。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Valid ChatSession，Load after saving to database，UserId And Platform should stay consistent。
     /// Validates: Requirements 6.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -91,11 +91,11 @@ public class SessionPersistencePropertyTests
                 using var context = TestDbContext.Create();
                 var manager = CreateSessionManager(context, enableCache: false);
                 
-                // 创建会话
+                // Create session
                 var session1 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 var sessionId = session1.SessionId;
                 
-                // 从数据库重新加载
+                // Reload from database
                 var session2 = manager.GetSessionAsync(sessionId).Result;
                 
                 return session2 != null &&
@@ -105,8 +105,8 @@ public class SessionPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 有效的 ChatSession，保存到数据库后再加载，State 应保持一致。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Valid ChatSession，Load after saving to database，State should stay consistent。
     /// Validates: Requirements 6.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -121,14 +121,14 @@ public class SessionPersistencePropertyTests
                 using var context = TestDbContext.Create();
                 var manager = CreateSessionManager(context, enableCache: false);
                 
-                // 创建会话并更新状态
+                // Create session and update status
                 var session1 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 session1.UpdateState(state);
                 manager.UpdateSessionAsync(session1).Wait();
                 
                 var sessionId = session1.SessionId;
                 
-                // 从数据库重新加载
+                // Reload from database
                 var session2 = manager.GetSessionAsync(sessionId).Result;
                 
                 return session2 != null && session2.State == state;
@@ -136,8 +136,8 @@ public class SessionPersistencePropertyTests
     }
 
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 有效的 ChatSession，保存到数据库后再加载，History 消息内容应保持一致。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Valid ChatSession，Load after saving to database，History Message content should remain consistent。
     /// Validates: Requirements 6.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -152,7 +152,7 @@ public class SessionPersistencePropertyTests
                 using var context = TestDbContext.Create();
                 var manager = CreateSessionManager(context, enableCache: false);
                 
-                // 创建会话并添加消息
+                // Create session and add message
                 var session1 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 
                 var messageContents = new List<string>();
@@ -176,21 +176,21 @@ public class SessionPersistencePropertyTests
                 manager.UpdateSessionAsync(session1).Wait();
                 var sessionId = session1.SessionId;
                 
-                // 从数据库重新加载
+                // Reload from database
                 var session2 = manager.GetSessionAsync(sessionId).Result;
                 
                 if (session2 == null || session2.History.Count != messageCount)
                     return false;
                 
-                // 验证消息内容一致
+                // Verify message content consistency
                 var loadedContents = session2.History.Select(m => m.Content).ToList();
                 return messageContents.SequenceEqual(loadedContents);
             });
     }
     
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 关闭的会话，重新获取时不应返回该会话。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Closed Session，Should not return this session when re-fetching。
     /// Validates: Requirements 6.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -204,24 +204,24 @@ public class SessionPersistencePropertyTests
                 using var context = TestDbContext.Create();
                 var manager = CreateSessionManager(context, enableCache: false);
                 
-                // 创建会话
+                // Create session
                 var session1 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 var sessionId = session1.SessionId;
                 
-                // 关闭会话
+                // Close Session
                 manager.CloseSessionAsync(sessionId).Wait();
                 
-                // 重新获取会话（应创建新会话）
+                // Re-fetch session（should create a new session）
                 var session2 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 
-                // 新会话应有不同的 SessionId
+                // New session should have different SessionId
                 return session2.SessionId != sessionId;
             });
     }
 
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 会话，通过 SessionId 获取应返回正确的会话。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Session，Through SessionId Get should return the correct session。
     /// Validates: Requirements 6.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -235,11 +235,11 @@ public class SessionPersistencePropertyTests
                 using var context = TestDbContext.Create();
                 var manager = CreateSessionManager(context, enableCache: false);
                 
-                // 创建会话
+                // Create session
                 var session1 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 var sessionId = session1.SessionId;
                 
-                // 通过 SessionId 获取
+                // Through SessionId Get
                 var session2 = manager.GetSessionAsync(sessionId).Result;
                 
                 return session2 != null &&
@@ -250,8 +250,8 @@ public class SessionPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 不存在的 SessionId，GetSessionAsync 应返回 null。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Non-existent SessionId，GetSessionAsync should return null。
     /// Validates: Requirements 6.5
     /// </summary>
     [Fact]
@@ -267,8 +267,8 @@ public class SessionPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 8: 会话持久化往返一致性
-    /// For any 无效的 SessionId 格式，GetSessionAsync 应返回 null。
+    /// Property 8: Session persistence round-trip consistency
+    /// For any Invalid SessionId Format，GetSessionAsync should return null。
     /// Validates: Requirements 6.5
     /// </summary>
     [Fact]

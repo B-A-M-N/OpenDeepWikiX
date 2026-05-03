@@ -13,27 +13,27 @@ namespace OpenDeepWiki.Tests.Chat.Processing;
 
 /// <summary>
 /// Property-based tests for async message acknowledgment.
-/// Feature: multi-platform-agent-chat, Property 14: 异步消息确认
+/// Feature: multi-platform-agent-chat, Property 14: Asynchronous Message Acknowledgment
 /// Validates: Requirements 10.1
 /// </summary>
 public class AsyncMessageAcknowledgmentPropertyTests
 {
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello",
             "Test message",
-            "你好世界",
+            "Hello World",
             "Message content 123",
             "Short"
         );
     }
 
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -45,7 +45,7 @@ public class AsyncMessageAcknowledgmentPropertyTests
     }
 
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -53,7 +53,7 @@ public class AsyncMessageAcknowledgmentPropertyTests
     }
 
     /// <summary>
-    /// 创建测试用的 DatabaseMessageQueue
+    /// Create for testing DatabaseMessageQueue
     /// </summary>
     private static DatabaseMessageQueue CreateMessageQueue(TestDbContext context)
     {
@@ -69,7 +69,7 @@ public class AsyncMessageAcknowledgmentPropertyTests
     }
 
     /// <summary>
-    /// 创建测试消息
+    /// Create test message
     /// </summary>
     private static QueuedMessage CreateQueuedMessage(string content, string platform, string userId)
     {
@@ -93,8 +93,8 @@ public class AsyncMessageAcknowledgmentPropertyTests
     }
 
     /// <summary>
-    /// Property 14: 异步消息确认
-    /// For any 收到的平台消息，系统应在将消息入队后立即返回确认，入队操作不应阻塞。
+    /// Property 14: Asynchronous Message Acknowledgment
+    /// For any Platform messages received，System should return confirmation immediately after enqueuing the message，Enqueue operation should not block。
     /// Validates: Requirements 10.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -114,14 +114,14 @@ public class AsyncMessageAcknowledgmentPropertyTests
                 queue.EnqueueAsync(message).Wait();
                 stopwatch.Stop();
 
-                // 入队操作应在 100ms 内完成（非阻塞）
+                // Enqueue operation should be at 100ms Completed within（Non-blocking）
                 return stopwatch.ElapsedMilliseconds < 100;
             });
     }
 
     /// <summary>
-    /// Property 14: 异步消息确认
-    /// For any 入队的消息，入队后应立即可查询到。
+    /// Property 14: Asynchronous Message Acknowledgment
+    /// For any Enqueued message，Should be immediately searchable after enqueuing。
     /// Validates: Requirements 10.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -137,13 +137,13 @@ public class AsyncMessageAcknowledgmentPropertyTests
                 var queue = CreateMessageQueue(context);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队前队列长度
+                // Queue length before enqueuing
                 var lengthBefore = queue.GetQueueLengthAsync().Result;
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 入队后队列长度应立即增加
+                // Queue length should increase immediately after enqueuing
                 var lengthAfter = queue.GetQueueLengthAsync().Result;
 
                 return lengthAfter == lengthBefore + 1;
@@ -151,8 +151,8 @@ public class AsyncMessageAcknowledgmentPropertyTests
     }
 
     /// <summary>
-    /// Property 14: 异步消息确认
-    /// For any 多条并发入队的消息，所有入队操作都应成功完成。
+    /// Property 14: Asynchronous Message Acknowledgment
+    /// For any Multiple messages enqueued concurrently，All enqueue operations should complete successfully。
     /// Validates: Requirements 10.1
     /// </summary>
     [Property(MaxTest = 50)]
@@ -167,24 +167,24 @@ public class AsyncMessageAcknowledgmentPropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context);
 
-                // 创建多条消息
+                // Create multiple messages
                 var messages = Enumerable.Range(0, count)
                     .Select(i => CreateQueuedMessage($"Message_{i}", platform, userId))
                     .ToList();
 
-                // 并发入队
+                // Concurrent Enqueue
                 var tasks = messages.Select(m => queue.EnqueueAsync(m)).ToArray();
                 Task.WaitAll(tasks);
 
-                // 验证所有消息都已入队
+                // Verify all messages are enqueued
                 var queueLength = queue.GetQueueLengthAsync().Result;
                 return queueLength == count;
             });
     }
 
     /// <summary>
-    /// Property 14: 异步消息确认
-    /// For any 入队的消息，消息内容应保持完整。
+    /// Property 14: Asynchronous Message Acknowledgment
+    /// For any Enqueued message，Message content should remain complete。
     /// Validates: Requirements 10.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -200,10 +200,10 @@ public class AsyncMessageAcknowledgmentPropertyTests
                 var queue = CreateMessageQueue(context);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 出队并验证内容
+                // Dequeue and verify content
                 var dequeued = queue.DequeueAsync().Result;
 
                 return dequeued != null &&
@@ -214,8 +214,8 @@ public class AsyncMessageAcknowledgmentPropertyTests
     }
 
     /// <summary>
-    /// Property 14: 异步消息确认
-    /// For any 入队的消息，入队操作应是非阻塞的（不等待处理完成）。
+    /// Property 14: Asynchronous Message Acknowledgment
+    /// For any Enqueued message，Enqueue operation should be non-blocking（Do not wait for processing to complete）。
     /// Validates: Requirements 10.1
     /// </summary>
     [Fact]
@@ -224,7 +224,7 @@ public class AsyncMessageAcknowledgmentPropertyTests
         using var context = TestDbContext.Create();
         var queue = CreateMessageQueue(context);
 
-        // 入队多条消息
+        // Enqueue multiple messages
         var tasks = new List<Task>();
         for (var i = 0; i < 10; i++)
         {
@@ -236,17 +236,17 @@ public class AsyncMessageAcknowledgmentPropertyTests
         await Task.WhenAll(tasks);
         stopwatch.Stop();
 
-        // 所有入队操作应在 500ms 内完成
+        // All enqueue operations should be in 500ms Completed within
         Assert.True(stopwatch.ElapsedMilliseconds < 500);
 
-        // 验证所有消息都已入队
+        // Verify all messages are enqueued
         var queueLength = await queue.GetQueueLengthAsync();
         Assert.Equal(10, queueLength);
     }
 
     /// <summary>
-    /// Property 14: 异步消息确认
-    /// For any 入队的消息，状态应为 Pending。
+    /// Property 14: Asynchronous Message Acknowledgment
+    /// For any Enqueued message，Status should be Pending。
     /// Validates: Requirements 10.1
     /// </summary>
     [Fact]
@@ -258,7 +258,7 @@ public class AsyncMessageAcknowledgmentPropertyTests
 
         await queue.EnqueueAsync(message);
 
-        // 直接查询数据库验证状态
+        // Directly query database to verify status
         var entity = context.ChatMessageQueues.FirstOrDefault();
         Assert.NotNull(entity);
         Assert.Equal("Pending", entity.Status);

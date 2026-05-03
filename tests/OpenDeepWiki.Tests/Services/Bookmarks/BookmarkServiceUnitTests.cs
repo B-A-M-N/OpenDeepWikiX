@@ -23,9 +23,9 @@ public class BookmarkServiceUnitTests
 
         public (bool Success, string? ErrorCode, string? ErrorMessage) AddBookmark(string userId, string repositoryId)
         {
-            if (!_repositories.ContainsKey(repositoryId)) return (false, "REPOSITORY_NOT_FOUND", "仓库不存在");
-            if (!_users.ContainsKey(userId)) return (false, "USER_NOT_FOUND", "用户不存在");
-            if (_bookmarks.Contains((userId, repositoryId))) return (false, "BOOKMARK_DUPLICATE", "已收藏该仓库");
+            if (!_repositories.ContainsKey(repositoryId)) return (false, "REPOSITORY_NOT_FOUND", "Repository not found");
+            if (!_users.ContainsKey(userId)) return (false, "USER_NOT_FOUND", "User not found");
+            if (_bookmarks.Contains((userId, repositoryId))) return (false, "BOOKMARK_DUPLICATE", "Repository already bookmarked");
 
             _bookmarks.Add((userId, repositoryId));
             _repositories[repositoryId].BookmarkCount++;
@@ -34,7 +34,7 @@ public class BookmarkServiceUnitTests
 
         public (bool Success, string? ErrorCode, string? ErrorMessage) RemoveBookmark(string userId, string repositoryId)
         {
-            if (!_bookmarks.Contains((userId, repositoryId))) return (false, "BOOKMARK_NOT_FOUND", "收藏记录不存在");
+            if (!_bookmarks.Contains((userId, repositoryId))) return (false, "BOOKMARK_NOT_FOUND", "Bookmark record not found");
 
             _bookmarks.Remove((userId, repositoryId));
             var repo = _repositories[repositoryId];
@@ -44,7 +44,7 @@ public class BookmarkServiceUnitTests
     }
 
     /// <summary>
-    /// 测试重复收藏返回错误
+    /// Test duplicate bookmark returns error
     /// **Validates: Requirements 4.3**
     /// </summary>
     [Fact]
@@ -86,7 +86,7 @@ public class BookmarkServiceUnitTests
     }
 
     /// <summary>
-    /// 测试收藏不存在的仓库返回错误
+    /// Test bookmarking non-existent repository returns error
     /// **Validates: Requirements 4.4**
     /// </summary>
     [Fact]
@@ -112,7 +112,7 @@ public class BookmarkServiceUnitTests
     }
 
     /// <summary>
-    /// 测试取消不存在的收藏返回错误
+    /// Test removing non-existent bookmark returns error
     /// **Validates: Requirements 5.3**
     /// </summary>
     [Fact]
@@ -150,7 +150,7 @@ public class BookmarkServiceUnitTests
     }
 
     /// <summary>
-    /// 测试收藏计数在操作失败时不变
+    /// Test bookmark count remains unchanged when operation fails
     /// **Validates: Requirements 4.5**
     /// </summary>
     [Fact]

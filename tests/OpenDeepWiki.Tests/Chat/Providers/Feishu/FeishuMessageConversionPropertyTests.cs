@@ -11,7 +11,7 @@ namespace OpenDeepWiki.Tests.Chat.Providers.Feishu;
 
 /// <summary>
 /// Property-based tests for Feishu message conversion round-trip consistency.
-/// Feature: multi-platform-agent-chat, Property 2: 消息转换往返一致性（飞书）
+/// Feature: multi-platform-agent-chat, Property 2: Message conversion round-trip consistency（Feishu (Lark)）
 /// Validates: Requirements 1.2, 1.3
 /// </summary>
 public class FeishuMessageConversionPropertyTests
@@ -34,24 +34,24 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的文本内容（避免特殊字符导致 JSON 解析问题）
+    /// Generate valid text content（Avoid issues caused by special characters JSON Parsing issue）
     /// </summary>
     private static Gen<string> GenerateValidTextContent()
     {
         return Gen.Elements(
             "Hello, world!",
-            "这是一条测试消息",
+            "This is a test message",
             "Test message 123",
-            "多行消息\n第二行\n第三行",
+            "Multi-line message\nSecond row\nThird row",
             "Short",
             "A longer message that contains more text to test the conversion behavior",
-            "消息包含数字 12345 和英文 ABC",
+            "Message contains numbers 12345 And English ABC",
             "Special chars: @#$%^&*()"
         );
     }
     
     /// <summary>
-    /// 生成有效的 SenderId
+    /// Generate valid SenderId
     /// </summary>
     private static Gen<string> GenerateSenderId()
     {
@@ -64,7 +64,7 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的 ChatId
+    /// Generate valid ChatId
     /// </summary>
     private static Gen<string> GenerateChatId()
     {
@@ -77,7 +77,7 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// 生成文本类型的 ChatMessage
+    /// Generate text type ChatMessage
     /// </summary>
     private static Gen<ChatMessage> GenerateTextChatMessage()
     {
@@ -97,7 +97,7 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// 生成飞书原始消息事件 JSON
+    /// Generate Feishu raw message event JSON
     /// </summary>
     private static string CreateFeishuWebhookEvent(string senderId, string chatId, string messageType, string content)
     {
@@ -145,8 +145,8 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// Property 2: 消息转换往返一致性（飞书）
-    /// For any 有效的文本 ChatMessage，转换为飞书格式后再解析回来，Content 应保持一致。
+    /// Property 2: Message conversion round-trip consistency（Feishu (Lark)）
+    /// For any Valid text ChatMessage，Convert to Feishu format and then parse back，Content should stay consistent。
     /// Validates: Requirements 1.2, 1.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -156,27 +156,27 @@ public class FeishuMessageConversionPropertyTests
             GenerateTextChatMessage().ToArbitrary(),
             message =>
             {
-                // 1. 将 ChatMessage 转换为飞书格式
+                // 1. Will ChatMessage Convert to Feishu format
                 var (msgType, feishuContent) = _provider.ConvertToFeishuFormat(message);
                 
-                // 2. 创建模拟的飞书 Webhook 事件
+                // 2. Create simulated Feishu Webhook Event
                 var webhookJson = CreateFeishuWebhookEvent(
                     message.SenderId,
                     message.ReceiverId ?? "oc_default",
                     msgType,
                     feishuContent);
                 
-                // 3. 解析回 ChatMessage
+                // 3. Parse back ChatMessage
                 var parsedMessage = _provider.ParseMessageAsync(webhookJson).Result;
                 
-                // 4. 验证内容一致性
+                // 4. Verify content consistency
                 return parsedMessage != null && parsedMessage.Content == message.Content;
             });
     }
     
     /// <summary>
-    /// Property 2: 消息转换往返一致性（飞书）
-    /// For any 有效的文本 ChatMessage，转换为飞书格式后再解析回来，MessageType 应保持一致。
+    /// Property 2: Message conversion round-trip consistency（Feishu (Lark)）
+    /// For any Valid text ChatMessage，Convert to Feishu format and then parse back，MessageType should stay consistent。
     /// Validates: Requirements 1.2, 1.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -200,8 +200,8 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// Property 2: 消息转换往返一致性（飞书）
-    /// For any 有效的文本 ChatMessage，转换为飞书格式后再解析回来，SenderId 应保持一致。
+    /// Property 2: Message conversion round-trip consistency（Feishu (Lark)）
+    /// For any Valid text ChatMessage，Convert to Feishu format and then parse back，SenderId should stay consistent。
     /// Validates: Requirements 1.2, 1.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -225,8 +225,8 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// Property 2: 消息转换往返一致性（飞书）
-    /// For any 文本内容，转换为飞书文本格式应生成有效的 JSON。
+    /// Property 2: Message conversion round-trip consistency（Feishu (Lark)）
+    /// For any Text Content，Converting to Feishu text format should generate valid JSON。
     /// Validates: Requirements 1.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -238,11 +238,11 @@ public class FeishuMessageConversionPropertyTests
             {
                 var (msgType, content) = _provider.ConvertToFeishuFormat(message);
                 
-                // 验证消息类型
+                // Verify message type
                 if (msgType != "text")
                     return false;
                 
-                // 验证 JSON 格式有效
+                // Verification JSON Valid format
                 try
                 {
                     var parsed = JsonSerializer.Deserialize<FeishuTextContent>(content);
@@ -256,8 +256,8 @@ public class FeishuMessageConversionPropertyTests
     }
     
     /// <summary>
-    /// Property 2: 消息转换往返一致性（飞书）
-    /// For any 有效的飞书文本消息 JSON，解析后应生成有效的 ChatMessage。
+    /// Property 2: Message conversion round-trip consistency（Feishu (Lark)）
+    /// For any Valid Feishu text message JSON，Should generate valid after parsing ChatMessage。
     /// Validates: Requirements 1.2
     /// </summary>
     [Property(MaxTest = 100)]

@@ -1,6 +1,6 @@
 {
-  "light": "浅色",
-  "dark": "深色",
-  "system": "跟随系统",
-  "switchTheme": "切换主题"
+  "light": "Light color",
+  "dark": "Dark",
+  "system": "Follow system",
+  "switchTheme": "Switch Theme"
 }

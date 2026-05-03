@@ -1,28 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// 缓存环境变量和上次加载时间
+// Cache environment variables and last load time
 let cachedApiUrl: string | null = null;
 let lastLoadTime = 0;
-const CACHE_TTL = 5000; // 5秒缓存，方便热更新
+const CACHE_TTL = 5000; // 5second cache，Convenient for hot update
 
 /**
- * 动态加载 .env 文件获取 API_PROXY_URL
- * 优先级：系统环境变量 > .env.local > .env
+ * Dynamic loading .env File Acquisition API_PROXY_URL
+ * Priority：System environment variable > .env.local > .env
  */
 function getApiProxyUrl(): string {
-  // 优先使用系统环境变量（Docker/K8s 传入）
+  // Prefer system environment variables（Docker/K8s Incoming）
   if (process.env.API_PROXY_URL) {
     return process.env.API_PROXY_URL;
   }
 
   const now = Date.now();
-  // 使用缓存（但不缓存空值）
+  // Use cache（But do not cache null values）
   if (cachedApiUrl !== null && cachedApiUrl !== '' && (now - lastLoadTime) < CACHE_TTL) {
     return cachedApiUrl;
   }
 
   try {
-    // 使用 require 避免构建时打包 Node.js 模块
+    // Use require Avoid bundling at build time Node.js Module
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('fs');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -30,14 +30,14 @@ function getApiProxyUrl(): string {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const dotenv = require('dotenv');
 
-    // 动态读取 .env 文件
+    // Dynamic reading .env File
     const rootDir = process.cwd();
     const envLocalPath = path.resolve(rootDir, '.env.local');
     const envPath = path.resolve(rootDir, '.env');
 
     let parsedUrl: string | null = null;
 
-    // 优先加载 .env.local
+    // Priority loading .env.local
     if (fs.existsSync(envLocalPath)) {
       const result = dotenv.config({ path: envLocalPath });
       if (result.parsed?.API_PROXY_URL) {
@@ -45,7 +45,7 @@ function getApiProxyUrl(): string {
       }
     }
 
-    // 其次加载 .env（如果 .env.local 没有设置）
+    // Secondly load .env（If .env.local Not set）
     if (!parsedUrl && fs.existsSync(envPath)) {
       const result = dotenv.config({ path: envPath });
       if (result.parsed?.API_PROXY_URL) {
@@ -59,30 +59,30 @@ function getApiProxyUrl(): string {
       return cachedApiUrl!;
     }
   } catch {
-    // 模块加载失败
+    // Module loading failed
   }
 
-  cachedApiUrl = null; // 不缓存空值，下次重新读取
+  cachedApiUrl = null; // Do not cache null values，Reread next time
   lastLoadTime = now;
   return '';
 }
 
-// 生成请求 ID
+// Generation request ID
 function generateRequestId(): string {
   return `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
 }
 
-// 格式化时间戳
+// Format timestamp
 function formatTimestamp(): string {
   return new Date().toISOString();
 }
 
-// 计算耗时
+// Calculation time elapsed
 function formatDuration(startTime: number): string {
   return `${Date.now() - startTime}ms`;
 }
 
-// 强制刷新的日志输出（生产环境下 console.log 可能被缓冲）
+// Log output for forced refresh（In production environment console.log Maybe buffered）
 function log(message: string): void {
   process.stdout.write(message + '\n');
 }
@@ -100,13 +100,13 @@ async function proxyRequest(request: NextRequest) {
 
   log(`[${formatTimestamp()}] [${requestId}] ➡️  ${request.method} ${pathname}${searchParams}`);
   
-  // 检查环境变量是否配置
+  // Check if environment variables are configured
   if (!apiUrl) {
-    logError(`[${formatTimestamp()}] [${requestId}] ❌ API_PROXY_URL 环境变量未配置`);
+    logError(`[${formatTimestamp()}] [${requestId}] ❌ API_PROXY_URL Environment variable not configured`);
     return NextResponse.json(
       {
         error: 'API_PROXY_URL_NOT_CONFIGURED',
-        message: '后端 API 地址未配置，请设置 API_PROXY_URL 环境变量',
+        message: 'Backend API Address not configured，Please set API_PROXY_URL Environment variable',
         requestId,
         timestamp: formatTimestamp(),
       },
@@ -115,44 +115,54 @@ async function proxyRequest(request: NextRequest) {
   }
 
   const targetUrl = `${apiUrl}${pathname}${searchParams}`;
-  log(`[${formatTimestamp()}] [${requestId}] 🎯 转发目标: ${targetUrl}`);
+  log(`[${formatTimestamp()}] [${requestId}] 🎯 Forwarding target: ${targetUrl}`);
 
   try {
-    // 构建转发请求的 headers
+    // for building forwarding requests headers
     const headers = new Headers();
     request.headers.forEach((value, key) => {
-      // 跳过 host 相关的 header
+      // Skip host Related header
       if (!['host', 'connection'].includes(key.toLowerCase())) {
         headers.set(key, value);
       }
     });
 
-    // 转发请求
-    log(`[${formatTimestamp()}] [${requestId}] 🚀 开始转发请求...`);
+    // Forward request
+    log(`[${formatTimestamp()}] [${requestId}] 🚀 Start forwarding request...`);
     const response = await fetch(targetUrl, {
       method: request.method,
       headers,
       body: request.body,
       // @ts-expect-error duplex is required for streaming body
       duplex: 'half',
+      redirect: 'manual',
     });
 
-    log(`[${formatTimestamp()}] [${requestId}] ✅ 后端响应: ${response.status} ${response.statusText} [${formatDuration(startTime)}]`);
+    log(`[${formatTimestamp()}] [${requestId}] ✅ Backend response: ${response.status} ${response.statusText} [${formatDuration(startTime)}]`);
 
-    // 构建响应 headers
+    // Pass through redirects directly to the browser
+    if (response.status === 302 || response.status === 301) {
+      const location = response.headers.get('location');
+      if (location) {
+        log(`[${formatTimestamp()}] [${requestId}] 🔄 Passing through redirect to: ${location}`);
+        return NextResponse.redirect(location, response.status as 301 | 302);
+      }
+    }
+
+    // Build response headers
     const responseHeaders = new Headers();
     response.headers.forEach((value, key) => {
-      // 跳过一些不应该转发的 header
+      // Skip some that should not be forwarded header
       if (!['content-encoding', 'transfer-encoding'].includes(key.toLowerCase())) {
         responseHeaders.set(key, value);
       }
     });
 
-    // 添加代理信息到响应头
+    // Add proxy info to response headers
     responseHeaders.set('X-Proxy-Request-Id', requestId);
     responseHeaders.set('X-Proxy-Duration', formatDuration(startTime));
 
-    // 返回响应
+    // Return response
     return new NextResponse(response.body, {
       status: response.status,
       statusText: response.statusText,
@@ -160,27 +170,27 @@ async function proxyRequest(request: NextRequest) {
     });
   } catch (error) {
     const duration = formatDuration(startTime);
-    const errorMessage = error instanceof Error ? error.message : '未知错误';
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     const errorStack = error instanceof Error ? error.stack : undefined;
     
-    logError(`[${formatTimestamp()}] [${requestId}] ❌ 代理请求失败 [${duration}]`);
-    logError(`[${formatTimestamp()}] [${requestId}] 📛 错误信息: ${errorMessage}`);
+    logError(`[${formatTimestamp()}] [${requestId}] ❌ Proxy request failed [${duration}]`);
+    logError(`[${formatTimestamp()}] [${requestId}] 📛 Error information: ${errorMessage}`);
     if (errorStack) {
-      logError(`[${formatTimestamp()}] [${requestId}] 📚 错误堆栈:\n${errorStack}`);
+      logError(`[${formatTimestamp()}] [${requestId}] 📚 Error stack:\n${errorStack}`);
     }
     
-    // 判断错误类型
+    // Determine error type
     const isConnectionError = errorMessage.includes('ECONNREFUSED') || 
                               errorMessage.includes('ETIMEDOUT') ||
                               errorMessage.includes('fetch failed') ||
                               errorMessage.includes('ENOTFOUND');
 
     if (isConnectionError) {
-      logError(`[${formatTimestamp()}] [${requestId}] 🔌 连接错误: 无法连接到 ${apiUrl}`);
+      logError(`[${formatTimestamp()}] [${requestId}] 🔌 Connection error: Unable to connect to ${apiUrl}`);
       return NextResponse.json(
         {
           error: 'BACKEND_CONNECTION_FAILED',
-          message: `无法连接到后端服务: ${apiUrl}`,
+          message: `Unable to connect to backend service: ${apiUrl}`,
           detail: errorMessage,
           requestId,
           timestamp: formatTimestamp(),
@@ -193,7 +203,7 @@ async function proxyRequest(request: NextRequest) {
     return NextResponse.json(
       {
         error: 'PROXY_ERROR',
-        message: '代理请求失败',
+        message: 'Proxy request failed',
         detail: errorMessage,
         requestId,
         timestamp: formatTimestamp(),

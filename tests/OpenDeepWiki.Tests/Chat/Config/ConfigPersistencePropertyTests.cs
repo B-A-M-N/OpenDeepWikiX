@@ -11,13 +11,13 @@ namespace OpenDeepWiki.Tests.Chat.Config;
 
 /// <summary>
 /// Property-based tests for config persistence round-trip consistency.
-/// Feature: multi-platform-agent-chat, Property 16: 配置持久化往返一致性
+/// Feature: multi-platform-agent-chat, Property 16: Configure persistence round-trip consistency
 /// Validates: Requirements 11.2
 /// </summary>
 public class ConfigPersistencePropertyTests
 {
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -33,21 +33,21 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的显示名称
+    /// Generate valid display name
     /// </summary>
     private static Gen<string> GenerateValidDisplayName()
     {
         return Gen.Elements(
-            "飞书机器人",
+            "Feishu Bot",
             "QQ Bot",
-            "微信客服",
+            "WeChat Customer Service",
             "Test Provider",
             "Custom Platform"
         );
     }
     
     /// <summary>
-    /// 生成有效的配置数据 JSON
+    /// Generate valid configuration data JSON
     /// </summary>
     private static Gen<string> GenerateValidConfigData()
     {
@@ -60,7 +60,7 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的 Webhook URL
+    /// Generate valid Webhook URL
     /// </summary>
     private static Gen<string?> GenerateValidWebhookUrl()
     {
@@ -73,7 +73,7 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// 创建测试用的 ChatConfigService
+    /// Create for testing ChatConfigService
     /// </summary>
     private static ChatConfigService CreateConfigService(TestConfigDbContext context)
     {
@@ -89,8 +89,8 @@ public class ConfigPersistencePropertyTests
     }
 
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，保存到数据库后再加载，Platform 应保持一致。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，Load after saving to database，Platform should stay consistent。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -114,10 +114,10 @@ public class ConfigPersistencePropertyTests
                     MaxRetryCount = 3
                 };
                 
-                // 保存配置
+                // Save configuration
                 service.SaveConfigAsync(config).Wait();
                 
-                // 重新加载
+                // Reload
                 var loaded = service.GetConfigAsync(platform).Result;
                 
                 return loaded != null && loaded.Platform == platform;
@@ -125,8 +125,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，保存到数据库后再加载，DisplayName 应保持一致。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，Load after saving to database，DisplayName should stay consistent。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -158,8 +158,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，保存到数据库后再加载，IsEnabled 应保持一致。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，Load after saving to database，IsEnabled should stay consistent。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -191,8 +191,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，保存到数据库后再加载，MessageInterval 应保持一致。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，Load after saving to database，MessageInterval should stay consistent。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -224,8 +224,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，保存到数据库后再加载，MaxRetryCount 应保持一致。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，Load after saving to database，MaxRetryCount should stay consistent。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -257,8 +257,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，保存到数据库后再加载，WebhookUrl 应保持一致。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，Load after saving to database，WebhookUrl should stay consistent。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -291,8 +291,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 有效的 ProviderConfig，GetAllConfigs 应包含已保存的配置。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Valid ProviderConfig，GetAllConfigs should include saved configurations。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -324,8 +324,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 删除的配置，GetConfig 应返回 null。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Deleted configuration，GetConfig should return null。
     /// Validates: Requirements 11.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -357,8 +357,8 @@ public class ConfigPersistencePropertyTests
     }
     
     /// <summary>
-    /// Property 16: 配置持久化往返一致性
-    /// For any 不存在的平台，GetConfig 应返回 null。
+    /// Property 16: Configure persistence round-trip consistency
+    /// For any Non-existent platform，GetConfig should return null。
     /// Validates: Requirements 11.2
     /// </summary>
     [Fact]

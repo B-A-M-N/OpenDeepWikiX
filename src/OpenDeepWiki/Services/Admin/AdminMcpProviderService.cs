@@ -6,7 +6,7 @@ using OpenDeepWiki.Models.Admin;
 namespace OpenDeepWiki.Services.Admin;
 
 /// <summary>
-/// 管理员 MCP 提供商服务实现
+/// Admin side MCP provider service implementation
 /// </summary>
 public class AdminMcpProviderService : IAdminMcpProviderService
 {

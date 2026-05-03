@@ -4,10 +4,10 @@ const supportedLocales = ['zh', 'en', 'ko', 'ja'];
 const defaultLocale = 'en';
 
 export function middleware(request: NextRequest) {
-  // 优先从 URL 查询参数获取语言设置（用于仓库文档页面）
+  // Prioritize from URL Get language settings from query parameters（Used for repository documentation pages）
   const urlLang = request.nextUrl.searchParams.get('lang');
   
-  // 从 cookie 中获取语言设置
+  // From cookie Get language settings from
   const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
   
   // Priority: URL `lang` > cookie > default `zh`
@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
     locale = cookieLocale;
   }
   
-  // 将 locale 添加到请求头中，供 i18n 配置使用
+  // Will locale Add to request headers，For i18n Configure use
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-next-intl-locale', locale);
 

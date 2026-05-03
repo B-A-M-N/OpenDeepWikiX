@@ -1,37 +1,37 @@
 ---
-title: 本地开发
-description: 为 OpenDeepWiki 设置本地开发环境，包括 .NET 后端和 Next.js 前端。
+title: Local development
+description: For/To be OpenDeepWiki Setup local development environment，Include / Including .NET Backend and Next.js Frontend。
 ---
 
 import { Steps, Step } from "fumadocs-ui/components/steps";
 import { Tabs, Tab } from "fumadocs-ui/components/tabs";
 import { Callout } from "fumadocs-ui/components/callout";
 
-# 本地开发
+# Local development
 
-本指南将引导你为 OpenDeepWiki 设置本地开发环境。该项目由两部分组成：
+This guide will lead you to ... for ... OpenDeepWiki Setup local development environment。This project consists of two parts：
 
-- **后端** — ASP.NET Core API（`src/OpenDeepWiki/`）
-- **前端** — Next.js 应用（`web/`）
+- **Backend** — ASP.NET Core API（`src/OpenDeepWiki/`）
+- **Frontend** — Next.js App（`web/`）
 
-## 前置条件
+## Prerequisites
 
-| 工具 | 版本 | 用途 |
+| Tool | Version | Purpose |
 |---|---|---|
-| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0+ (预览版) | 后端构建和运行 |
-| [Node.js](https://nodejs.org/) | 18+ | 前端构建和运行 |
-| [Git](https://git-scm.com/) | 最新版 | 仓库克隆（后端运行时使用） |
+| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0+ (Preview version) | Backend build and run |
+| [Node.js](https://nodejs.org/) | 18+ | Frontend build and run |
+| [Git](https://git-scm.com/) | Latest version | Repository clone（Used by backend at runtime） |
 
 <Callout type="info">
-  后端目标是 `net10.0`。确保已安装 .NET 10 预览版 SDK。使用 `dotnet --version` 检查。
+  The backend goal is `net10.0`。Ensure installed .NET 10 Preview version SDK。Use `dotnet --version` Check / Inspect。
 </Callout>
 
-## 设置
+## Settings
 
 <Steps>
 
 <Step>
-### 克隆仓库
+### Clone repository
 
 ```bash
 git clone https://github.com/AIDotNet/OpenDeepWiki.git
@@ -40,9 +40,9 @@ cd OpenDeepWiki
 </Step>
 
 <Step>
-### 配置后端
+### Configure backend
 
-后端从 `appsettings.json` 和环境变量读取配置。对于本地开发，编辑 `src/OpenDeepWiki/appsettings.Development.json` 或设置环境变量：
+Backend from `appsettings.json` And environment variable reading configuration。For local development，Edit `src/OpenDeepWiki/appsettings.Development.json` or set environment variables：
 
 ```json title="src/OpenDeepWiki/appsettings.Development.json"
 {
@@ -56,10 +56,10 @@ cd OpenDeepWiki
 }
 ```
 
-你可能想设置的关键环境变量：
+Key environment variables you might want to set：
 
 ```bash
-# AI 提供商配置
+# AI Provider Configuration
 export CHAT_API_KEY=your-api-key
 export ENDPOINT=https://api.openai.com/v1
 export WIKI_CATALOG_MODEL=gpt-4o
@@ -68,101 +68,101 @@ export WIKI_CATALOG_API_KEY=your-api-key
 export WIKI_CONTENT_API_KEY=your-api-key
 ```
 
-默认情况下，后端使用 SQLite，本地数据库文件为 `opendeepwiki.db`（项目目录中）。
+By default，Backend uses SQLite，Local database file is ... `opendeepwiki.db`（In project directory）。
 </Step>
 
 <Step>
-### 启动后端
+### Start backend
 
 ```bash
 dotnet run --project src/OpenDeepWiki/OpenDeepWiki.csproj
 ```
 
-API 默认在 `http://localhost:5000` 启动（检查 `Properties/launchSettings.json` 获取确切端口）。
+API Default in `http://localhost:5000` Start / Startup（Check / Inspect `Properties/launchSettings.json` Get exact port）。
 </Step>
 
 <Step>
-### 配置并启动前端
+### Configure and start frontend
 
-在另一个终端中：
+In another terminal：
 
 ```bash
 cd web
 npm install
 ```
 
-创建或编辑 `web/.env.local` 以指向你的本地后端：
+Create or edit `web/.env.local` To point to your local backend：
 
 ```bash title="web/.env.local"
 API_PROXY_URL=http://localhost:5000
 ```
 
-然后启动开发服务器：
+Then start the development server：
 
 ```bash
 npm run dev
 ```
 
-前端在 [http://localhost:3000](http://localhost:3000) 启动。
+Frontend at [http://localhost:3000](http://localhost:3000) Start / Startup。
 </Step>
 
 </Steps>
 
-## 项目结构
+## Project structure
 
 ```
 OpenDeepWiki/
 ├── src/
-│   ├── OpenDeepWiki/              # ASP.NET Core API（主入口）
-│   │   ├── Endpoints/             # 最小 API 端点定义
-│   │   ├── Services/              # 业务逻辑服务
-│   │   ├── Agents/                # AI 代理和工具定义
-│   │   ├── Chat/                  # 聊天系统（提供商、路由、队列）
-│   │   ├── Models/                # 请求/响应 DTO
-│   │   └── prompts/               # AI 提示模板（Markdown）
-│   ├── OpenDeepWiki.Entities/     # 域实体和模型
-│   ├── OpenDeepWiki.EFCore/       # 共享 EF Core DbContext
+│   ├── OpenDeepWiki/              # ASP.NET Core API（Main entry）
+│   │   ├── Endpoints/             # Minimum API Endpoint definition
+│   │   ├── Services/              # Business logic service
+│   │   ├── Agents/                # AI Agent and tool definitions
+│   │   ├── Chat/                  # Chat system（Provider、Route、Queue）
+│   │   ├── Models/                # Request/Response DTO
+│   │   └── prompts/               # AI Prompt Template（Markdown）
+│   ├── OpenDeepWiki.Entities/     # Domain entities and models
+│   ├── OpenDeepWiki.EFCore/       # Share EF Core DbContext
 │   └── EFCore/
-│       ├── OpenDeepWiki.Sqlite/   # SQLite 提供商
-│       └── OpenDeepWiki.Postgresql/ # PostgreSQL 提供商
-├── web/                           # Next.js 前端
-│   ├── app/                       # App Router 页面
-│   ├── components/                # React 组件
-│   ├── hooks/                     # 自定义 React hooks
-│   ├── lib/                       # API 客户端和工具
-│   └── i18n/                      # 国际化
+│       ├── OpenDeepWiki.Sqlite/   # SQLite Provider
+│       └── OpenDeepWiki.Postgresql/ # PostgreSQL Provider
+├── web/                           # Next.js Frontend
+│   ├── app/                       # App Router Page
+│   ├── components/                # React Component
+│   ├── hooks/                     # Custom React hooks
+│   ├── lib/                       # API Client and tools
+│   └── i18n/                      # Internationalization (i18n)
 ├── tests/
-│   └── OpenDeepWiki.Tests/        # xUnit + FsCheck 测试
-└── docs/                          # 本文档站点（Fumadocs）
+│   └── OpenDeepWiki.Tests/        # xUnit + FsCheck Test
+└── docs/                          # This documentation site（Fumadocs）
 ```
 
-## 运行测试
+## Run tests
 
-### 后端测试
+### Backend testing
 
 ```bash
 dotnet test tests/OpenDeepWiki.Tests/OpenDeepWiki.Tests.csproj
 ```
 
-### 前端 lint
+### Frontend lint
 
 ```bash
 cd web
 npm run lint
 ```
 
-## 常见问题
+## FAQ
 
-### 后端构建失败
+### Backend build failed
 
-- 确保你有 .NET 10 预览版 SDK：`dotnet --list-sdks`
-- 从仓库根目录运行 `dotnet restore` 以恢复 NuGet 包
+- Ensure you have .NET 10 Preview version SDK：`dotnet --list-sdks`
+- Run from repository root `dotnet restore` To restore NuGet Package
 
-### 前端无法连接到后端
+### Frontend cannot connect to backend
 
-- 验证后端正在运行并检查 `Properties/launchSettings.json` 中的端口
-- 确保 `web/.env.local` 中的 `API_PROXY_URL` 与后端 URL 匹配
+- Verify backend is running and check `Properties/launchSettings.json` Port in
+- Ensure `web/.env.local` In the `API_PROXY_URL` With backend URL Match
 
-### 数据库迁移错误
+### Database migration error
 
-后端在启动时自动应用迁移。如果遇到问题，可以删除本地 `opendeepwiki.db` 文件并重启 — 它会被重新创建。
+Backend applies migrations automatically at startup。If encountering issues，Can delete local `opendeepwiki.db` file and restart — It will be recreated。

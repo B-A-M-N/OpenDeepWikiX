@@ -3,69 +3,69 @@ using System.ComponentModel.DataAnnotations;
 namespace OpenDeepWiki.Entities;
 
 /// <summary>
-/// MCP 使用日志实体
+/// MCP Use log entities
 /// </summary>
 public class McpUsageLog : AggregateRoot<string>
 {
     /// <summary>
-    /// 用户 ID（从 Bearer Token 解析）
+    /// User ID（From Bearer Token Parse）
     /// </summary>
     [StringLength(100)]
     public string? UserId { get; set; }
 
     /// <summary>
-    /// 提供商 ID
+    /// Provider ID
     /// </summary>
     [StringLength(100)]
     public string? McpProviderId { get; set; }
 
     /// <summary>
-    /// 调用的工具名
+    /// Called tool name
     /// </summary>
     [Required]
     [StringLength(200)]
     public string ToolName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 请求摘要
+    /// Request summary
     /// </summary>
     [StringLength(1000)]
     public string? RequestSummary { get; set; }
 
     /// <summary>
-    /// HTTP 状态码
+    /// HTTP Status code
     /// </summary>
     public int ResponseStatus { get; set; }
 
     /// <summary>
-    /// 响应耗时（毫秒）
+    /// Response time consumption（millisecond(s)）
     /// </summary>
     public long DurationMs { get; set; }
 
     /// <summary>
-    /// 输入 Token 数
+    /// Input Token Count
     /// </summary>
     public int InputTokens { get; set; }
 
     /// <summary>
-    /// 输出 Token 数
+    /// Output Token Count
     /// </summary>
     public int OutputTokens { get; set; }
 
     /// <summary>
-    /// 请求 IP
+    /// Request IP
     /// </summary>
     [StringLength(50)]
     public string? IpAddress { get; set; }
 
     /// <summary>
-    /// 客户端 User-Agent
+    /// Client User-Agent
     /// </summary>
     [StringLength(500)]
     public string? UserAgent { get; set; }
 
     /// <summary>
-    /// 错误信息
+    /// Error information
     /// </summary>
     [StringLength(2000)]
     public string? ErrorMessage { get; set; }

@@ -175,7 +175,7 @@ public class AdminToolsService : IAdminToolsService
             if (!Regex.IsMatch(name, @"^[a-z0-9]+(-[a-z0-9]+)*$"))
                 throw new InvalidOperationException("Invalid name format");
             if (!frontmatter.TryGetValue("description", out var descObj) || string.IsNullOrEmpty(descObj?.ToString()))
-                throw new InvalidOperationException("SKILL.md 缺少 description 字段");
+                throw new InvalidOperationException("SKILL.md is missing the 'description' field");
             if (await _context.SkillConfigs.AnyAsync(s => s.Name == name && !s.IsDeleted))
                 throw new InvalidOperationException($"A skill with this name already exists: {name}");
             var targetPath = Path.Combine(_skillsBasePath, name);

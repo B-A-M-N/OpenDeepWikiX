@@ -9,19 +9,19 @@ namespace OpenDeepWiki.Tests.Chat.Sessions;
 
 /// <summary>
 /// Property-based tests for session history limit.
-/// Feature: multi-platform-agent-chat, Property 7: 会话历史限制
+/// Feature: multi-platform-agent-chat, Property 7: Session history limit
 /// Validates: Requirements 6.3
 /// </summary>
 public class SessionHistoryLimitPropertyTests
 {
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello, world!",
-            "这是一条测试消息",
+            "This is a test message",
             "Test message",
             "Short",
             "Another message"
@@ -29,7 +29,7 @@ public class SessionHistoryLimitPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的发送者ID
+    /// Generate valid senderID
     /// </summary>
     private static Gen<string> GenerateValidSenderId()
     {
@@ -41,7 +41,7 @@ public class SessionHistoryLimitPropertyTests
     }
     
     /// <summary>
-    /// 生成 ChatMessage
+    /// Generate ChatMessage
     /// </summary>
     private static Gen<ChatMessage> GenerateChatMessage()
     {
@@ -59,7 +59,7 @@ public class SessionHistoryLimitPropertyTests
     }
     
     /// <summary>
-    /// 生成消息列表
+    /// Generate message list
     /// </summary>
     private static Gen<List<ChatMessage>> GenerateMessageList(int minCount, int maxCount)
     {
@@ -68,8 +68,8 @@ public class SessionHistoryLimitPropertyTests
     }
 
     /// <summary>
-    /// Property 7: 会话历史限制
-    /// For any 配置了最大历史消息数量 N 的会话，添加消息后历史记录数量不应超过 N。
+    /// Property 7: Session history limit
+    /// For any Configured maximum history message count N Session of，History count should not exceed limit after adding message N。
     /// Validates: Requirements 6.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -88,7 +88,7 @@ public class SessionHistoryLimitPropertyTests
                     MaxHistoryCount = maxHistoryCount
                 };
                 
-                // 添加消息
+                // Add message
                 for (int i = 0; i < messageCount; i++)
                 {
                     var message = new ChatMessage
@@ -103,14 +103,14 @@ public class SessionHistoryLimitPropertyTests
                     session.AddMessage(message);
                 }
                 
-                // 历史记录数量不应超过最大限制
+                // Number of history records should not exceed the maximum limit
                 return session.History.Count <= maxHistoryCount;
             });
     }
     
     /// <summary>
-    /// Property 7: 会话历史限制
-    /// For any 会话，当消息数量未超过限制时，所有消息都应保留。
+    /// Property 7: Session history limit
+    /// For any Session，When the message count does not exceed the limit，All messages should be retained。
     /// Validates: Requirements 6.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -129,7 +129,7 @@ public class SessionHistoryLimitPropertyTests
                     MaxHistoryCount = maxHistoryCount
                 };
                 
-                // 添加消息
+                // Add message
                 for (int i = 0; i < messageCount; i++)
                 {
                     var message = new ChatMessage
@@ -144,14 +144,14 @@ public class SessionHistoryLimitPropertyTests
                     session.AddMessage(message);
                 }
                 
-                // 当消息数量未超过限制时，所有消息都应保留
+                // When the message count does not exceed the limit，All messages should be retained
                 return session.History.Count == messageCount;
             });
     }
 
     /// <summary>
-    /// Property 7: 会话历史限制
-    /// For any 会话，当超过限制时，应保留最新的消息。
+    /// Property 7: Session history limit
+    /// For any Session，When the limit is exceeded，should retain the latest message。
     /// Validates: Requirements 6.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -172,7 +172,7 @@ public class SessionHistoryLimitPropertyTests
                 
                 var messageIds = new List<string>();
                 
-                // 添加消息
+                // Add message
                 for (int i = 0; i < messageCount; i++)
                 {
                     var messageId = Guid.NewGuid().ToString();
@@ -190,7 +190,7 @@ public class SessionHistoryLimitPropertyTests
                     session.AddMessage(message);
                 }
                 
-                // 应保留最新的消息
+                // should retain the latest message
                 var expectedMessageIds = messageIds.Skip(messageCount - maxHistoryCount).ToList();
                 var actualMessageIds = session.History.Select(m => m.MessageId).ToList();
                 
@@ -199,8 +199,8 @@ public class SessionHistoryLimitPropertyTests
     }
     
     /// <summary>
-    /// Property 7: 会话历史限制
-    /// For any 会话，清空历史后历史记录应为空。
+    /// Property 7: Session history limit
+    /// For any Session，History should be empty after clearing history。
     /// Validates: Requirements 6.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -215,7 +215,7 @@ public class SessionHistoryLimitPropertyTests
                     "user123",
                     "test");
                 
-                // 添加消息
+                // Add message
                 for (int i = 0; i < messageCount; i++)
                 {
                     var message = new ChatMessage
@@ -230,17 +230,17 @@ public class SessionHistoryLimitPropertyTests
                     session.AddMessage(message);
                 }
                 
-                // 清空历史
+                // Clear history
                 session.ClearHistory();
                 
-                // 历史记录应为空
+                // History records should be empty
                 return session.History.Count == 0;
             });
     }
     
     /// <summary>
-    /// Property 7: 会话历史限制
-    /// For any 会话，添加消息后最后活动时间应更新。
+    /// Property 7: Session history limit
+    /// For any Session，Last activity time should be updated after adding message。
     /// Validates: Requirements 6.3
     /// </summary>
     [Fact]
@@ -253,7 +253,7 @@ public class SessionHistoryLimitPropertyTests
         
         var initialLastActivityAt = session.LastActivityAt;
         
-        // 等待一小段时间
+        // Wait for a short while
         Thread.Sleep(10);
         
         var message = new ChatMessage
@@ -267,7 +267,7 @@ public class SessionHistoryLimitPropertyTests
         };
         session.AddMessage(message);
         
-        // 最后活动时间应更新
+        // Last active time should be updated
         Assert.True(session.LastActivityAt > initialLastActivityAt);
     }
 }

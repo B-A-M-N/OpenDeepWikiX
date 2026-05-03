@@ -16,9 +16,9 @@ describe("apiClient", () => {
     vi.restoreAllMocks();
   });
 
-  it("在非 JSON 错误响应时只读取一次 body 并提取首条有效错误消息", async () => {
+  it("In non- JSON Only read once during error response body and extract the first valid error message", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response("System.InvalidOperationException: 当前未配置允许导入的本地目录根路径\r\n   at OpenDeepWiki.Services.Repositories.RepositoryService.EnsureLocalPathAllowed(String fullPath)\r\nHEADERS\r\n=======\r\nHost: localhost:5265", {
+      new Response("System.InvalidOperationException: Current local directory root path for imports is not configured\r\n   at OpenDeepWiki.Services.Repositories.RepositoryService.EnsureLocalPathAllowed(String fullPath)\r\nHEADERS\r\n=======\r\nHost: localhost:5265", {
         status: 400,
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
@@ -27,14 +27,14 @@ describe("apiClient", () => {
     );
 
     await expect(apiClient("/api/v1/repositories/submit-local", { method: "POST" })).rejects.toMatchObject({
-      message: "当前未配置允许导入的本地目录根路径",
+      message: "Current local directory root path for imports is not configured",
       status: 400,
     } satisfies Partial<ApiError>);
   });
 
-  it("在 JSON 错误响应时优先提取并清洗 message 字段", async () => {
+  it("At / In / On JSON Prioritize extraction and cleaning during error response message Field", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ message: "System.InvalidOperationException: 本地目录不在允许导入的白名单范围内\r\n   at Service.Handle()" }), {
+      new Response(JSON.stringify({ message: "System.InvalidOperationException: Local directory is not within the allowed import whitelist\r\n   at Service.Handle()" }), {
         status: 400,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
@@ -43,9 +43,9 @@ describe("apiClient", () => {
     );
 
     await expect(apiClient("/api/v1/repositories/submit-local", { method: "POST" })).rejects.toMatchObject({
-      message: "本地目录不在允许导入的白名单范围内",
+      message: "Local directory is not within the allowed import whitelist",
       status: 400,
-      data: { message: "System.InvalidOperationException: 本地目录不在允许导入的白名单范围内\r\n   at Service.Handle()" },
+      data: { message: "System.InvalidOperationException: Local directory is not within the allowed import whitelist\r\n   at Service.Handle()" },
     } satisfies Partial<ApiError>);
   });
 });

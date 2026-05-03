@@ -5,8 +5,11 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
   output: 'standalone',
-  // API 代理已改为运行时动态转发，见 app/api/[...path]/route.ts
-  // 环境变量 API_PROXY_URL 在运行时读取，无需构建时烘焙
+  // API Proxy changed to runtime dynamic forwarding，See app/api/[...path]/route.ts
+  // Environment variable API_PROXY_URL Read at runtime，No build-time baking required
+  turbopack: {
+    rules: {},
+  },
 };
 
 export default withNextIntl(nextConfig);

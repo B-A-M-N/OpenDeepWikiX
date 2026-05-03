@@ -6,7 +6,7 @@ using OpenDeepWiki.Entities.Tools;
 namespace OpenDeepWiki.Tests.Chat.Config;
 
 /// <summary>
-/// 配置测试用内存数据库上下文
+/// Configure in-memory database context for testing
 /// </summary>
 public class TestConfigDbContext : DbContext, IContext
 {
@@ -60,14 +60,14 @@ public class TestConfigDbContext : DbContext, IContext
     {
         base.OnModelCreating(modelBuilder);
         
-        // ChatProviderConfig 平台唯一索引
+        // ChatProviderConfig Platform unique index
         modelBuilder.Entity<ChatProviderConfig>()
             .HasIndex(c => c.Platform)
             .IsUnique();
     }
     
     /// <summary>
-    /// 创建新的测试数据库上下文
+    /// Create new test database context
     /// </summary>
     public static TestConfigDbContext Create()
     {

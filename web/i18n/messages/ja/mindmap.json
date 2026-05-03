@@ -1,24 +1,24 @@
 {
-  "title": "プロジェクト構造",
-  "description": "{owner}/{repo} のプロジェクト構造マインドマップ、コアモジュールとファイル構造を表示",
-  "loading": "プロジェクト構造マインドマップを生成中",
-  "loadingDescription": "AIがプロジェクト構造を分析しています、お待ちください...",
-  "failed": "マインドマップの生成に失敗しました",
-  "failedDescription": "リポジトリドキュメントの再生成をお試しください",
+  "title": "プロジェクトStructure",
+  "description": "{owner}/{repo} のプロジェクトStructureマインドマップ、コアモジュールとファイルStructureをRepresents",
+  "loading": "プロジェクトStructureマインドマップをGenerating",
+  "loadingDescription": "AIがプロジェクトStructureをAnalysisしています、おPendingちください...",
+  "failed": "マインドマップのGenerateにFailureしました",
+  "failedDescription": "リポジトリドキュメントのRegenerateをおTryしください",
   "empty": "マインドマップがありません",
-  "emptyDescription": "このリポジトリはまだプロジェクト構造マインドマップを生成していません",
-  "emptyContent": "マインドマップの内容が空です",
-  "error": "マインドマップを読み込めません",
-  "errorDescription": "後でもう一度お試しいただくか、リポジトリが存在するか確認してください",
+  "emptyDescription": "このリポジトリはまだプロジェクトStructureマインドマップをGenerateしていません",
+  "emptyContent": "マインドマップのContentがEmptyです",
+  "error": "マインドマップをReadみIncludeめません",
+  "errorDescription": "AfterでもうOnceおTryしいただくか、リポジトリがExistsするかConfirmしてください",
   "toolbar": {
     "mindmap": "マインドマップ",
     "list": "リストビュー",
-    "zoomIn": "拡大",
+    "zoomIn": "Expand",
     "zoomOut": "縮小",
     "reset": "リセット"
   },
   "tips": {
-    "expand": "ノードをクリックして展開/折りたたみ",
+    "expand": "ノードをクリックしてExpand/Foldりたたみ",
     "link": "ファイルパスをクリックしてソースコードにジャンプ",
     "scroll": "スクロールでズーム"
   }

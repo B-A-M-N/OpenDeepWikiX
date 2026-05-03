@@ -5,16 +5,16 @@ using OpenDeepWiki.Services.Admin;
 namespace OpenDeepWiki.Endpoints.Admin;
 
 /// <summary>
-/// 管理端仓库管理端点
+/// Management end repository management endpoint
 /// </summary>
 public static class AdminRepositoryEndpoints
 {
     public static RouteGroupBuilder MapAdminRepositoryEndpoints(this RouteGroupBuilder group)
     {
         var repoGroup = group.MapGroup("/repositories")
-            .WithTags("管理端-仓库管理");
+            .WithTags("Management end / Admin side-Repository management");
 
-        // 获取仓库列表（分页）
+        // Get repository list（Pagination）
         repoGroup.MapGet("/", async (
             [FromQuery] int page,
             [FromQuery] int pageSize,
@@ -28,9 +28,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetRepositories")
-        .WithSummary("获取仓库列表");
+        .WithSummary("Get repository list");
 
-        // 获取仓库详情
+        // Get repository details
         repoGroup.MapGet("/{id}", async (
             string id,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -41,9 +41,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetRepository")
-        .WithSummary("获取仓库详情");
+        .WithSummary("Get repository details");
 
-        // 获取仓库深度管理信息（分支、语言、增量任务）
+        // Get repository depth management information（Branch、Language、Incremental task）
         repoGroup.MapGet("/{id}/management", async (
             string id,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -54,9 +54,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetRepositoryManagement")
-        .WithSummary("获取仓库深度管理信息");
+        .WithSummary("Get repository depth management information");
 
-        // 更新仓库
+        // Update repository
         repoGroup.MapPut("/{id}", async (
             string id,
             [FromBody] UpdateRepositoryRequest request,
@@ -65,12 +65,12 @@ public static class AdminRepositoryEndpoints
             var result = await repositoryService.UpdateRepositoryAsync(id, request);
             if (!result)
                 return Results.NotFound(new { success = false, message = "Repository not found" });
-            return Results.Ok(new { success = true, message = "更新成功" });
+            return Results.Ok(new { success = true, message = "Update successful" });
         })
         .WithName("AdminUpdateRepository")
-        .WithSummary("更新仓库");
+        .WithSummary("Update repository");
 
-        // 删除仓库
+        // Delete repository
         repoGroup.MapDelete("/{id}", async (
             string id,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -78,12 +78,12 @@ public static class AdminRepositoryEndpoints
             var result = await repositoryService.DeleteRepositoryAsync(id);
             if (!result)
                 return Results.NotFound(new { success = false, message = "Repository not found" });
-            return Results.Ok(new { success = true, message = "删除成功" });
+            return Results.Ok(new { success = true, message = "Deleted successfully" });
         })
         .WithName("AdminDeleteRepository")
-        .WithSummary("删除仓库");
+        .WithSummary("Delete repository");
 
-        // 更新仓库状态
+        // Update repository status
         repoGroup.MapPut("/{id}/status", async (
             string id,
             [FromBody] UpdateStatusRequest request,
@@ -92,12 +92,12 @@ public static class AdminRepositoryEndpoints
             var result = await repositoryService.UpdateRepositoryStatusAsync(id, request.Status);
             if (!result)
                 return Results.NotFound(new { success = false, message = "Repository not found" });
-            return Results.Ok(new { success = true, message = "状态更新成功" });
+            return Results.Ok(new { success = true, message = "Status updated successfully" });
         })
         .WithName("AdminUpdateRepositoryStatus")
-        .WithSummary("更新仓库状态");
+        .WithSummary("Update repository status");
 
-        // 同步单个仓库统计信息
+        // Synchronize single repository statistics
         repoGroup.MapPost("/{id}/sync-stats", async (
             string id,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -106,9 +106,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.Message, data = result });
         })
         .WithName("AdminSyncRepositoryStats")
-        .WithSummary("同步仓库统计信息");
+        .WithSummary("Synchronize repository statistics");
 
-        // 触发仓库全量重生成
+        // Triggered full repository regeneration
         repoGroup.MapPost("/{id}/regenerate", async (
             string id,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -117,9 +117,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.Message, data = result });
         })
         .WithName("AdminRegenerateRepository")
-        .WithSummary("触发仓库全量重生成");
+        .WithSummary("Triggered full repository regeneration");
 
-        // 触发指定文档重生成
+        // Triggered specific document regeneration
         repoGroup.MapPost("/{id}/documents/regenerate", async (
             string id,
             [FromBody] RegenerateRepositoryDocumentRequest request,
@@ -130,9 +130,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.Message, data = result });
         })
         .WithName("AdminRegenerateRepositoryDocument")
-        .WithSummary("触发指定文档重生成");
+        .WithSummary("Triggered specific document regeneration");
 
-        // 手动更新指定文档内容
+        // Manually update specified document content
         repoGroup.MapPut("/{id}/documents/content", async (
             string id,
             [FromBody] UpdateRepositoryDocumentContentRequest request,
@@ -143,9 +143,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.Message, data = result });
         })
         .WithName("AdminUpdateRepositoryDocumentContent")
-        .WithSummary("手动更新指定文档内容");
+        .WithSummary("Manually update specified document content");
 
-        // 批量同步仓库统计信息
+        // Batch sync repository statistics
         repoGroup.MapPost("/batch/sync-stats", async (
             [FromBody] BatchOperationRequest request,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -154,9 +154,9 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminBatchSyncRepositoryStats")
-        .WithSummary("批量同步仓库统计信息");
+        .WithSummary("Batch sync repository statistics");
 
-        // 批量删除仓库
+        // Batch delete repositories
         repoGroup.MapPost("/batch/delete", async (
             [FromBody] BatchOperationRequest request,
             [FromServices] IAdminRepositoryService repositoryService) =>
@@ -165,7 +165,7 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminBatchDeleteRepositories")
-        .WithSummary("批量删除仓库");
+        .WithSummary("Batch delete repositories");
 
         // === Blast Radius & Dependency Analysis ===
 
@@ -183,7 +183,7 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.ErrorMessage, data = result });
         })
         .WithName("AdminFindReferences")
-        .WithSummary("查找引用指定文件/类/符号的所有文件");
+        .WithSummary("Find references to specified file/Class / Category/All files with symbols");
 
         // Get dependencies of a specific file
         repoGroup.MapGet("/{id}/blast-radius/file-dependencies", async (
@@ -198,7 +198,7 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.ErrorMessage, data = result });
         })
         .WithName("AdminGetFileDependencies")
-        .WithSummary("获取指定文件的依赖项");
+        .WithSummary("Get dependencies of the specified file");
 
         // Compute blast radius for a changed file
         repoGroup.MapGet("/{id}/blast-radius/analyze", async (
@@ -216,7 +216,7 @@ public static class AdminRepositoryEndpoints
             return Results.Ok(new { success = result.Success, message = result.ErrorMessage, data = result });
         })
         .WithName("AdminGetBlastRadius")
-        .WithSummary("计算变更文件的影响范围（冲击波分析）");
+        .WithSummary("Calculate impact range of changed files（Impact analysis）");
 
         return group;
     }

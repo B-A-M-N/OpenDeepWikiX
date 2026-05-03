@@ -7,13 +7,13 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for EmbedService domain validation.
-/// Feature: doc-chat-assistant, Property 8: 域名校验正确性
+/// Feature: doc-chat-assistant, Property 8: Domain validation correctness
 /// Validates: Requirements 14.7, 17.2
 /// </summary>
 public class EmbedServiceDomainValidationPropertyTests
 {
     /// <summary>
-    /// Property 8: 域名校验正确性 - 精确匹配的域名应该被允许
+    /// Property 8: Domain validation correctness - Precisely matched domains should be allowed
     /// For any domain that exactly matches an allowed domain, it should be allowed.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -30,7 +30,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 通配符模式应该匹配子域名
+    /// Property 8: Domain validation correctness - Wildcard pattern should match subdomains
     /// For any subdomain of a base domain, a wildcard pattern should match.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -51,7 +51,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 通配符模式也应该匹配基础域名本身
+    /// Property 8: Domain validation correctness - Wildcard pattern should also match the base domain itself
     /// For a wildcard pattern *.example.com, example.com should also match.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -70,7 +70,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 不匹配的域名应该被拒绝
+    /// Property 8: Domain validation correctness - Unmatched domains should be rejected
     /// For any domain that doesn't match the pattern, it should be rejected.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -94,7 +94,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 带协议的域名应该被正确处理
+    /// Property 8: Domain validation correctness - Domain with protocol should be handled correctly
     /// For any domain with protocol prefix, it should still match correctly.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -116,7 +116,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 空域名或空模式应该返回false
+    /// Property 8: Domain validation correctness - Empty domain or empty pattern should returnfalse
     /// For any empty domain or pattern, the match should return false.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -136,7 +136,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 大小写不敏感匹配
+    /// Property 8: Domain validation correctness - Case-insensitive matching
     /// For any domain, matching should be case-insensitive.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>
@@ -156,7 +156,7 @@ public class EmbedServiceDomainValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 域名校验正确性 - 带端口的域名应该被正确处理
+    /// Property 8: Domain validation correctness - Domain with port should be handled correctly
     /// For any domain with port, it should still match correctly.
     /// Validates: Requirements 14.7, 17.2
     /// </summary>

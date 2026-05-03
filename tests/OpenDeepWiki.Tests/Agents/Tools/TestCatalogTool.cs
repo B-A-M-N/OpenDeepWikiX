@@ -23,15 +23,15 @@ public class TestCatalogTool
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
     }
 
-    [Description("读取当前的 Wiki 目录结构，返回 JSON 格式的目录树")]
+    [Description("Read current Wiki Directory structure，Return JSON formatted directory tree")]
     public async Task<string> ReadAsync(CancellationToken cancellationToken = default)
     {
         return await _storage.GetCatalogJsonAsync(cancellationToken);
     }
 
-    [Description("写入完整的 Wiki 目录结构，替换现有的所有目录项")]
+    [Description("Write complete Wiki Directory structure，Replace all existing directory items")]
     public async Task WriteAsync(
-        [Description("JSON 格式的目录结构，包含 items 数组，每个 item 包含 title, path, order, children")] 
+        [Description("JSON formatted directory structure，Contain / Include items Array，Each item Contain / Include title, path, order, children")] 
         string catalogJson,
         CancellationToken cancellationToken = default)
     {
@@ -58,11 +58,11 @@ public class TestCatalogTool
         await _storage.SetCatalogAsync(catalogJson, cancellationToken);
     }
 
-    [Description("编辑目录结构中的指定节点，合并更改并保留未修改的节点")]
+    [Description("Edit specified node in directory structure，Merge changes and preserve unmodified nodes")]
     public async Task EditAsync(
-        [Description("要编辑的节点路径，如 '1-overview'")] 
+        [Description("Node path to edit，For example '1-overview'")] 
         string path,
-        [Description("新的节点数据 JSON，包含 title, path, order, children")] 
+        [Description("New node data JSON，Contain / Include title, path, order, children")] 
         string nodeJson,
         CancellationToken cancellationToken = default)
     {

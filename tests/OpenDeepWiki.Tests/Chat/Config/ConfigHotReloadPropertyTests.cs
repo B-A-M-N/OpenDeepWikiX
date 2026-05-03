@@ -11,13 +11,13 @@ namespace OpenDeepWiki.Tests.Chat.Config;
 
 /// <summary>
 /// Property-based tests for config hot reload.
-/// Feature: multi-platform-agent-chat, Property 18: 配置热重载
+/// Feature: multi-platform-agent-chat, Property 18: Configure hot reload
 /// Validates: Requirements 11.3
 /// </summary>
 public class ConfigHotReloadPropertyTests
 {
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -31,21 +31,21 @@ public class ConfigHotReloadPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的显示名称
+    /// Generate valid display name
     /// </summary>
     private static Gen<string> GenerateValidDisplayName()
     {
         return Gen.Elements(
-            "飞书机器人",
+            "Feishu Bot",
             "QQ Bot",
-            "微信客服",
+            "WeChat Customer Service",
             "Test Provider",
             "Custom Platform"
         );
     }
     
     /// <summary>
-    /// 创建测试用的 ChatConfigService
+    /// Create for testing ChatConfigService
     /// </summary>
     private static ChatConfigService CreateConfigService(TestConfigDbContext context)
     {
@@ -61,7 +61,7 @@ public class ConfigHotReloadPropertyTests
     }
     
     /// <summary>
-    /// 创建测试用的 ConfigChangeNotifier
+    /// Create for testing ConfigChangeNotifier
     /// </summary>
     private static ConfigChangeNotifier CreateChangeNotifier()
     {
@@ -70,8 +70,8 @@ public class ConfigHotReloadPropertyTests
     }
 
     /// <summary>
-    /// Property 18: 配置热重载
-    /// For any 配置变更，变更后获取的配置值应反映最新的变更。
+    /// Property 18: Configure hot reload
+    /// For any Configuration change，Configuration value obtained after change should reflect latest changes。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -83,12 +83,12 @@ public class ConfigHotReloadPropertyTests
             GenerateValidDisplayName().ToArbitrary(),
             (platform, originalName, updatedName) =>
             {
-                if (originalName == updatedName) return true; // 跳过相同值的情况
+                if (originalName == updatedName) return true; // Skip cases with identical values
                 
                 using var context = TestConfigDbContext.Create();
                 var service = CreateConfigService(context);
                 
-                // 创建原始配置
+                // Create original configuration
                 var config = new ProviderConfigDto
                 {
                     Platform = platform,
@@ -100,21 +100,21 @@ public class ConfigHotReloadPropertyTests
                 };
                 service.SaveConfigAsync(config).Wait();
                 
-                // 更新配置
+                // Update configuration
                 config.DisplayName = updatedName;
                 service.SaveConfigAsync(config).Wait();
                 
-                // 获取最新配置
+                // Get latest configuration
                 var loaded = service.GetConfigAsync(platform).Result;
                 
-                // 应反映最新的变更
+                // should reflect the latest changes
                 return loaded != null && loaded.DisplayName == updatedName;
             });
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// For any 配置变更，OnConfigChanged 回调应被触发。
+    /// Property 18: Configure hot reload
+    /// For any Configuration change，OnConfigChanged Callback should be triggered。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -130,14 +130,14 @@ public class ConfigHotReloadPropertyTests
                 var callbackTriggered = false;
                 var callbackPlatform = string.Empty;
                 
-                // 注册回调
+                // Register callback
                 using var subscription = service.OnConfigChanged(p =>
                 {
                     callbackTriggered = true;
                     callbackPlatform = p;
                 });
                 
-                // 保存配置
+                // Save configuration
                 var config = new ProviderConfigDto
                 {
                     Platform = platform,
@@ -149,14 +149,14 @@ public class ConfigHotReloadPropertyTests
                 };
                 service.SaveConfigAsync(config).Wait();
                 
-                // 回调应被触发
+                // Callback should be triggered
                 return callbackTriggered && callbackPlatform == platform;
             });
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// For any 取消订阅后的配置变更，回调不应被触发。
+    /// Property 18: Configure hot reload
+    /// For any Configuration changes after unsubscription，Callback should not be triggered。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -171,11 +171,11 @@ public class ConfigHotReloadPropertyTests
                 
                 var callbackTriggered = false;
                 
-                // 注册并立即取消订阅
+                // Register and unsubscribe immediately
                 var subscription = service.OnConfigChanged(_ => callbackTriggered = true);
                 subscription.Dispose();
                 
-                // 保存配置
+                // Save configuration
                 var config = new ProviderConfigDto
                 {
                     Platform = platform,
@@ -187,14 +187,14 @@ public class ConfigHotReloadPropertyTests
                 };
                 service.SaveConfigAsync(config).Wait();
                 
-                // 回调不应被触发
+                // Callback should not be triggered
                 return !callbackTriggered;
             });
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// For any 配置删除，OnConfigChanged 回调应被触发。
+    /// Property 18: Configure hot reload
+    /// For any Configuration deleted，OnConfigChanged Callback should be triggered。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -207,7 +207,7 @@ public class ConfigHotReloadPropertyTests
                 using var context = TestConfigDbContext.Create();
                 var service = CreateConfigService(context);
                 
-                // 先创建配置
+                // Create configuration first
                 var config = new ProviderConfigDto
                 {
                     Platform = platform,
@@ -221,24 +221,24 @@ public class ConfigHotReloadPropertyTests
                 
                 var deleteCallbackTriggered = false;
                 
-                // 注册回调
+                // Register callback
                 using var subscription = service.OnConfigChanged(p =>
                 {
                     if (p == platform)
                         deleteCallbackTriggered = true;
                 });
                 
-                // 删除配置
+                // Delete configuration
                 service.DeleteConfigAsync(platform).Wait();
                 
-                // 回调应被触发
+                // Callback should be triggered
                 return deleteCallbackTriggered;
             });
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// For any ReloadConfig 调用，OnConfigChanged 回调应被触发。
+    /// Property 18: Configure hot reload
+    /// For any ReloadConfig Call，OnConfigChanged Callback should be triggered。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -251,7 +251,7 @@ public class ConfigHotReloadPropertyTests
                 using var context = TestConfigDbContext.Create();
                 var service = CreateConfigService(context);
                 
-                // 先创建配置
+                // Create configuration first
                 var config = new ProviderConfigDto
                 {
                     Platform = platform,
@@ -265,24 +265,24 @@ public class ConfigHotReloadPropertyTests
                 
                 var reloadCallbackTriggered = false;
                 
-                // 注册回调
+                // Register callback
                 using var subscription = service.OnConfigChanged(p =>
                 {
                     if (p == platform)
                         reloadCallbackTriggered = true;
                 });
                 
-                // 触发重载
+                // Triggered reload
                 service.ReloadConfigAsync(platform).Wait();
                 
-                // 回调应被触发
+                // Callback should be triggered
                 return reloadCallbackTriggered;
             });
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// ConfigChangeNotifier 应正确通知订阅者。
+    /// Property 18: Configure hot reload
+    /// ConfigChangeNotifier should notify subscribers correctly。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -297,17 +297,17 @@ public class ConfigHotReloadPropertyTests
                 var notified = false;
                 ConfigChangeEvent? receivedEvent = null;
                 
-                // 订阅
+                // Subscription
                 using var subscription = notifier.Subscribe(platform, e =>
                 {
                     notified = true;
                     receivedEvent = e;
                 });
                 
-                // 通知变更
+                // Notify changes
                 notifier.NotifyChange(platform, ConfigChangeType.Updated);
                 
-                // 应收到通知
+                // should receive notification
                 return notified && 
                        receivedEvent != null && 
                        receivedEvent.Platform == platform &&
@@ -316,8 +316,8 @@ public class ConfigHotReloadPropertyTests
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// ConfigChangeNotifier 订阅 null 平台应接收所有平台的通知。
+    /// Property 18: Configure hot reload
+    /// ConfigChangeNotifier Subscription null Platform should receive notifications from all platforms。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -331,21 +331,21 @@ public class ConfigHotReloadPropertyTests
                 
                 var notificationCount = 0;
                 
-                // 订阅所有平台
+                // Subscribe to all platforms
                 using var subscription = notifier.Subscribe(null, _ => notificationCount++);
                 
-                // 通知多个平台
+                // Notify multiple platforms
                 notifier.NotifyChange(platform, ConfigChangeType.Created);
                 notifier.NotifyChange("other-platform", ConfigChangeType.Updated);
                 
-                // 应收到所有通知
+                // should receive all notifications
                 return notificationCount == 2;
             });
     }
     
     /// <summary>
-    /// Property 18: 配置热重载
-    /// ConfigChangeNotifier 订阅特定平台不应接收其他平台的通知。
+    /// Property 18: Configure hot reload
+    /// ConfigChangeNotifier Subscribing to a specific platform should not receive notifications from other platforms。
     /// Validates: Requirements 11.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -359,14 +359,14 @@ public class ConfigHotReloadPropertyTests
                 
                 var notificationCount = 0;
                 
-                // 订阅特定平台
+                // Subscribe to a specific platform
                 using var subscription = notifier.Subscribe(platform, _ => notificationCount++);
                 
-                // 通知其他平台
+                // Notify other platforms
                 notifier.NotifyChange("other-platform-1", ConfigChangeType.Created);
                 notifier.NotifyChange("other-platform-2", ConfigChangeType.Updated);
                 
-                // 不应收到通知
+                // Should not receive notifications
                 return notificationCount == 0;
             });
     }

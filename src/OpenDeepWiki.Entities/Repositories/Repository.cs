@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace OpenDeepWiki.Entities;
 
 /// <summary>
-/// 仓库处理状态
+/// Repository processing status
 /// </summary>
 public enum RepositoryStatus
 {
@@ -15,111 +15,111 @@ public enum RepositoryStatus
 }
 
 /// <summary>
-/// 仓库实体
+/// Repository entity
 /// </summary>
 public class Repository : AggregateRoot<string>
 {
     /// <summary>
-    /// 所属用户ID
+    /// OwnerID
     /// </summary>
     [Required]
     [StringLength(36)]
     public string OwnerUserId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Git地址
+    /// GitAddress / URL
     /// </summary>
     [Required]
     [StringLength(500)]
     public string GitUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库来源类型（从持久化来源字段动态解析）
+    /// Repository source type（Dynamically parse from persisted source field）
     /// </summary>
     [NotMapped]
     public RepositorySourceType SourceType => RepositorySource.Parse(GitUrl).SourceType;
 
     /// <summary>
-    /// 仓库真实来源位置（Git URL、压缩包路径或本地目录路径）
+    /// Actual source location of the repository（Git URL、Archive path or local directory path）
     /// </summary>
     [NotMapped]
     public string SourceLocation => RepositorySource.Parse(GitUrl).Location;
 
     /// <summary>
-    /// 仓库名称
+    /// Repository name
     /// </summary>
     [Required]
     [StringLength(100)]
     public string RepoName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库组织
+    /// Repository organization
     /// </summary>
     [Required]
     [StringLength(100)]
     public string OrgName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库账户
+    /// Repository account
     /// </summary>
     [StringLength(200)]
     public string? AuthAccount { get; set; }
 
     /// <summary>
-    /// 仓库密码（明文存储）
+    /// Repository password（Plaintext storage）
     /// </summary>
     [StringLength(500)]
     public string? AuthPassword { get; set; }
 
     /// <summary>
-    /// 是否公开
+    /// Whether it is public
     /// </summary>
     public bool IsPublic { get; set; } = true;
 
     /// <summary>
-    /// 仓库处理状态
+    /// Repository processing status
     /// </summary>
     public RepositoryStatus Status { get; set; } = RepositoryStatus.Pending;
 
     /// <summary>
-    /// Star数量
+    /// StarQuantity
     /// </summary>
     public int StarCount { get; set; }
 
     /// <summary>
-    /// Fork数量
+    /// ForkQuantity
     /// </summary>
     public int ForkCount { get; set; }
 
     /// <summary>
-    /// 收藏数量
+    /// Number of favorites
     /// </summary>
     public int BookmarkCount { get; set; } = 0;
 
     /// <summary>
-    /// 订阅数量
+    /// Subscription count
     /// </summary>
     public int SubscriptionCount { get; set; } = 0;
 
     /// <summary>
-    /// 浏览数量
+    /// View count
     /// </summary>
     public int ViewCount { get; set; } = 0;
 
     /// <summary>
-    /// 仓库主要编程语言
+    /// Main programming language of the repository
     /// </summary>
     [StringLength(50)]
     public string? PrimaryLanguage { get; set; }
 
     /// <summary>
-    /// 更新检查间隔（分钟）
-    /// null 表示使用全局默认值
+    /// Update check interval（Minutes）
+    /// null Represents using global default value
     /// </summary>
     public int? UpdateIntervalMinutes { get; set; }
 
     /// <summary>
-    /// 上次检查更新时间
+    /// Last update check time
     /// </summary>
     public DateTime? LastUpdateCheckAt { get; set; }
 
@@ -136,7 +136,7 @@ public class Repository : AggregateRoot<string>
     public bool IsDepartmentOwned { get; set; } = false;
 
     /// <summary>
-    /// 所属用户导航属性
+    /// Owner navigation property
     /// </summary>
     [ForeignKey("OwnerUserId")]
     public virtual User? Owner { get; set; }

@@ -96,7 +96,7 @@ export async function getUserSettings(): Promise<UserSettings> {
   });
 
   if (!response.ok) {
-    // 返回默认设置
+    // Return default settings
     return {
       theme: "system",
       language: "en",

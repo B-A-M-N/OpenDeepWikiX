@@ -3,7 +3,7 @@ using System.Text;
 namespace OpenDeepWiki.Entities;
 
 /// <summary>
-/// 仓库来源类型
+/// Repository source type
 /// </summary>
 public enum RepositorySourceType
 {
@@ -13,7 +13,7 @@ public enum RepositorySourceType
 }
 
 /// <summary>
-/// 本地目录导入模式
+/// Local directory import mode
 /// </summary>
 public enum LocalDirectoryImportMode
 {
@@ -22,14 +22,14 @@ public enum LocalDirectoryImportMode
 }
 
 /// <summary>
-/// 解析后的仓库来源信息
+/// Parsed repository source information
 /// </summary>
-/// <param name="SourceType">来源类型</param>
-/// <param name="Location">真实来源位置</param>
+/// <param name="SourceType">Source Type</param>
+/// <param name="Location">True source location</param>
 public readonly record struct RepositorySourceInfo(RepositorySourceType SourceType, string Location);
 
 /// <summary>
-/// 仓库来源编码与解析工具
+/// Repository source encoding and parsing tool
 /// </summary>
 public static class RepositorySource
 {

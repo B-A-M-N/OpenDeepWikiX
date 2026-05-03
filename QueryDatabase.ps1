@@ -1,15 +1,15 @@
-﻿# KoalaWiki 数据库查询工具
-Write-Host "KoalaWiki 数据库查询工具" -ForegroundColor Green
+﻿# KoalaWiki Database Query Tool
+Write-Host "KoalaWiki Database Query Tool" -ForegroundColor Green
 Write-Host "=========================" -ForegroundColor Green
 
-# 数据库路径
+# Database path
 $dbPath = Join-Path $PSScriptRoot "src\KoalaWiki\KoalaWiki.db"
 
 if (-not (Test-Path $dbPath)) {
-    Write-Host "错误: 数据库文件不存在: $dbPath" -ForegroundColor Red
-    Write-Host "正在搜索数据库文件..." -ForegroundColor Yellow
+    Write-Host "Error: Database file does not exist: $dbPath" -ForegroundColor Red
+    Write-Host "Searching for database file..." -ForegroundColor Yellow
     
-    # 搜索可能的数据库文件
+    # Search for possible database files
     $possiblePaths = @(
         ".\KoalaWiki.db",
         ".\src\KoalaWiki\KoalaWiki.db", 
@@ -21,31 +21,31 @@ if (-not (Test-Path $dbPath)) {
         $fullPath = Join-Path $PSScriptRoot $path
         if (Test-Path $fullPath) {
             $dbPath = $fullPath
-            Write-Host "找到数据库文件: $dbPath" -ForegroundColor Green
+            Write-Host "Found database file: $dbPath" -ForegroundColor Green
             break
         }
     }
     
     if (-not (Test-Path $dbPath)) {
-        Write-Host "未找到数据库文件，请手动指定路径" -ForegroundColor Red
+        Write-Host "Database file not found, please specify path manually" -ForegroundColor Red
         return
     }
 }
 
-Write-Host "数据库路径: $dbPath" -ForegroundColor Cyan
+Write-Host "Database path: $dbPath" -ForegroundColor Cyan
 Write-Host ""
 
-# 检查SQLite工具是否可用
+# Check if SQLite tool is available
 try {
     $sqliteVersion = sqlite3 --version 2>$null
     if ($LASTEXITCODE -ne 0) {
-        throw "SQLite未安装"
+        throw "SQLite is not installed"
     }
-    Write-Host "SQLite版本: $sqliteVersion" -ForegroundColor Green
+    Write-Host "SQLite version: $sqliteVersion" -ForegroundColor Green
 } catch {
-    Write-Host "正在下载SQLite工具..." -ForegroundColor Yellow
+    Write-Host "Downloading SQLite tool..." -ForegroundColor Yellow
     
-    # 下载SQLite工具
+    # Download SQLite tool
     $sqliteUrl = "https://www.sqlite.org/2024/sqlite-tools-win32-x64-3450000.zip"
     $sqliteZip = "$env:TEMP\sqlite-tools.zip"
     $sqliteDir = "$env:TEMP\sqlite-tools"
@@ -56,14 +56,14 @@ try {
         $sqlitePath = Get-ChildItem -Path $sqliteDir -Name "sqlite3.exe" -Recurse | Select-Object -First 1
         $sqliteExe = Join-Path $sqliteDir $sqlitePath
         
-        Write-Host "SQLite工具下载完成: $sqliteExe" -ForegroundColor Green
+        Write-Host "SQLite tool download complete: $sqliteExe" -ForegroundColor Green
     } catch {
-        Write-Host "无法下载SQLite工具，请手动安装SQLite" -ForegroundColor Red
+        Write-Host "Unable to download SQLite tool, please install SQLite manually" -ForegroundColor Red
         return
     }
 }
 
-# 数据库查询函数
+# Database query function
 function Invoke-SqlQuery {
     param(
         [string]$Query,
@@ -77,8 +77,8 @@ function Invoke-SqlQuery {
     }
 }
 
-# 获取所有表
-Write-Host "=== 数据库表列表 ===" -ForegroundColor Yellow
+# Get all tables
+Write-Host "=== Database table list ===" -ForegroundColor Yellow
 $tables = Invoke-SqlQuery ".tables"
 if ($tables) {
     $tableList = $tables -split "\s+" | Where-Object { $_ -ne "" }
@@ -87,63 +87,63 @@ if ($tables) {
         Write-Host "- $table" -ForegroundColor White
         $tableCount++
     }
-    Write-Host "总计: $tableCount 个表" -ForegroundColor Cyan
+    Write-Host "Total: $tableCount tables" -ForegroundColor Cyan
 } else {
-    Write-Host "没有找到表或数据库为空" -ForegroundColor Red
+    Write-Host "No tables found or database is empty" -ForegroundColor Red
 }
 Write-Host ""
 
-# 查询每个表的统计信息
-Write-Host "=== 表统计信息 ===" -ForegroundColor Yellow
+# Query statistics for each table
+Write-Host "=== Table statistics ===" -ForegroundColor Yellow
 
-# 定义主要业务表
+# Define main business tables
 $businessTables = @("Warehouses", "Users", "Documents", "DocumentCatalogs", "TrainingDatasets", "FineTuningTasks", "Roles", "AccessRecords", "UserInRoles", "WarehouseInRoles")
 
 foreach ($table in $businessTables) {
     try {
-        # 检查表是否存在
+        # Check if table exists
         $exists = Invoke-SqlQuery "SELECT name FROM sqlite_master WHERE type='table' AND name='$table';"
         if (-not $exists) {
             continue
         }
         
-        # 获取行数
+        # Get row count
         $count = Invoke-SqlQuery "SELECT COUNT(*) FROM $table;"
-        Write-Host "$table`: $count 行" -ForegroundColor Green
+        Write-Host "$table`: $count rows" -ForegroundColor Green
         
-        # 获取列信息
+        # Get column info
         $schema = Invoke-SqlQuery "PRAGMA table_info($table);"
         if ($schema) {
             $columns = $schema -split "\n" | ForEach-Object {
                 $parts = $_ -split "\|"
                 if ($parts.Count -ge 2) { $parts[1] }
             } | Where-Object { $_ -ne "" }
-            Write-Host "  列: $($columns -join ', ')" -ForegroundColor Gray
+            Write-Host "  Columns: $($columns -join ', ')" -ForegroundColor Gray
         }
         
-        # 显示前2行数据
+        # Display first 2 rows of data
         if ([int]$count -gt 0) {
-            Write-Host "  示例数据:" -ForegroundColor Gray
+            Write-Host "  Example data:" -ForegroundColor Gray
             $data = Invoke-SqlQuery "SELECT * FROM $table LIMIT 2;"
             $rows = $data -split "\n" | Where-Object { $_ -ne "" }
             $rowNum = 0
             foreach ($row in $rows) {
                 $rowNum++
-                Write-Host "    行$rowNum`: $row" -ForegroundColor DarkGray
+                Write-Host "    Row $rowNum`: $row" -ForegroundColor DarkGray
             }
         }
         Write-Host ""
     } catch {
-        Write-Host "$table`: 查询失败 - $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "$table`: Query failed - $($_.Exception.Message)" -ForegroundColor Red
         Write-Host ""
     }
 }
 
-# 执行一些特定的查询
-Write-Host "=== 业务数据查询 ===" -ForegroundColor Yellow
+# Execute some specific queries
+Write-Host "=== Business data query ===" -ForegroundColor Yellow
 
-# 最近创建的仓库
-Write-Host "\n最近创建的5个仓库:" -ForegroundColor Cyan
+# Recently created 5 repositories
+Write-Host "\nRecently created 5 repositories:" -ForegroundColor Cyan
 try {
     $recentWarehouses = Invoke-SqlQuery @"
 SELECT Name, OrganizationName, Status, CreatedAt 
@@ -157,14 +157,14 @@ LIMIT 5
             Write-Host "  $row" -ForegroundColor White
         }
     } else {
-        Write-Host "  没有找到仓库数据" -ForegroundColor Gray
+        Write-Host "  Repository data not found" -ForegroundColor Gray
     }
 } catch {
-    Write-Host "  查询失败: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "  Query failed: $($_.Exception.Message)" -ForegroundColor Red
 }
 
-# 用户活跃度统计
-Write-Host "\n用户活跃度统计 (前5名):" -ForegroundColor Cyan
+# User activity statistics (Top 5)
+Write-Host "\nUser activity statistics (Top 5):" -ForegroundColor Cyan
 try {
     $activeUsers = Invoke-SqlQuery @"
 SELECT u.Name, u.Email, COUNT(ar.Id) as AccessCount
@@ -180,14 +180,14 @@ LIMIT 5
             Write-Host "  $row" -ForegroundColor White
         }
     } else {
-        Write-Host "  没有找到用户数据" -ForegroundColor Gray
+        Write-Host "  User data not found" -ForegroundColor Gray
     }
 } catch {
-    Write-Host "  查询失败: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "  Query failed: $($_.Exception.Message)" -ForegroundColor Red
 }
 
-# 文档分类统计
-Write-Host "\n文档分类统计:" -ForegroundColor Cyan
+# Document category statistics
+Write-Host "\nDocument category statistics:" -ForegroundColor Cyan
 try {
     $docStats = Invoke-SqlQuery @"
 SELECT dc.Name, COUNT(d.Id) as DocumentCount
@@ -203,10 +203,10 @@ LIMIT 10
             Write-Host "  $row" -ForegroundColor White
         }
     } else {
-        Write-Host "  没有找到文档数据" -ForegroundColor Gray
+        Write-Host "  Document data not found" -ForegroundColor Gray
     }
 } catch {
-    Write-Host "  查询失败: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "  Query failed: $($_.Exception.Message)" -ForegroundColor Red
 }
 
-Write-Host "\n数据库查询完成!" -ForegroundColor Green
+Write-Host "\nDatabase query complete!" -ForegroundColor Green

@@ -1,19 +1,19 @@
-// 检查i18n翻译文件的完整性
+// Check / Inspecti18nIntegrity of translated files
 const fs = require('fs');
 const path = require('path');
 
 const locales = ['zh', 'en', 'ja', 'ko'];
 const messagesDir = path.join(__dirname, '../i18n/messages');
 
-console.log('🔍 检查i18n翻译文件...\n');
+console.log('🔍 Check / Inspecti18nTranslate file...\n');
 
-// 检查每个语言的翻译文件
+// Check translation files for each language
 locales.forEach(locale => {
   const localeDir = path.join(messagesDir, locale);
   console.log(`📁 ${locale}:`);
   
   if (!fs.existsSync(localeDir)) {
-    console.log(`  ❌ 目录不存在: ${localeDir}`);
+    console.log(`  ❌ Directory does not exist: ${localeDir}`);
     return;
   }
   
@@ -25,20 +25,20 @@ locales.forEach(locale => {
       const keys = Object.keys(content);
       console.log(`  ✅ ${file} (${keys.length} keys)`);
     } catch (err) {
-      console.log(`  ❌ ${file} - 解析错误: ${err.message}`);
+      console.log(`  ❌ ${file} - Parse error: ${err.message}`);
     }
   });
   console.log('');
 });
 
-// 检查request.ts
+// Check / Inspectrequest.ts
 const requestPath = path.join(__dirname, '../i18n/request.ts');
-console.log('📄 检查 request.ts...');
+console.log('📄 Check / Inspect request.ts...');
 if (fs.existsSync(requestPath)) {
   const content = fs.readFileSync(requestPath, 'utf8');
   const imports = content.match(/await import\(`\.\/messages\/\$\{locale\}\/(.+?)\.json`\)/g);
   if (imports) {
-    console.log('  加载的翻译文件:');
+    console.log('  Loaded translation file:');
     imports.forEach(imp => {
       const match = imp.match(/\/([^/]+)\.json/);
       if (match) {
@@ -46,13 +46,13 @@ if (fs.existsSync(requestPath)) {
       }
     });
   }
-  console.log('  ✅ request.ts 存在');
+  console.log('  ✅ request.ts Exists');
 } else {
-  console.log('  ❌ request.ts 不存在');
+  console.log('  ❌ request.ts Does not exist');
 }
 
-console.log('\n✨ 检查完成！');
-console.log('\n💡 如果翻译没有生效，请尝试：');
-console.log('   1. 重启开发服务器: npm run dev');
-console.log('   2. 清除浏览器缓存并硬刷新 (Ctrl+Shift+R)');
-console.log('   3. 删除 .next 目录: rm -rf .next');
+console.log('\n✨ Check completed！');
+console.log('\n💡 If translation has not taken effect，Please try：');
+console.log('   1. Restart development server: npm run dev');
+console.log('   2. Clear browser cache and hard refresh (Ctrl+Shift+R)');
+console.log('   3. Delete .next Directory / Catalog / Table of Contents: rm -rf .next');

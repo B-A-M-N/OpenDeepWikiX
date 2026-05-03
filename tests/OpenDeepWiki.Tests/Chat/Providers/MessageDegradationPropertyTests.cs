@@ -10,7 +10,7 @@ namespace OpenDeepWiki.Tests.Chat.Providers;
 
 /// <summary>
 /// Property-based tests for message type degradation.
-/// Feature: multi-platform-agent-chat, Property 3: 消息类型降级正确性
+/// Feature: multi-platform-agent-chat, Property 3: Message type fallback correctness
 /// Validates: Requirements 1.5
 /// </summary>
 public class MessageDegradationPropertyTests
@@ -23,12 +23,12 @@ public class MessageDegradationPropertyTests
             .CreateLogger<TestMessageProvider>();
         var options = Options.Create(new ProviderOptions());
         
-        // 创建只支持 Text 类型的 Provider
+        // Create only supporting Text Type of / Types Provider
         _provider = new TestMessageProvider(logger, options, new HashSet<ChatMessageType> { ChatMessageType.Text });
     }
     
     /// <summary>
-    /// 生成非文本类型的消息类型
+    /// Generate non-text message types
     /// </summary>
     private static Gen<ChatMessageType> GenerateNonTextMessageType()
     {
@@ -44,13 +44,13 @@ public class MessageDegradationPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello, world!",
-            "这是一条测试消息",
+            "This is a test message",
             "Test message with special chars: @#$%",
             "Multi\nline\nmessage",
             "Short",
@@ -59,7 +59,7 @@ public class MessageDegradationPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的 ChatMessage
+    /// Generate valid ChatMessage
     /// </summary>
     private static Gen<ChatMessage> GenerateChatMessage(ChatMessageType messageType)
     {
@@ -77,8 +77,8 @@ public class MessageDegradationPropertyTests
     }
     
     /// <summary>
-    /// Property 3: 消息类型降级正确性
-    /// For any 不被目标平台支持的消息类型，降级后的消息类型必须为 Text。
+    /// Property 3: Message type fallback correctness
+    /// For any Message type not supported by the target platform，Downgraded message type must be Text。
     /// Validates: Requirements 1.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -94,8 +94,8 @@ public class MessageDegradationPropertyTests
     }
     
     /// <summary>
-    /// Property 3: 消息类型降级正确性
-    /// For any 不被目标平台支持的消息类型，原始内容信息应被保留在降级后的 Content 中。
+    /// Property 3: Message type fallback correctness
+    /// For any Message type not supported by the target platform，Original content information should be preserved in the downgraded Content In/Medium。
     /// Validates: Requirements 1.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -106,14 +106,14 @@ public class MessageDegradationPropertyTests
             message =>
             {
                 var degraded = _provider.TestDegradeMessage(message);
-                // 降级后的内容应包含原始内容
+                // Downgraded content should include original content
                 return degraded.Content.Contains(message.Content);
             });
     }
     
     /// <summary>
-    /// Property 3: 消息类型降级正确性
-    /// For any 不被目标平台支持的消息类型，降级后的 Content 应包含原始消息类型标识。
+    /// Property 3: Message type fallback correctness
+    /// For any Message type not supported by the target platform，Downgraded Content should include original message type identifier。
     /// Validates: Requirements 1.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -124,15 +124,15 @@ public class MessageDegradationPropertyTests
             message =>
             {
                 var degraded = _provider.TestDegradeMessage(message);
-                // 降级后的内容应包含原始类型标识
+                // Downgraded content should include original type identifier
                 var typeIndicator = $"[{message.MessageType}]";
                 return degraded.Content.Contains(typeIndicator);
             });
     }
     
     /// <summary>
-    /// Property 3: 消息类型降级正确性
-    /// For any 文本类型消息，不应进行降级处理。
+    /// Property 3: Message type fallback correctness
+    /// For any Text type message，Downgrade processing should not be performed。
     /// Validates: Requirements 1.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -143,7 +143,7 @@ public class MessageDegradationPropertyTests
             message =>
             {
                 var result = _provider.TestDegradeMessage(message);
-                // 文本消息应保持不变
+                // Text message should remain unchanged
                 return result.MessageId == message.MessageId &&
                        result.Content == message.Content &&
                        result.MessageType == ChatMessageType.Text;
@@ -151,8 +151,8 @@ public class MessageDegradationPropertyTests
     }
     
     /// <summary>
-    /// Property 3: 消息类型降级正确性
-    /// For any 降级后的消息，关键字段（MessageId、SenderId、Platform、Timestamp）应保持不变。
+    /// Property 3: Message type fallback correctness
+    /// For any Downgraded message，Key Fields（MessageId、SenderId、Platform、Timestamp）should remain unchanged。
     /// Validates: Requirements 1.5
     /// </summary>
     [Property(MaxTest = 100)]

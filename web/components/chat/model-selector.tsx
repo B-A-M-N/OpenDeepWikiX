@@ -12,21 +12,21 @@ import {
 import { ModelConfig } from "@/lib/chat-api"
 
 /**
- * 模型选择器属性
+ * Model selector attributes
  */
 export interface ModelSelectorProps {
-  /** 可用模型列表 */
+  /** Available model list */
   models: ModelConfig[]
-  /** 当前选中的模型ID */
+  /** Currently selected modelID */
   selectedModelId: string
-  /** 模型变更回调 */
+  /** Model change callback */
   onModelChange: (modelId: string) => void
-  /** 是否禁用 */
+  /** Whether it is disabled */
   disabled?: boolean
 }
 
 /**
- * 模型选择器组件
+ * Model selector component
  * 
  * Requirements: 2.2, 3.1, 3.2, 3.3
  */

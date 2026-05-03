@@ -5,13 +5,13 @@ export type Locale = (typeof locales)[number];
 const defaultLocale: Locale = 'en';
 
 export const localeNames: Record<Locale, string> = {
-  zh: '简体中文',
+  zh: 'Simplified Chinese',
   en: 'English',
   ko: '한국어',
-  ja: '日本語',
+  ja: 'Japanese',
 };
 
-// 动态加载所有翻译文件
+// Dynamically load all translation files
 async function loadMessages(locale: Locale) {
   const common = (await import(`./messages/${locale}/common.json`)).default;
   const theme = (await import(`./messages/${locale}/theme.json`)).default;

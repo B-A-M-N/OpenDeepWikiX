@@ -5,14 +5,14 @@ using OpenDeepWiki.Services.Admin;
 namespace OpenDeepWiki.Endpoints.Admin;
 
 /// <summary>
-/// 管理端 MCP 提供商端点
+/// Management end / Admin side MCP Provider Endpoint
 /// </summary>
 public static class AdminMcpProviderEndpoints
 {
     public static RouteGroupBuilder MapAdminMcpProviderEndpoints(this RouteGroupBuilder group)
     {
         var mcpGroup = group.MapGroup("/mcp-providers")
-            .WithTags("管理端-MCP提供商");
+            .WithTags("Management end / Admin side-MCPProvider");
 
         mcpGroup.MapGet("/", async ([FromServices] IAdminMcpProviderService service) =>
         {

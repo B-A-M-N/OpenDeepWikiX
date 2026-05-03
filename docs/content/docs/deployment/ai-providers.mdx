@@ -1,80 +1,80 @@
 ---
-title: AI 提供商配置
-description: 为 OpenDeepWiki 中的 wiki 生成、聊天和翻译配置 AI 提供商。
+title: AI Provider Configuration
+description: For/To be OpenDeepWiki In the wiki Generate、Chat and translation configuration AI Provider。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-# AI 提供商配置
+# AI Provider Configuration
 
-OpenDeepWiki 为三个不同的任务使用 AI 模型，每个都可独立配置：
+OpenDeepWiki Use for three different tasks AI Model，Each can be configured independently：
 
-| 任务 | 用途 | 环境变量前缀 |
+| Task | Purpose | Environment variable prefix |
 |---|---|---|
-| **聊天** | 对话式 AI 功能 | `CHAT_*`、`ENDPOINT` |
-| **Wiki 目录** | 生成文档结构 | `WIKI_CATALOG_*` |
-| **Wiki 内容** | 生成文档页面 | `WIKI_CONTENT_*` |
-| **翻译**（可选） | 翻译文档 | `WIKI_TRANSLATION_*` |
+| **Chat** | Conversational AI Function / Feature | `CHAT_*`、`ENDPOINT` |
+| **Wiki Directory / Catalog / Table of Contents** | Generate documentation structure | `WIKI_CATALOG_*` |
+| **Wiki Content** | Generate documentation page | `WIKI_CONTENT_*` |
+| **Translation**（Optional） | Translate document | `WIKI_TRANSLATION_*` |
 
-所有任务都可以使用相同的提供商，或者为每个任务混合使用不同的提供商和模型。
+All tasks can use the same provider，or mix different providers and models for each task。
 
-## 支持的提供商
+## Supported providers
 
-OpenDeepWiki 通过 `*_REQUEST_TYPE` 变量支持以下 AI 提供商类型：
+OpenDeepWiki Through `*_REQUEST_TYPE` Variables support the following AI Provider Type：
 
-| 类型 | 描述 |
+| Type | Description |
 |---|---|
-| `OpenAI` | OpenAI API 和兼容端点（默认） |
-| `AzureOpenAI` | Azure OpenAI 服务 |
+| `OpenAI` | OpenAI API And compatible endpoints（Default） |
+| `AzureOpenAI` | Azure OpenAI Service |
 | `OpenAIResponses` | OpenAI Responses API |
 | `Anthropic` | Anthropic Claude API |
 
-## OpenAI 配置
+## OpenAI Configuration
 
-适用于官方 OpenAI API 和任何 OpenAI 兼容端点（例如 vLLM、Ollama、LiteLLM）。
+Applicable to official OpenAI API And any OpenAI Compatible Endpoints（For example vLLM、Ollama、LiteLLM）。
 
 ```yaml title="compose.yaml"
 environment:
-  # 聊天
+  # Chat
   - CHAT_API_KEY=sk-your-openai-key
   - ENDPOINT=https://api.openai.com/v1
   - CHAT_REQUEST_TYPE=OpenAI
 
-  # Wiki 目录生成
+  # Wiki Directory generation
   - WIKI_CATALOG_MODEL=gpt-4o
   - WIKI_CATALOG_ENDPOINT=https://api.openai.com/v1
   - WIKI_CATALOG_API_KEY=sk-your-openai-key
   - WIKI_CATALOG_REQUEST_TYPE=OpenAI
 
-  # Wiki 内容生成
+  # Wiki Content Generation
   - WIKI_CONTENT_MODEL=gpt-4o
   - WIKI_CONTENT_ENDPOINT=https://api.openai.com/v1
   - WIKI_CONTENT_API_KEY=sk-your-openai-key
   - WIKI_CONTENT_REQUEST_TYPE=OpenAI
 ```
 
-### 为所有任务使用单个 API 密钥
+### Use a single one for all tasks API Key
 
-如果为所有内容使用相同的 OpenAI 密钥，仍需要分别设置每个组。wiki 任务之间没有全局回退。
+If using the same for all content OpenAI Key，Each group still needs to be set separately。wiki No global fallback between tasks。
 
-## Azure OpenAI 配置
+## Azure OpenAI Configuration
 
-对于 Azure OpenAI 服务，将请求类型设置为 `AzureOpenAI` 并使用你的 Azure 端点：
+For Azure OpenAI Service，Set request type to `AzureOpenAI` and use your Azure Endpoint：
 
 ```yaml title="compose.yaml"
 environment:
-  # 聊天
+  # Chat
   - CHAT_API_KEY=your-azure-api-key
   - ENDPOINT=https://your-resource.openai.azure.com/
   - CHAT_REQUEST_TYPE=AzureOpenAI
 
-  # Wiki 目录生成
+  # Wiki Directory generation
   - WIKI_CATALOG_MODEL=gpt-4o
   - WIKI_CATALOG_ENDPOINT=https://your-resource.openai.azure.com/
   - WIKI_CATALOG_API_KEY=your-azure-api-key
   - WIKI_CATALOG_REQUEST_TYPE=AzureOpenAI
 
-  # Wiki 内容生成
+  # Wiki Content Generation
   - WIKI_CONTENT_MODEL=gpt-4o
   - WIKI_CONTENT_ENDPOINT=https://your-resource.openai.azure.com/
   - WIKI_CONTENT_API_KEY=your-azure-api-key
@@ -82,78 +82,78 @@ environment:
 ```
 
 <Callout type="info">
-  对于 Azure OpenAI，模型名称应与你的 Azure 部署名称匹配。
+  For Azure OpenAI，Model name should match your Azure Deployment name match。
 </Callout>
 
-## Anthropic 配置
+## Anthropic Configuration
 
-使用 Anthropic Claude 模型：
+Use Anthropic Claude Model：
 
 ```yaml title="compose.yaml"
 environment:
-  # 聊天
+  # Chat
   - CHAT_API_KEY=sk-ant-your-anthropic-key
   - ENDPOINT=https://api.anthropic.com
   - CHAT_REQUEST_TYPE=Anthropic
 
-  # Wiki 目录生成
+  # Wiki Directory generation
   - WIKI_CATALOG_MODEL=claude-sonnet-4-20250514
   - WIKI_CATALOG_ENDPOINT=https://api.anthropic.com
   - WIKI_CATALOG_API_KEY=sk-ant-your-anthropic-key
   - WIKI_CATALOG_REQUEST_TYPE=Anthropic
 
-  # Wiki 内容生成
+  # Wiki Content Generation
   - WIKI_CONTENT_MODEL=claude-sonnet-4-20250514
   - WIKI_CONTENT_ENDPOINT=https://api.anthropic.com
   - WIKI_CONTENT_API_KEY=sk-ant-your-anthropic-key
   - WIKI_CONTENT_REQUEST_TYPE=Anthropic
 ```
 
-## 自定义/自托管提供商
+## Custom/Self-hosted provider
 
-任何 OpenAI 兼容的 API 都可以通过将端点设置为你的自定义服务器来使用：
+Any OpenAI Compatible API Can all be used by setting the endpoint to your custom server：
 
 ```yaml title="compose.yaml"
 environment:
-  # 示例：Ollama
+  # Example：Ollama
   - WIKI_CONTENT_MODEL=llama3
   - WIKI_CONTENT_ENDPOINT=http://ollama:11434/v1
   - WIKI_CONTENT_API_KEY=ollama
   - WIKI_CONTENT_REQUEST_TYPE=OpenAI
 
-  # 示例：vLLM
+  # Example：vLLM
   - WIKI_CATALOG_MODEL=your-model
   - WIKI_CATALOG_ENDPOINT=http://vllm-server:8000/v1
   - WIKI_CATALOG_API_KEY=token-abc123
   - WIKI_CATALOG_REQUEST_TYPE=OpenAI
 ```
 
-## 翻译配置
+## Translation configuration
 
-翻译是可选的。如果未配置，将回退到 wiki 内容配置。
+Translation is optional。If not configured，Will fallback to wiki Content Configuration。
 
 ```yaml title="compose.yaml"
 environment:
-  # 翻译（可选 — 如果未设置，回退到内容配置）
+  # Translation（Optional — If not set，Fallback to content configuration）
   - WIKI_TRANSLATION_MODEL=gpt-4o
   - WIKI_TRANSLATION_ENDPOINT=https://api.openai.com/v1
   - WIKI_TRANSLATION_API_KEY=sk-your-key
   - WIKI_TRANSLATION_REQUEST_TYPE=OpenAI
 
-  # 目标语言（逗号分隔）
+  # Target language（Comma-separated）
   - WIKI_LANGUAGES=en,zh,ja,ko
 ```
 
-## Wiki 生成选项
+## Wiki Generation options
 
-控制 wiki 生成行为的其他选项：
+Control wiki Other options for generation behavior：
 
-| 变量 | 默认值 | 描述 |
+| Variable | Default Value | Description |
 |---|---|---|
-| `WIKI_PARALLEL_COUNT` | `5` | 并行文档生成任务数 |
-| `WIKI_LANGUAGES` | `en,zh,ja,ko` | 目标语言的逗号分隔列表 |
+| `WIKI_PARALLEL_COUNT` | `5` | Number of parallel document generation tasks |
+| `WIKI_LANGUAGES` | `en,zh,ja,ko` | Comma-separated list of target languages |
 
-这些也可以在 `appsettings.json` 的 `WikiGenerator` 部分设置：
+These can also be in `appsettings.json` of / 's `WikiGenerator` Partial settings：
 
 ```json title="appsettings.json"
 {
@@ -168,39 +168,39 @@ environment:
 }
 ```
 
-## 完整环境变量参考
+## Full environment variable reference
 
-### 聊天 AI
+### Chat AI
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `CHAT_API_KEY` | 是 | — | 聊天服务的 API 密钥 |
-| `ENDPOINT` | 是 | `https://api.routin.ai/v1` | 聊天 AI 端点 |
-| `CHAT_REQUEST_TYPE` | 否 | `OpenAI` | 提供商类型 |
+| `CHAT_API_KEY` | Is / Yes | — | Chat service API Key |
+| `ENDPOINT` | Is / Yes | `https://api.routin.ai/v1` | Chat AI Endpoint |
+| `CHAT_REQUEST_TYPE` | No / False | `OpenAI` | Provider Type |
 
-### Wiki 目录生成
+### Wiki Directory generation
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_CATALOG_MODEL` | 否 | `gpt-4o` | 目录生成模型 |
-| `WIKI_CATALOG_ENDPOINT` | 是 | — | 目录生成端点 |
-| `WIKI_CATALOG_API_KEY` | 是 | — | 目录生成的 API 密钥 |
-| `WIKI_CATALOG_REQUEST_TYPE` | 否 | `OpenAI` | 提供商类型 |
+| `WIKI_CATALOG_MODEL` | No / False | `gpt-4o` | Directory generation model |
+| `WIKI_CATALOG_ENDPOINT` | Is / Yes | — | Directory generation endpoint |
+| `WIKI_CATALOG_API_KEY` | Is / Yes | — | Directory generated API Key |
+| `WIKI_CATALOG_REQUEST_TYPE` | No / False | `OpenAI` | Provider Type |
 
-### Wiki 内容生成
+### Wiki Content Generation
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_CONTENT_MODEL` | 否 | `gpt-4o` | 内容生成模型 |
-| `WIKI_CONTENT_ENDPOINT` | 是 | — | 内容生成端点 |
-| `WIKI_CONTENT_API_KEY` | 是 | — | 内容生成的 API 密钥 |
-| `WIKI_CONTENT_REQUEST_TYPE` | 否 | `OpenAI` | 提供商类型 |
+| `WIKI_CONTENT_MODEL` | No / False | `gpt-4o` | Content generation model |
+| `WIKI_CONTENT_ENDPOINT` | Is / Yes | — | Content generation endpoint |
+| `WIKI_CONTENT_API_KEY` | Is / Yes | — | Content generated API Key |
+| `WIKI_CONTENT_REQUEST_TYPE` | No / False | `OpenAI` | Provider Type |
 
-### Wiki 翻译（可选）
+### Wiki Translation（Optional）
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_TRANSLATION_MODEL` | 否 | 与内容模型相同 | 翻译模型 |
-| `WIKI_TRANSLATION_ENDPOINT` | 否 | 与内容端点相同 | 翻译端点 |
-| `WIKI_TRANSLATION_API_KEY` | 否 | 与内容 API 密钥相同 | 翻译的 API 密钥 |
-| `WIKI_TRANSLATION_REQUEST_TYPE` | 否 | 与内容类型相同 | 提供商类型 |
+| `WIKI_TRANSLATION_MODEL` | No / False | Same as content model | Translation model |
+| `WIKI_TRANSLATION_ENDPOINT` | No / False | Same as content endpoint | Translation endpoint |
+| `WIKI_TRANSLATION_API_KEY` | No / False | With content API Same key | Translated API Key |
+| `WIKI_TRANSLATION_REQUEST_TYPE` | No / False | Same as content type | Provider Type |

@@ -18,9 +18,9 @@ public class SubscriptionServiceUnitTests
 
         public (bool Success, string? ErrorCode, string? ErrorMessage) AddSubscription(string userId, string repositoryId)
         {
-            if (!_repositories.ContainsKey(repositoryId)) return (false, "REPOSITORY_NOT_FOUND", "仓库不存在");
-            if (!_users.ContainsKey(userId)) return (false, "USER_NOT_FOUND", "用户不存在");
-            if (_subscriptions.Contains((userId, repositoryId))) return (false, "SUBSCRIPTION_DUPLICATE", "已订阅该仓库");
+            if (!_repositories.ContainsKey(repositoryId)) return (false, "REPOSITORY_NOT_FOUND", "Repository does not exist");
+            if (!_users.ContainsKey(userId)) return (false, "USER_NOT_FOUND", "User does not exist");
+            if (_subscriptions.Contains((userId, repositoryId))) return (false, "SUBSCRIPTION_DUPLICATE", "Subscribed to this repository");
 
             _subscriptions.Add((userId, repositoryId));
             _repositories[repositoryId].SubscriptionCount++;
@@ -29,7 +29,7 @@ public class SubscriptionServiceUnitTests
 
         public (bool Success, string? ErrorCode, string? ErrorMessage) RemoveSubscription(string userId, string repositoryId)
         {
-            if (!_subscriptions.Contains((userId, repositoryId))) return (false, "SUBSCRIPTION_NOT_FOUND", "订阅记录不存在");
+            if (!_subscriptions.Contains((userId, repositoryId))) return (false, "SUBSCRIPTION_NOT_FOUND", "Subscription record does not exist");
 
             _subscriptions.Remove((userId, repositoryId));
             var repo = _repositories[repositoryId];
@@ -40,7 +40,7 @@ public class SubscriptionServiceUnitTests
 
 
     /// <summary>
-    /// 测试重复订阅返回错误
+    /// Test duplicate subscription returns error
     /// **Validates: Requirements 7.3**
     /// </summary>
     [Fact]
@@ -78,7 +78,7 @@ public class SubscriptionServiceUnitTests
     }
 
     /// <summary>
-    /// 测试订阅不存在的仓库返回错误
+    /// Test subscribing to non-existent repository returns error
     /// **Validates: Requirements 7.4**
     /// </summary>
     [Fact]
@@ -101,7 +101,7 @@ public class SubscriptionServiceUnitTests
     }
 
     /// <summary>
-    /// 测试取消不存在的订阅返回错误
+    /// Test cancelling non-existent subscription returns error
     /// **Validates: Requirements 8.3**
     /// </summary>
     [Fact]

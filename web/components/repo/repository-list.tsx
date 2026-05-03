@@ -237,7 +237,7 @@ export function RepositoryList({ ownerId, refreshTrigger, keyword }: RepositoryL
     }
   }, [ownerId, keyword]);
 
-  // 处理可见性变化，更新本地状态
+  // Handle visibility changes，Update local status
   const handleVisibilityChange = useCallback((repoId: string, newIsPublic: boolean) => {
     setRepositories((prev) =>
       prev.map((repo) =>

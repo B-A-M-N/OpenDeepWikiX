@@ -1,6 +1,6 @@
 /**
- * 统一的 API 客户端模块
- * 自动处理 token 认证、错误处理等通用逻辑
+ * Unified API Client module
+ * Automatic token authentication processing, common logic like error handling
  */
 
 import { getApiProxyUrl } from "./env";
@@ -19,7 +19,7 @@ function buildApiUrl(path: string): string {
 
 export interface ApiClientOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
-  /** 是否跳过自动添加 token，默认 false */
+  /** Whether to skip automatic token addition, default false */
   skipAuth?: boolean;
 }
 
@@ -37,7 +37,7 @@ export class ApiError extends Error {
 function normalizeApiErrorMessage(message: string): string {
   const normalized = message.replace(/\r/g, "").trim();
   if (!normalized) {
-    return "请求失败";
+    return "Request failed";
   }
 
   const lines = normalized
@@ -58,10 +58,10 @@ function normalizeApiErrorMessage(message: string): string {
 }
 
 /**
- * 统一的 API 请求方法
- * - 自动添加 Authorization header（如果有 token）
- * - 自动处理 JSON 序列化
- * - 统一错误处理
+ * Unified API Request method
+ * - Automatically add Authorization header (if token exists)
+ * - Automatic JSON serialization processing
+ * - Unified error handling
  */
 export async function apiClient<T>(
   path: string,
@@ -78,7 +78,7 @@ export async function apiClient<T>(
     headers["Content-Type"] = "application/json";
   }
 
-  // 自动添加 token
+  // Automatically add token
   if (!skipAuth) {
     const token = getToken();
     if (token) {
@@ -99,7 +99,7 @@ export async function apiClient<T>(
           : JSON.stringify(body),
   });
 
-  // 处理 401 未授权
+  // Handle 401 Unauthorized
   if (response.status === 401) {
     removeToken();
     throw new ApiError("Please sign in first", 401);
@@ -139,7 +139,7 @@ export async function apiClient<T>(
     throw new ApiError(errorMessage, response.status, errorData);
   }
 
-  // 处理空响应
+  // Handle empty response
   const contentType = response.headers.get("content-type");
   if (!contentType || !contentType.includes("application/json")) {
     return {} as T;
@@ -148,7 +148,7 @@ export async function apiClient<T>(
   return response.json();
 }
 
-// 便捷方法
+// Convenient method
 export const api = {
   get: <T>(path: string, options?: Omit<ApiClientOptions, "method">) =>
     apiClient<T>(path, { ...options, method: "GET" }),

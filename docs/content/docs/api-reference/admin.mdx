@@ -1,87 +1,87 @@
 ---
-title: 管理端 API
-description: OpenDeepWiki 管理端 API 端点，包括仓库管理、用户管理、角色管理和工具配置。
+title: Management end / Admin side API
+description: OpenDeepWiki Management end / Admin side API Endpoint，Including repository management、User management、Role management and tool configuration。
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-# 管理端 API
+# Management end / Admin side API
 
-管理端 API 提供系统管理功能，包括仓库管理、用户管理、角色管理、工具配置和统计数据。
+Management end / Admin side API Provide system management functions，Including repository management、User management、Role management、Tool configuration and statistics。
 
-基础路径：`/api/admin`
+Base path：`/api/admin`
 
 <Callout type="warn">
-所有管理端 API 需要管理员权限。请求必须包含具有管理员角色的有效 JWT 令牌。
+All admin interfaces API Requires administrator permissions。Request must contain a valid one with administrator role JWT Token。
 </Callout>
 
 ---
 
-## 统计数据
+## Statistical data
 
-### 获取仪表盘统计
+### Get dashboard statistics
 
 ```
 GET /api/admin/statistics/dashboard?days={days}
 ```
 
-| 参数 | 类型 | 默认值 | 描述 |
+| Parameter | Type | Default Value | Description |
 |---|---|---|---|
-| `days` | int | `7` | 统计天数 |
+| `days` | int | `7` | Statistical days |
 
-### 获取 Token 消耗统计
+### Get Token Consumption statistics
 
 ```
 GET /api/admin/statistics/token-usage?days={days}
 ```
 
-| 参数 | 类型 | 默认值 | 描述 |
+| Parameter | Type | Default Value | Description |
 |---|---|---|---|
-| `days` | int | `7` | 统计天数 |
+| `days` | int | `7` | Statistical days |
 
 ---
 
-## 仓库管理
+## Repository management
 
-### 获取仓库列表
+### Get repository list
 
 ```
 GET /api/admin/repositories?page={page}&pageSize={pageSize}&search={search}&status={status}
 ```
 
-| 参数 | 类型 | 默认值 | 描述 |
+| Parameter | Type | Default Value | Description |
 |---|---|---|---|
-| `page` | int | `1` | 页码 |
-| `pageSize` | int | `20` | 每页项数 |
-| `search` | string | — | 搜索关键词 |
-| `status` | int | — | 按状态过滤 |
+| `page` | int | `1` | Page number |
+| `pageSize` | int | `20` | Number of items per page |
+| `search` | string | — | Search Keyword |
+| `status` | int | — | Filter by status |
 
-### 获取仓库详情
+### Get repository details
 
 ```
 GET /api/admin/repositories/{id}
 ```
 
-### 更新仓库
+### Update repository
 
 ```
 PUT /api/admin/repositories/{id}
 ```
 
-### 删除仓库
+### Delete repository
 
 ```
 DELETE /api/admin/repositories/{id}
 ```
 
-### 更新仓库状态
+### Update repository status
 
 ```
 PUT /api/admin/repositories/{id}/status
 ```
 
 
-### 请求体
+### Request body
 
 ```json
 {
@@ -89,21 +89,21 @@ PUT /api/admin/repositories/{id}/status
 }
 ```
 
-### 同步仓库统计信息
+### Synchronize repository statistics
 
 ```
 POST /api/admin/repositories/{id}/sync-stats
 ```
 
-从 Git 平台同步仓库的 star 和 fork 数量。
+From Git Platform synchronization of repository star And fork Quantity。
 
-### 批量同步统计信息
+### Batch sync statistics
 
 ```
 POST /api/admin/repositories/batch/sync-stats
 ```
 
-### 请求体
+### Request body
 
 ```json
 {
@@ -111,13 +111,13 @@ POST /api/admin/repositories/batch/sync-stats
 }
 ```
 
-### 批量删除仓库
+### Batch delete repositories
 
 ```
 POST /api/admin/repositories/batch/delete
 ```
 
-### 请求体
+### Request body
 
 ```json
 {
@@ -127,52 +127,52 @@ POST /api/admin/repositories/batch/delete
 
 ---
 
-## 用户管理
+## User management
 
-### 获取用户列表
+### Get user list
 
 ```
 GET /api/admin/users?page={page}&pageSize={pageSize}&search={search}&roleId={roleId}
 ```
 
-| 参数 | 类型 | 默认值 | 描述 |
+| Parameter | Type | Default Value | Description |
 |---|---|---|---|
-| `page` | int | `1` | 页码 |
-| `pageSize` | int | `20` | 每页项数 |
-| `search` | string | — | 搜索关键词 |
-| `roleId` | string | — | 按角色 ID 过滤 |
+| `page` | int | `1` | Page number |
+| `pageSize` | int | `20` | Number of items per page |
+| `search` | string | — | Search Keyword |
+| `roleId` | string | — | By Role ID Filter |
 
-### 获取用户详情
+### Get user details
 
 ```
 GET /api/admin/users/{id}
 ```
 
-### 创建用户
+### Create user
 
 ```
 POST /api/admin/users
 ```
 
-### 更新用户
+### Update user
 
 ```
 PUT /api/admin/users/{id}
 ```
 
-### 删除用户
+### Delete user
 
 ```
 DELETE /api/admin/users/{id}
 ```
 
-### 更新用户状态
+### Update user status
 
 ```
 PUT /api/admin/users/{id}/status
 ```
 
-### 请求体
+### Request body
 
 ```json
 {
@@ -180,19 +180,19 @@ PUT /api/admin/users/{id}/status
 }
 ```
 
-| 值 | 描述 |
+| Value | Description |
 |---|---|
-| `0` | 禁用 |
-| `1` | 活跃 |
-| `2` | 待验证 |
+| `0` | Disable |
+| `1` | Active |
+| `2` | Pending verification |
 
-### 更新用户角色
+### Update user role
 
 ```
 PUT /api/admin/users/{id}/roles
 ```
 
-### 请求体
+### Request body
 
 ```json
 {
@@ -200,13 +200,13 @@ PUT /api/admin/users/{id}/roles
 }
 ```
 
-### 重置用户密码
+### Reset user password
 
 ```
 POST /api/admin/users/{id}/reset-password
 ```
 
-### 请求体
+### Request body
 
 ```json
 {
@@ -216,33 +216,33 @@ POST /api/admin/users/{id}/reset-password
 
 ---
 
-## 角色管理
+## Role management
 
-### 获取角色列表
+### Get role list
 
 ```
 GET /api/admin/roles
 ```
 
-### 获取角色详情
+### Get role details
 
 ```
 GET /api/admin/roles/{id}
 ```
 
-### 创建角色
+### Create role
 
 ```
 POST /api/admin/roles
 ```
 
-### 更新角色
+### Update role
 
 ```
 PUT /api/admin/roles/{id}
 ```
 
-### 删除角色
+### Delete role
 
 ```
 DELETE /api/admin/roles/{id}
@@ -250,103 +250,103 @@ DELETE /api/admin/roles/{id}
 
 ---
 
-## 工具配置
+## Tool configuration
 
-管理端工具配置包含三个子模块：MCP 配置、Skill 配置和模型配置。
+Management end tool configuration contains three sub-modules：MCP Configuration、Skill Configuration and model configuration。
 
-### MCP 配置
+### MCP Configuration
 
-#### 获取所有 MCP 配置
+#### Get all MCP Configuration
 
 ```
 GET /api/admin/tools/mcps
 ```
 
-#### 创建 MCP 配置
+#### Create MCP Configuration
 
 ```
 POST /api/admin/tools/mcps
 ```
 
-#### 更新 MCP 配置
+#### Update MCP Configuration
 
 ```
 PUT /api/admin/tools/mcps/{id}
 ```
 
-#### 删除 MCP 配置
+#### Delete MCP Configuration
 
 ```
 DELETE /api/admin/tools/mcps/{id}
 ```
 
-### Skill 配置
+### Skill Configuration
 
-#### 获取所有 Skills
+#### Get all Skills
 
 ```
 GET /api/admin/tools/skills
 ```
 
-#### 获取 Skill 详情
+#### Get Skill Details
 
 ```
 GET /api/admin/tools/skills/{id}
 ```
 
-#### 上传 Skill（ZIP 压缩包）
+#### Upload Skill（ZIP Compressed package / Archive）
 
 ```
 POST /api/admin/tools/skills/upload
 ```
 
-使用 `multipart/form-data` 格式上传 ZIP 文件。
+Use `multipart/form-data` Format upload ZIP File。
 
-#### 更新 Skill
+#### Update Skill
 
 ```
 PUT /api/admin/tools/skills/{id}
 ```
 
-#### 删除 Skill
+#### Delete Skill
 
 ```
 DELETE /api/admin/tools/skills/{id}
 ```
 
-#### 获取 Skill 文件内容
+#### Get Skill File Content
 
 ```
 GET /api/admin/tools/skills/{id}/files/{filePath}
 ```
 
-#### 从磁盘刷新 Skills
+#### Refresh from disk Skills
 
 ```
 POST /api/admin/tools/skills/refresh
 ```
 
-### 模型配置
+### Model configuration
 
-#### 获取所有模型配置
+#### Get all model configurations
 
 ```
 GET /api/admin/tools/models
 ```
 
-#### 创建模型配置
+#### Create model configuration
 
 ```
 POST /api/admin/tools/models
 ```
 
-#### 更新模型配置
+#### Update model configuration
 
 ```
 PUT /api/admin/tools/models/{id}
 ```
 
-#### 删除模型配置
+#### Delete model configuration
 
 ```
 DELETE /api/admin/tools/models/{id}

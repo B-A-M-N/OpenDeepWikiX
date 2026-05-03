@@ -23,14 +23,14 @@ interface CodeBlockProps {
 
 const repoMarkdownText = {
   zh: {
-    zoomOut: "缩小",
-    zoomIn: "放大",
-    resetView: "重置视图",
-    close: "关闭 (ESC)",
-    hint: "滚轮缩放 · 拖动平移 · ESC 关闭",
-    loading: "加载图表中...",
-    enlarge: "点击放大查看",
-    copyCode: "复制代码",
+    zoomOut: "Zoom out",
+    zoomIn: "Zoom In",
+    resetView: "Reset view",
+    close: "Close (ESC)",
+    hint: "Wheel zoom · Drag and Pan · ESC Close",
+    loading: "Loading charts...",
+    enlarge: "Click to enlarge",
+    copyCode: "Copy code",
   },
   en: {
     zoomOut: "Zoom out",
@@ -44,30 +44,30 @@ const repoMarkdownText = {
   },
 } as const;
 
-// 清理 mermaid 在 body 中创建的错误元素
+// Clean / Cleanup mermaid At / In / On body Error element created in
 function cleanupMermaidErrors(diagramId: string) {
-  // 清理指定 id 的元素
+  // Clean specified id Element of
   const element = document.getElementById(diagramId);
   if (element) {
     element.remove();
   }
   
-  // 清理 mermaid 可能创建的 d + id 格式的元素
+  // Clean / Cleanup mermaid Possibly created d + id formatted elements
   const dElement = document.getElementById(`d${diagramId}`);
   if (dElement) {
     dElement.remove();
   }
   
-  // 清理 body 直接子元素中的 mermaid 错误元素
+  // Clean / Cleanup body In the direct child elements mermaid Error element
   document.querySelectorAll('body > div[id^="mermaid-"], body > div[id^="d"], body > svg[id^="mermaid-"]').forEach((el) => {
-    // 检查是否是 mermaid 错误元素（通常包含错误文本或是空的 svg）
+    // Check if it is mermaid Error element（Usually contains error text or is empty svg）
     if (el.textContent?.includes('Syntax error') || el.innerHTML === '') {
       el.remove();
     }
   });
 }
 
-// Mermaid 全屏模态框组件 - 支持缩放和拖动
+// Mermaid Full-screen modal component - Support zooming and dragging
 function MermaidFullscreenModal({ 
   svg, 
   isOpen, 
@@ -86,13 +86,13 @@ function MermaidFullscreenModal({
   const containerRef = React.useRef<HTMLDivElement>(null);
   const copy = repoMarkdownText[locale];
 
-  // 重置状态
+  // Reset status
   const resetView = useCallback(() => {
     setScale(1);
     setPosition({ x: 0, y: 0 });
   }, []);
 
-  // 缩放
+  // Zoom
   const handleZoomIn = useCallback(() => {
     setScale((s) => Math.min(s + 0.25, 4));
   }, []);
@@ -101,21 +101,21 @@ function MermaidFullscreenModal({
     setScale((s) => Math.max(s - 0.25, 0.25));
   }, []);
 
-  // 鼠标滚轮缩放
+  // Mouse wheel zoom
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.1 : 0.1;
     setScale((s) => Math.min(Math.max(s + delta, 0.25), 4));
   }, []);
 
-  // 拖动开始
+  // Drag Start
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button !== 0) return; // 只响应左键
+    if (e.button !== 0) return; // Respond only to left click
     setIsDragging(true);
     setDragStart({ x: e.clientX - position.x, y: e.clientY - position.y });
   }, [position]);
 
-  // 拖动中
+  // Dragging
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (!isDragging) return;
     setPosition({
@@ -124,12 +124,12 @@ function MermaidFullscreenModal({
     });
   }, [isDragging, dragStart]);
 
-  // 拖动结束
+  // Drag End
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
   }, []);
 
-  // ESC 键关闭，重置状态
+  // ESC Key close，Reset status
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -141,7 +141,7 @@ function MermaidFullscreenModal({
       document.addEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "hidden";
     } else {
-      // 关闭时重置状态
+      // Reset status upon closing
       resetView();
     }
 
@@ -158,7 +158,7 @@ function MermaidFullscreenModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
       onClick={onClose}
     >
-      {/* 工具栏 */}
+      {/* Toolbar */}
       <div 
         className="absolute left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-background/90 px-4 py-2 shadow-lg"
         onClick={(e) => e.stopPropagation()}
@@ -190,7 +190,7 @@ function MermaidFullscreenModal({
         </button>
       </div>
 
-      {/* 关闭按钮 */}
+      {/* Close button */}
       <button
         onClick={onClose}
         className="absolute right-4 top-4 z-50 rounded-full bg-background/90 p-2 text-foreground shadow-lg transition-colors hover:bg-muted"
@@ -199,7 +199,7 @@ function MermaidFullscreenModal({
         <X className="h-6 w-6" />
       </button>
 
-      {/* 图表容器 */}
+      {/* Chart container */}
       <div 
         ref={containerRef}
         className="h-full w-full overflow-hidden"
@@ -225,7 +225,7 @@ function MermaidFullscreenModal({
         </div>
       </div>
 
-      {/* 操作提示 */}
+      {/* Operation Tip */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-background/70 px-4 py-2 text-xs text-muted-foreground">
         {copy.hint}
       </div>
@@ -233,7 +233,7 @@ function MermaidFullscreenModal({
   );
 }
 
-// Mermaid 图表组件
+// Mermaid Chart component
 function MermaidDiagram({ code, isDark, locale }: { code: string; isDark: boolean; locale: "zh" | "en" }) {
   const id = useId().replace(/:/g, "");
   const [svg, setSvg] = useState<string>("");
@@ -268,7 +268,7 @@ function MermaidDiagram({ code, isDark, locale }: { code: string; isDark: boolea
         setError(err instanceof Error ? err.message : "Failed to render diagram");
         setSvg("");
       } finally {
-        // 无论成功失败，都清理可能残留的错误元素
+        // Whether success or failure，Clear all possible residual error elements
         cleanupMermaidErrors(diagramId);
       }
     };
@@ -277,7 +277,7 @@ function MermaidDiagram({ code, isDark, locale }: { code: string; isDark: boolea
   }, [code, isDark, id]);
 
   if (error) {
-    // 渲染失败时显示为普通代码块
+    // Displays as plain code block on render failure
     return <CodeBlock code={code} language="mermaid" isDark={isDark} locale={locale} />;
   }
 
@@ -379,7 +379,7 @@ function getText(children: React.ReactNode): string {
   return "";
 }
 
-// 预先从 markdown 中提取所有 heading 文本，用于生成唯一 id
+// Pre-fetch from markdown Extract all from heading Text，Used to generate unique id
 function extractHeadingTexts(markdown: string): string[] {
   const lines = markdown.split(/\r?\n/);
   const texts: string[] = [];
@@ -407,7 +407,7 @@ function extractHeadingTexts(markdown: string): string[] {
   return texts;
 }
 
-// 生成 heading id 映射
+// Generate heading id Mapping
 function createHeadingIdMap(texts: string[]): Map<string, string[]> {
   const idMap = new Map<string, string[]>();
   const counts = new Map<string, number>();
@@ -432,21 +432,21 @@ export function MarkdownRenderer({ content, language }: MarkdownRendererProps) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   
-  // 等待客户端挂载后再确定主题
+  // Wait for client mounting before determining theme
   useEffect(() => {
     setMounted(true);
   }, []);
   
-  // 默认使用暗色主题，挂载后使用实际主题
+  // Default use dark theme，Use actual theme after mounting
   const isDark = mounted ? resolvedTheme === "dark" : true;
   
-  // 预计算所有 heading 的 id
+  // Pre-calculate all heading of / 's id
   const headingIdMap = useMemo(() => {
     const texts = extractHeadingTexts(content);
     return createHeadingIdMap(texts);
   }, [content]);
 
-  // 追踪每个 heading text 使用的次数
+  // Track each heading text Number of uses
   const usedCounts = useMemo(() => new Map<string, number>(), [content]);
 
   const getHeadingId = (text: string) => {
@@ -525,7 +525,7 @@ export function MarkdownRenderer({ content, language }: MarkdownRendererProps) {
             const language = match ? match[1] : "";
             const codeString = String(children).replace(/\n$/, "");
             
-            // 处理 mermaid 图表
+            // Process / Handle mermaid Chart
             if (language === "mermaid") {
               return <MermaidDiagram code={codeString} isDark={isDark} locale={locale} />;
             }

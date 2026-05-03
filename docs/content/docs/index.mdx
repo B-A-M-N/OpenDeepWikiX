@@ -1,6 +1,6 @@
 ---
-title: 介绍
-description: OpenDeepWiki — AI 驱动的代码知识库，可在几分钟内将任何代码仓库转换为全面的 wiki。
+title: Introduction
+description: OpenDeepWiki — AI Driven Code Knowledge Base，Can convert any code repository into a comprehensive one in minutes wiki。
 ---
 
 import { Cards, Card } from "fumadocs-ui/components/card";
@@ -8,53 +8,53 @@ import { Zap, Globe, GitBranch, Puzzle, Brain, Plug } from "lucide-react";
 
 # OpenDeepWiki
 
-OpenDeepWiki 是一个开源的、AI 驱动的代码知识库。它分析来自 GitHub、GitLab、Gitee、Gitea 等平台的代码仓库，然后自动生成结构化文档、架构图和知识图谱 — 一切只需几分钟。
+OpenDeepWiki Is an open source、AI Driven Code Knowledge Base。It analyzes from GitHub、GitLab、Gitee、Gitea code repositories of platforms such as，Then automatically generate structured documentation、Architecture diagram and knowledge graph — Everything takes only a few minutes。
 
-基于 **.NET 9** 和 **Semantic Kernel**，配合 **Next.js** 前端，OpenDeepWiki 架起了原始代码和人类可读文档之间的桥梁。
+Based on **.NET 9** And **Semantic Kernel**，Coordinate/With **Next.js** Frontend，OpenDeepWiki Bridges the gap between source code and human-readable documentation。
 
-## 核心功能
+## Core functions
 
 <Cards>
-  <Card icon={<Zap />} title="快速转换" href="/docs/getting-started">
-    使用 AI 驱动的分析，在几分钟内将任何代码仓库转换为知识库。
+  <Card icon={<Zap />} title="Quick Conversion" href="/docs/getting-started">
+    Use AI Driven Analysis，Convert any code repository into a knowledge base in a few minutes。
   </Card>
-  <Card icon={<Globe />} title="多语言支持" href="/docs/configuration/environment-variables">
-    支持所有编程语言的代码分析和文档生成，支持多语言输出（中文、英文、日文、韩文等）。
+  <Card icon={<Globe />} title="Multi-language support" href="/docs/configuration/environment-variables">
+    Support code analysis and doc generation for all languages，Support multi-language output（Chinese、English、Japanese、Korean script etc.）。
   </Card>
-  <Card icon={<GitBranch />} title="代码结构图" href="/docs/architecture">
-    自动生成 Mermaid 图表，帮助可视化和理解代码结构及其关系。
+  <Card icon={<GitBranch />} title="Code structure diagram" href="/docs/architecture">
+    Automatically generate Mermaid Chart，Helps visualize and understand code structure and its relationships。
   </Card>
-  <Card icon={<Puzzle />} title="自定义模型支持" href="/docs/deployment/ai-providers">
-    支持 OpenAI、Azure OpenAI、Anthropic 和自定义 API 端点，提供灵活的 AI 提供商配置。
+  <Card icon={<Puzzle />} title="Custom model support" href="/docs/deployment/ai-providers">
+    Support OpenAI、Azure OpenAI、Anthropic And custom API Endpoint，Provide flexible AI Provider Configuration。
   </Card>
-  <Card icon={<Brain />} title="AI 智能分析" href="/docs/architecture/backend">
-    基于 AI 的代码分析，理解代码关系，生成项目概览，创建全面的文档。
+  <Card icon={<Brain />} title="AI Intelligent analysis" href="/docs/architecture/backend">
+    Based on AI Code analysis of，Understand code relationships，Generate project overview，Create comprehensive documentation。
   </Card>
-  <Card icon={<Plug />} title="MCP 协议" href="/docs/mcp">
-    支持模型上下文协议（MCP），使其他 AI 工具可以直接查询你的仓库知识库。
+  <Card icon={<Plug />} title="MCP Protocol" href="/docs/mcp">
+    Support Model Context Protocol（MCP），Make others AI Tools can directly query your repository knowledge base。
   </Card>
 </Cards>
 
-## 工作原理
+## How it works
 
-1. **克隆** — OpenDeepWiki 在本地克隆目标仓库
-2. **扫描** — 递归扫描目录，尊重 `.gitignore`，可选择使用 AI 过滤大型仓库
-3. **分析** — AI 生成目录结构、项目概览和每个模块的详细文档
-4. **服务** — 文档存储在数据库中，通过 Next.js 前端提供服务，支持全文搜索、MCP 和对话式 AI
+1. **Clone** — OpenDeepWiki Clone the target repository locally
+2. **Scan** — Recursively scan directories，Respect `.gitignore`，Optionally use AI Filter large repositories
+3. **Analysis** — AI Generate directory structure、Project overview and detailed documentation for each module
+4. **Service** — Document stored in database，Through Next.js Frontend providing service，Support full-text search、MCP And conversational AI
 
-## 后续步骤
+## Next steps
 
 <Cards>
-  <Card title="快速开始" href="/docs/getting-started">
-    在 5 分钟内使用 Docker Compose 运行 OpenDeepWiki。
+  <Card title="Quick Start" href="/docs/getting-started">
+    At / In / On 5 Use within minutes Docker Compose Run OpenDeepWiki。
   </Card>
-  <Card title="架构概览" href="/docs/architecture">
-    了解系统组件及其协作方式。
+  <Card title="Architecture overview" href="/docs/architecture">
+    Understand system components and how they collaborate。
   </Card>
-  <Card title="部署指南" href="/docs/deployment/docker-compose">
-    生产环境的详细部署说明。
+  <Card title="Deployment guide" href="/docs/deployment/docker-compose">
+    Detailed deployment instructions for production environment。
   </Card>
-  <Card title="API 参考" href="/docs/api-reference/repositories">
-    探索 REST API 以进行程序化访问。
+  <Card title="API Reference" href="/docs/api-reference/repositories">
+    Explore REST API For programmatic access。
   </Card>
 </Cards>

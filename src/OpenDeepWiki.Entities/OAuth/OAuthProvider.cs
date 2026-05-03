@@ -4,74 +4,74 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace OpenDeepWiki.Entities;
 
 /// <summary>
-/// OAuth2提供商实体
+/// OAuth2Provider Entity
 /// </summary>
 public class OAuthProvider : AggregateRoot<string>
 {
     /// <summary>
-    /// 提供商名称（如：github, google, microsoft, feishu, gitee）
+    /// Provider Name（For example：github, google, microsoft, feishu, gitee）
     /// </summary>
     [Required]
     [StringLength(50)]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// 提供商显示名称
+    /// Provider Display Name
     /// </summary>
     [Required]
     [StringLength(100)]
     public string DisplayName { get; set; } = string.Empty;
 
     /// <summary>
-    /// OAuth2授权端点URL
+    /// OAuth2Authorization EndpointURL
     /// </summary>
     [Required]
     [StringLength(500)]
     public string AuthorizationUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// OAuth2令牌端点URL
+    /// OAuth2Token endpointURL
     /// </summary>
     [Required]
     [StringLength(500)]
     public string TokenUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// OAuth2用户信息端点URL
+    /// OAuth2User info endpointURL
     /// </summary>
     [Required]
     [StringLength(500)]
     public string UserInfoUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// OAuth2客户端ID
+    /// OAuth2ClientID
     /// </summary>
     [Required]
     [StringLength(200)]
     public string ClientId { get; set; } = string.Empty;
 
     /// <summary>
-    /// OAuth2客户端密钥（加密存储）
+    /// OAuth2Client secret（Encrypted storage）
     /// </summary>
     [Required]
     [StringLength(500)]
     public string ClientSecret { get; set; } = string.Empty;
 
     /// <summary>
-    /// 回调URL
+    /// CallbackURL
     /// </summary>
     [Required]
     [StringLength(500)]
     public string RedirectUri { get; set; } = string.Empty;
 
     /// <summary>
-    /// 授权范围（多个用空格分隔）
+    /// Authorization Scope（Separate multiple items with spaces）
     /// </summary>
     [StringLength(500)]
     public string? Scope { get; set; }
 
     /// <summary>
-    /// 用户信息映射配置（JSON格式）
+    /// User info mapping configuration（JSONFormat）
     /// </summary>
     /// <example>
     /// {
@@ -85,17 +85,17 @@ public class OAuthProvider : AggregateRoot<string>
     public string? UserInfoMapping { get; set; }
 
     /// <summary>
-    /// 是否启用
+    /// Whether it is enabled
     /// </summary>
     public bool IsActive { get; set; } = true;
 
     /// <summary>
-    /// 是否需要邮箱验证
+    /// Whether email verification is required
     /// </summary>
     public bool RequireEmailVerification { get; set; } = false;
 
     /// <summary>
-    /// OAuth用户关联集合
+    /// OAuthUser associated collection
     /// </summary>
     [NotMapped]
     public virtual ICollection<UserOAuth> UserOAuths { get; set; } = new List<UserOAuth>();

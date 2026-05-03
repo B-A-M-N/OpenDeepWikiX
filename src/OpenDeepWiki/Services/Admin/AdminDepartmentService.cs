@@ -6,7 +6,7 @@ using OpenDeepWiki.Models.Admin;
 namespace OpenDeepWiki.Services.Admin;
 
 /// <summary>
-/// 管理端部门服务实现
+/// Management end department service implementation
 /// </summary>
 public class AdminDepartmentService : IAdminDepartmentService
 {
@@ -184,7 +184,7 @@ public class AdminDepartmentService : IAdminDepartmentService
     public async Task<bool> AddUserToDepartmentAsync(string departmentId, string userId, bool isManager = false)
     {
         var deptExists = await _context.Departments.AnyAsync(d => d.Id == departmentId);
-        if (!deptExists) throw new InvalidOperationException("部门不存在");
+        if (!deptExists) throw new InvalidOperationException("Department does not exist");
 
         var userExists = await _context.Users.AnyAsync(u => u.Id == userId && !u.IsDeleted);
         if (!userExists) throw new InvalidOperationException("User not found");
@@ -252,7 +252,7 @@ public class AdminDepartmentService : IAdminDepartmentService
     public async Task<bool> AssignRepositoryToDepartmentAsync(string departmentId, string repositoryId, string assigneeUserId)
     {
         var deptExists = await _context.Departments.AnyAsync(d => d.Id == departmentId);
-        if (!deptExists) throw new InvalidOperationException("部门不存在");
+        if (!deptExists) throw new InvalidOperationException("Department does not exist");
 
         var repoExists = await _context.Repositories.AnyAsync(r => r.Id == repositoryId);
         if (!repoExists) throw new InvalidOperationException("Repository not found");

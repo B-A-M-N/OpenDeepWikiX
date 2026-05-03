@@ -6,7 +6,7 @@ using OpenDeepWiki.Entities.Tools;
 namespace OpenDeepWiki.Tests.Chat.Sessions;
 
 /// <summary>
-/// 测试用内存数据库上下文
+/// Test-purpose in-memory database context
 /// </summary>
 public class TestDbContext : DbContext, IContext
 {
@@ -66,12 +66,12 @@ public class TestDbContext : DbContext, IContext
     {
         base.OnModelCreating(modelBuilder);
         
-        // ChatSession 用户和平台组合唯一索引
+        // ChatSession Unique index for user and platform combination
         modelBuilder.Entity<ChatSession>()
             .HasIndex(s => new { s.UserId, s.Platform })
             .IsUnique();
         
-        // ChatMessageHistory 与 ChatSession 关联
+        // ChatMessageHistory With/And ChatSession Associate
         modelBuilder.Entity<ChatMessageHistory>()
             .HasOne(m => m.Session)
             .WithMany(s => s.Messages)
@@ -80,7 +80,7 @@ public class TestDbContext : DbContext, IContext
     }
     
     /// <summary>
-    /// 创建新的测试数据库上下文
+    /// Create new test database context
     /// </summary>
     public static TestDbContext Create()
     {

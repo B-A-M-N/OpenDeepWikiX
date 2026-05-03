@@ -1,55 +1,55 @@
 namespace OpenDeepWiki.Chat.Sessions;
 
 /// <summary>
-/// 会话管理器接口
-/// 负责会话的创建、查找、更新和清理
+/// Session manager interface
+/// Responsible for session creation、Find / Search、Update and clean up
 /// </summary>
 public interface ISessionManager
 {
     /// <summary>
-    /// 获取或创建会话
-    /// 如果指定用户和平台的会话已存在，返回现有会话；否则创建新会话
+    /// Get or create session
+    /// If a session for the specified user and platform already exists，Return existing session；Otherwise create a new session
     /// </summary>
-    /// <param name="userId">用户标识</param>
-    /// <param name="platform">平台标识</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>会话实例</returns>
+    /// <param name="userId">User identifier</param>
+    /// <param name="platform">Platform Identification</param>
+    /// <param name="cancellationToken">Cancel token</param>
+    /// <returns>Session Instance</returns>
     Task<IChatSession> GetOrCreateSessionAsync(
         string userId, 
         string platform, 
         CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// 根据会话ID获取会话
+    /// Based on sessionIDGet session
     /// </summary>
-    /// <param name="sessionId">会话ID</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>会话实例，如果不存在返回 null</returns>
+    /// <param name="sessionId">SessionID</param>
+    /// <param name="cancellationToken">Cancel token</param>
+    /// <returns>Session Instance，Return if not exists null</returns>
     Task<IChatSession?> GetSessionAsync(
         string sessionId, 
         CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// 更新会话到持久化存储
+    /// Update session to persistent storage
     /// </summary>
-    /// <param name="session">会话实例</param>
-    /// <param name="cancellationToken">取消令牌</param>
+    /// <param name="session">Session Instance</param>
+    /// <param name="cancellationToken">Cancel token</param>
     Task UpdateSessionAsync(
         IChatSession session, 
         CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// 关闭会话
+    /// Close Session
     /// </summary>
-    /// <param name="sessionId">会话ID</param>
-    /// <param name="cancellationToken">取消令牌</param>
+    /// <param name="sessionId">SessionID</param>
+    /// <param name="cancellationToken">Cancel token</param>
     Task CloseSessionAsync(
         string sessionId, 
         CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// 清理过期会话
+    /// Clean up expired sessions
     /// </summary>
-    /// <param name="cancellationToken">取消令牌</param>
+    /// <param name="cancellationToken">Cancel token</param>
     Task CleanupExpiredSessionsAsync(CancellationToken cancellationToken = default);
 }

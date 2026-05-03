@@ -106,7 +106,7 @@ public class WikiGenerator : IWikiGenerator
     }
 
     /// <summary>
-    /// 设置当前处理的仓库ID
+    /// Set currently processed repositoryID
     /// </summary>
     public void SetCurrentRepository(string repositoryId)
     {
@@ -125,7 +125,7 @@ public class WikiGenerator : IWikiGenerator
             workspace.Organization, workspace.RepositoryName,
             workspace.BranchName, branchLanguage.LanguageCode, branchLanguage.Id);
 
-        // 更新状态为处理中
+        // Update status to processing
         branchLanguage.MindMapStatus = MindMapStatus.Processing;
         await _context.SaveChangesAsync(cancellationToken);
 
@@ -133,7 +133,7 @@ public class WikiGenerator : IWikiGenerator
 
         try
         {
-            // 收集仓库上下文
+            // Collect repository context
             _logger.LogDebug("Pre-collecting repository context for mind map");
             var repoContext = await CollectRepositoryContextAsync(workspace.WorkingDirectory, cancellationToken);
             _logger.LogDebug("Repository context collected. ProjectType: {ProjectType}, EntryPoints: {EntryPoints}",
@@ -198,7 +198,7 @@ Remember to call WriteMindMapAsync with the complete mind map content.";
                 "Mind map generation failed. Repository: {Org}/{Repo}, Language: {Language}, Duration: {Duration}ms",
                 workspace.Organization, workspace.RepositoryName, branchLanguage.LanguageCode, stopwatch.ElapsedMilliseconds);
 
-            // 更新状态为failed
+            // Update status tofailed
             branchLanguage.MindMapStatus = MindMapStatus.Failed;
             await _context.SaveChangesAsync(cancellationToken);
 
@@ -218,12 +218,12 @@ Remember to call WriteMindMapAsync with the complete mind map content.";
             workspace.Organization, workspace.RepositoryName,
             workspace.BranchName, branchLanguage.LanguageCode, branchLanguage.Id);
 
-        // 记录开始生成目录
+        // Record start catalog generation
         await LogProcessingAsync(ProcessingStep.Catalog, $"Starting catalog generation ({branchLanguage.LanguageCode})", cancellationToken);
 
         try
         {
-            // 收集仓库上下文（目录结构、项目类型、README等）
+            // Collect repository context（Directory structure、Project type、READMEetc. / Wait）
             _logger.LogDebug("Pre-collecting repository context");
             var repoContext = await CollectRepositoryContextAsync(workspace.WorkingDirectory, cancellationToken);
             _logger.LogDebug("Repository context collected. ProjectType: {ProjectType}, EntryPoints: {EntryPoints}", 
@@ -304,7 +304,7 @@ Execute the workflow now. Read entry point files to understand the architecture,
             workspace.Organization, workspace.RepositoryName,
             workspace.BranchName, branchLanguage.LanguageCode);
 
-        // 记录Generating document
+        // RecordGenerating document
         await LogProcessingAsync(ProcessingStep.Content, $"Starting document content generation ({branchLanguage.LanguageCode})", cancellationToken);
 
         // Get all catalog items that need content generation
@@ -317,7 +317,7 @@ Execute the workflow now. Read entry point files to understand the architecture,
             "Found {Count} catalog items to generate content for. Repository: {Org}/{Repo}, ParallelCount: {ParallelCount}",
             catalogItems.Count, workspace.Organization, workspace.RepositoryName, parallelCount);
 
-        await LogProcessingAsync(ProcessingStep.Content, $"发现 {catalogItems.Count} documents to generate, parallelism: {parallelCount}", cancellationToken);
+        await LogProcessingAsync(ProcessingStep.Content, $"Discover / Find {catalogItems.Count} documents to generate, parallelism: {parallelCount}", cancellationToken);
 
         if (catalogItems.Count > 0)
         {
@@ -509,7 +509,7 @@ Execute the workflow now. Read entry point files to understand the architecture,
         stopwatch.Stop();
         await LogProcessingAsync(
             ProcessingStep.Content,
-            $"Document regeneration complete: {catalogTitle}，耗时 {stopwatch.ElapsedMilliseconds}ms",
+            $"Document regeneration complete: {catalogTitle}，Time consumed {stopwatch.ElapsedMilliseconds}ms",
             cancellationToken);
     }
 
@@ -651,7 +651,7 @@ Please start executing the task.";
 
         try
         {
-            // 构建文件引用的基础URL
+            // Basis for build file referencesURL
             var gitBaseUrl = BuildGitFileBaseUrl(workspace.GitUrl, workspace.BranchName);
 
             // Prompt template contains only static/repo-level variables (no per-document values).
@@ -917,7 +917,7 @@ Please start executing the task.";
                         Console.Write(update.Text);
                         contentBuilder.Append(update.Text);
 
-                        // 记录AI输出（每100个字符记录一次，避免过于频繁）
+                        // Record AI output (once every 200 characters to avoid being too frequent)
                         if (contentBuilder.Length % 200 < update.Text.Length)
                         {
                             await LogProcessingAsync(step, update.Text, true, null, cancellationToken);
@@ -938,7 +938,7 @@ Please start executing the task.";
                                     "Tool call #{CallNumber}: {FunctionName}. Operation: {Operation}",
                                     toolCallCount, tool.FunctionName, operationName);
 
-                                // 记录工具调用
+                                // Record tool call
                                 await LogProcessingAsync(step, $"Tool call: {tool.FunctionName}", false, tool.FunctionName, cancellationToken);
                             }
                             else
@@ -1159,7 +1159,7 @@ Please start executing the task.";
     }
 
     /// <summary>
-    /// 记录处理日志
+    /// Record processing log
     /// </summary>
     private async Task LogProcessingAsync(
         ProcessingStep step,
@@ -1191,7 +1191,7 @@ Please start executing the task.";
     }
 
     /// <summary>
-    /// 记录处理日志（简化版本）
+    /// Record processing log (simplified version)
     /// </summary>
     private Task LogProcessingAsync(ProcessingStep step, string message, CancellationToken cancellationToken)
     {
@@ -1272,7 +1272,7 @@ Please start executing the task.";
 
         try
         {
-            // 1. 创建目标语言的BranchLanguage
+            // 1. Create target language BranchLanguage
             var targetBranchLanguage = new BranchLanguage
             {
                 Id = Guid.NewGuid().ToString(),
@@ -1285,11 +1285,11 @@ Please start executing the task.";
             _logger.LogDebug("Created target BranchLanguage. Id: {Id}, LanguageCode: {LanguageCode}",
                 targetBranchLanguage.Id, targetBranchLanguage.LanguageCode);
 
-            // 2. 获取源语言的目录结构
+            // 2. Get source language catalog structure
             var sourceCatalogStorage = new CatalogStorage(_context, sourceBranchLanguage.Id);
             var sourceCatalogJson = await sourceCatalogStorage.GetCatalogJsonAsync(cancellationToken);
 
-            // 3. 翻译目录结构
+            // 3. Translate catalog structure
             await LogProcessingAsync(ProcessingStep.Translation, 
                 $"Translating catalog structure -> {targetLanguageCode}", cancellationToken);
 
@@ -1299,25 +1299,25 @@ Please start executing the task.";
                 targetLanguageCode,
                 cancellationToken);
 
-            // 4. 保存翻译后的目录
+            // 4. Save translated catalog
             var targetCatalogStorage = new CatalogStorage(_context, targetBranchLanguage.Id);
             await targetCatalogStorage.SetCatalogAsync(translatedCatalogJson, cancellationToken);
 
             _logger.LogInformation("Catalog translated and saved for {TargetLang}", targetLanguageCode);
 
-            // 5. 获取所有需要翻译的文档
+            // 5. Get all documents that need translation
             var catalogItems = GetAllCatalogPaths(sourceCatalogJson);
             var totalDocs = catalogItems.Count;
             var translatedCount = 0;
             var failedCount = 0;
 
             await LogProcessingAsync(ProcessingStep.Translation, 
-                $"发现 {totalDocs} documents to translate -> {targetLanguageCode}", cancellationToken);
+                $"Found {totalDocs} documents to translate -> {targetLanguageCode}", cancellationToken);
 
-            // 6. 批量预加载所有需要的数据（优化 N+1 查询）
+            // 6. Preload all required data in batches (optimize N+1 queries)
             var catalogPaths = catalogItems.Select(i => i.Path).ToList();
 
-            // 批量加载源语言的目录和文档
+            // Load source language catalogs and documents in batches
             var sourceCatalogs = await _context.DocCatalogs
                 .Where(c => c.BranchLanguageId == sourceBranchLanguage.Id &&
                            catalogPaths.Contains(c.Path) &&
@@ -1333,14 +1333,14 @@ Please start executing the task.";
                 .Where(d => sourceDocFileIds.Contains(d.Id) && !d.IsDeleted)
                 .ToDictionaryAsync(d => d.Id, cancellationToken);
 
-            // 批量加载目标语言的目录
+            // Load target language catalogs in batches
             var targetCatalogs = await _context.DocCatalogs
                 .Where(c => c.BranchLanguageId == targetBranchLanguage.Id &&
                            catalogPaths.Contains(c.Path) &&
                            !c.IsDeleted)
                 .ToDictionaryAsync(c => c.Path, cancellationToken);
 
-            // 构建翻译任务列表
+            // Build translation task list
             var translationTasks = new List<((string Path, string Title) Item, string SourceContent, DocCatalog TargetCatalog)>();
             foreach (var item in catalogItems)
             {
@@ -1367,7 +1367,7 @@ Please start executing the task.";
                 translationTasks.Add((item, sourceDocFile.Content, targetCatalog));
             }
 
-            // 7. 并行执行 AI 翻译（IO 密集型操作）
+            // 7. Execute AI translation in parallel (IO intensive operation)
             var translationResults = new ConcurrentBag<(DocCatalog TargetCatalog, DocFile NewDocFile)?>();
 
             var parallelOptions = new ParallelOptions
@@ -1395,7 +1395,7 @@ Please start executing the task.";
                         targetLanguageCode,
                         linkedCts.Token);
 
-                    // 清理 <think> 标签
+                    // Clean up <think> tags
                     translatedContent = RemoveThinkTags(translatedContent);
 
                     var newDocFile = new DocFile
@@ -1435,7 +1435,7 @@ Please start executing the task.";
                 }
             });
 
-            // 8. 批量保存翻译结果（单线程 EF Core 操作）
+            // 8. Save translation results in batches (single-threaded EF Core operation)
             foreach (var result in translationResults.Where(r => r != null))
             {
                 _context.DocFiles.Add(result!.Value.NewDocFile);
@@ -1443,7 +1443,7 @@ Please start executing the task.";
                 result.Value.TargetCatalog.UpdateTimestamp();
             }
 
-            // 9. 翻译思维导图（如果存在）
+            // 9. Translate mind map (if it exists)
             if (!string.IsNullOrEmpty(sourceBranchLanguage.MindMapContent))
             {
                 await LogProcessingAsync(ProcessingStep.Translation,
@@ -1463,7 +1463,7 @@ Please start executing the task.";
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Failed to translate mind map to {TargetLang}", targetLanguageCode);
-                    // 思维导图翻译failed不影响整体流程
+                    // Mind map translation failure does not affect the overall process
                     targetBranchLanguage.MindMapStatus = MindMapStatus.Failed;
                 }
             }
@@ -1502,7 +1502,7 @@ Please start executing the task.";
         string targetLanguage,
         CancellationToken cancellationToken)
     {
-        // 解析源目录结构
+        // Parse source directory structure
         var root = System.Text.Json.JsonSerializer.Deserialize<CatalogRoot>(sourceCatalogJson, new System.Text.Json.JsonSerializerOptions
         {
             PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
@@ -1513,13 +1513,13 @@ Please start executing the task.";
             return sourceCatalogJson;
         }
 
-        // 收集所有需要翻译的项（扁平化）
+        // Collect all items needing translation（Flatten）
         var allItems = new List<CatalogItem>();
         CollectAllCatalogItems(root.Items, allItems);
 
         _logger.LogDebug("Collected {Count} catalog items for parallel translation", allItems.Count);
 
-        // 并发翻译所有标题
+        // Concurrently translate all titles
         var parallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = _options.ParallelCount,
@@ -1555,7 +1555,7 @@ Please start executing the task.";
             }
         });
 
-        // 序列化回 JSON
+        // Serialize back to JSON
         return System.Text.Json.JsonSerializer.Serialize(root, new System.Text.Json.JsonSerializerOptions
         {
             WriteIndented = true,
@@ -1661,10 +1661,10 @@ Translation:";
             "Translation:CatalogTitle",
             cancellationToken);
 
-        // 清理可能的<think>标签及其内容
+        // Clean up possible<think>Tag and its content
         translatedTitle = RemoveThinkTags(translatedTitle);
 
-        // 如果翻译failed或返回空，保留原标题
+        // If translationfailedor return empty，Retain original title
         return string.IsNullOrWhiteSpace(translatedTitle) ? title : translatedTitle;
     }
 
@@ -1807,9 +1807,9 @@ IMPORTANT RULES:
 
 Example:
 Input:
-# 系统架构
-## 前端应用:web/app
-## 后端服务:src/Api
+# System architecture
+## Frontend application:web/app
+## Backend service:src/Api
 
 Output (if translating to English):
 # System Architecture
@@ -1875,7 +1875,7 @@ Translated mind map:";
 
                 var result = contentBuilder.ToString().Trim();
 
-                // 清理可能的 <think> 标签
+                // Clean up possible <think> Tag / Label
                 result = RemoveThinkTags(result);
 
                 if (inputTokens > 0 || outputTokens > 0)

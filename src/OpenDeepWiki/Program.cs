@@ -115,7 +115,7 @@ try
         options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
     });
 
-    // 注册认证服务
+    // Register authentication service
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<IJwtService, JwtService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
@@ -249,50 +249,50 @@ try
     builder.Services.AddHostedService<MindMapWorker>();
 
     // Configure incremental update options
-    // Requirements: 6.2, 6.3, 6.6 - 可配置的更新间隔
+    // Requirements: 6.2, 6.3, 6.6 - Configurable update interval
     builder.Services.AddOptions<IncrementalUpdateOptions>()
         .Bind(builder.Configuration.GetSection(IncrementalUpdateOptions.SectionName));
 
     // Register incremental update service
-    // Requirements: 2.1 - 增量更新服务接口
+    // Requirements: 2.1 - Incremental update service interface
     builder.Services.AddScoped<IIncrementalUpdateService, IncrementalUpdateService>();
 
     // Register subscriber notification service (null implementation)
-    // Requirements: 4.1 - 订阅者通知服务接口
+    // Requirements: 4.1 - Subscriber notification service interface
     builder.Services.AddScoped<ISubscriberNotificationService, NullSubscriberNotificationService>();
 
     // Register incremental update background worker
-    // Requirements: 1.1 - 独立的增量更新后台工作器
+    // Requirements: 1.1 - Independent incremental update background worker
     builder.Services.AddHostedService<IncrementalUpdateWorker>();
 
     // Register Chat system services
-    // Requirements: 2.2, 2.4 - 通过依赖注入自动发现并加载 Provider
+    // Requirements: 2.2, 2.4 - Automatically discover and load via dependency injection Provider
     builder.Services.AddChatServices(builder.Configuration);
 
     // Register chat assistant service
-    // Requirements: 2.4, 3.1, 9.1 - 对话助手API服务
+    // Requirements: 2.4, 3.1, 9.1 - Chat assistantAPIService
     builder.Services.AddScoped<IMcpToolConverter, McpToolConverter>();
     builder.Services.AddScoped<ISkillToolConverter, SkillToolConverter>();
     builder.Services.AddScoped<IChatAssistantService, ChatAssistantService>();
     builder.Services.AddScoped<IChatShareService, ChatShareService>();
 
     // Register user application management service
-    // Requirements: 12.2, 12.6, 12.7 - 用户应用CRUD和密钥管理
+    // Requirements: 12.2, 12.6, 12.7 - User applicationCRUDAnd key management
     builder.Services.AddScoped<IChatAppService, ChatAppService>();
 
-    // 注册应用统计服务
-    // Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.7 - 统计数据记录和查询
+    // Register application statistics service
+    // Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.7 - Statistical data recording and querying
     builder.Services.AddScoped<IAppStatisticsService, AppStatisticsService>();
 
-    // 注册提问记录服务
-    // Requirements: 16.1, 16.2, 16.3, 16.4, 16.5 - 提问记录和查询
+    // Register question logging service
+    // Requirements: 16.1, 16.2, 16.3, 16.4, 16.5 - Question records and queries
     builder.Services.AddScoped<IChatLogService, ChatLogService>();
 
-    // 注册嵌入服务
-    // Requirements: 13.5, 13.6, 14.2, 14.7, 17.1, 17.2, 17.4 - 嵌入脚本验证和对话
+    // Register embedding service
+    // Requirements: 13.5, 13.6, 14.2, 14.7, 17.1, 17.2, 17.4 - Embed script verification and conversation
     builder.Services.AddScoped<IEmbedService, EmbedService>();
 
-    // 注册 MCP 提供商管理服务
+    // Register MCP Provider Management Service
     builder.Services.AddScoped<IAdminMcpProviderService, AdminMcpProviderService>();
     builder.Services.AddScoped<IMcpUsageLogService, McpUsageLogService>();
     builder.Services.AddHostedService<McpStatisticsAggregationService>();
@@ -348,7 +348,7 @@ try
     // Configure the HTTP request pipeline.
     app.UseCors("AllowAll");
 
-    // 添加静态文件支持（用于 Skill assets 等）
+    // Add static file support（Used for Skill assets etc. / Wait）
     app.UseStaticFiles();
 
     // Configure forwarded headers for reverse proxy scenarios
@@ -398,7 +398,7 @@ try
     app.MapIncrementalUpdateEndpoints();
     app.MapMcpProviderEndpoints();
 
-    // 初始化数据库（创建默认数据）
+    // Initialize database（Create default data）
     using (var scope = app.Services.CreateScope())
     {
         await DbInitializer.InitializeAsync(scope.ServiceProvider);
@@ -426,7 +426,7 @@ finally
 /// </summary>
 static void LoadEnvFile(IConfigurationBuilder configuration)
 {
-    // 尝试多个路径查找 .env 文件
+    // Try multiple path search .env File
     var envPaths = new[]
     {
         Path.Combine(Directory.GetCurrentDirectory(), ".env"),
@@ -445,7 +445,7 @@ static void LoadEnvFile(IConfigurationBuilder configuration)
         {
             var trimmedLine = line.Trim();
             
-            // 跳过空行和注释
+            // Skip empty lines and comments
             if (string.IsNullOrEmpty(trimmedLine) || trimmedLine.StartsWith('#'))
                 continue;
 
@@ -455,7 +455,7 @@ static void LoadEnvFile(IConfigurationBuilder configuration)
             var key = trimmedLine[..separatorIndex].Trim();
             var value = trimmedLine[(separatorIndex + 1)..].Trim();
             
-            // 移除引号
+            // Remove quotes
             if ((value.StartsWith('"') && value.EndsWith('"')) ||
                 (value.StartsWith('\'') && value.EndsWith('\'')))
             {
@@ -464,11 +464,11 @@ static void LoadEnvFile(IConfigurationBuilder configuration)
             
             envVars[key] = value;
             
-            // 同时设置到环境变量，以便其他地方使用
+            // Simultaneously set to environment variables，To be used elsewhere
             Environment.SetEnvironmentVariable(key, value);
         }
         
-        // 添加到 Configuration
+        // Add to Configuration
         configuration.AddInMemoryCollection(envVars);
         Log.Information("Loaded {Count} environment variables from .env file", envVars.Count);
         return;

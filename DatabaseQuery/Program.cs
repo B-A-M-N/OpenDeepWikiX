@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 namespace DatabaseQuery
 {
     /// <summary>
-    /// SQLite数据库查询工具
+    /// SQLite Database Query Tool
     /// </summary>
     public class DatabaseQueryTool
     {
@@ -17,10 +17,10 @@ namespace DatabaseQuery
         }
 
         /// <summary>
-        /// 执行SQL查询并返回结果
+        /// Execute SQL query and return results
         /// </summary>
-        /// <param name="sql">SQL查询语句</param>
-        /// <returns>查询结果</returns>
+        /// <param name="sql">SQL query statement</param>
+        /// <returns>Query result</returns>
         public DataTable ExecuteQuery(string sql)
         {
             using var connection = new SqliteConnection(_connectionString);
@@ -36,9 +36,9 @@ namespace DatabaseQuery
         }
 
         /// <summary>
-        /// 获取数据库中的所有表
+        /// Get all tables in the database
         /// </summary>
-        /// <returns>表名列表</returns>
+        /// <returns>Table name list</returns>
         public DataTable GetTables()
         {
             const string sql = "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;";
@@ -46,10 +46,10 @@ namespace DatabaseQuery
         }
 
         /// <summary>
-        /// 获取表的列信息
+        /// Get column information of the table
         /// </summary>
-        /// <param name="tableName">表名</param>
-        /// <returns>列信息</returns>
+        /// <param name="tableName">Table name</param>
+        /// <returns>Column info</returns>
         public DataTable GetTableSchema(string tableName)
         {
             var sql = $"PRAGMA table_info({tableName});";
@@ -57,11 +57,11 @@ namespace DatabaseQuery
         }
 
         /// <summary>
-        /// 获取表中的数据
+        /// Get data from the table
         /// </summary>
-        /// <param name="tableName">表名</param>
-        /// <param name="limit">限制返回的行数</param>
-        /// <returns>表数据</returns>
+        /// <param name="tableName">Table name</param>
+        /// <param name="limit">Limit the number of returned rows</param>
+        /// <returns>Table data</returns>
         public DataTable GetTableData(string tableName, int limit = 10)
         {
             var sql = $"SELECT * FROM {tableName} LIMIT {limit};";
@@ -69,10 +69,10 @@ namespace DatabaseQuery
         }
 
         /// <summary>
-        /// 获取表的行数
+        /// Get row count of the table
         /// </summary>
-        /// <param name="tableName">表名</param>
-        /// <returns>行数</returns>
+        /// <param name="tableName">Table name</param>
+        /// <returns>Row count</returns>
         public int GetTableRowCount(string tableName)
         {
             var sql = $"SELECT COUNT(*) as Count FROM {tableName};";
@@ -81,10 +81,10 @@ namespace DatabaseQuery
         }
 
         /// <summary>
-        /// 打印数据表
+        /// Print data table
         /// </summary>
-        /// <param name="dataTable">数据表</param>
-        /// <param name="title">标题</param>
+        /// <param name="dataTable">Data table</param>
+        /// <param name="title">Title</param>
         public static void PrintDataTable(DataTable dataTable, string title = "")
         {
             if (!string.IsNullOrEmpty(title))
@@ -94,11 +94,11 @@ namespace DatabaseQuery
 
             if (dataTable.Rows.Count == 0)
             {
-                Console.WriteLine("没有数据");
+                Console.WriteLine("No data");
                 return;
             }
 
-            // 打印列名
+            // Print column names
             foreach (DataColumn column in dataTable.Columns)
             {
                 Console.Write($"{column.ColumnName,-20}");
@@ -106,7 +106,7 @@ namespace DatabaseQuery
             Console.WriteLine();
             Console.WriteLine(new string('-', dataTable.Columns.Count * 20));
 
-            // 打印数据行
+            // Print data rows
             foreach (DataRow row in dataTable.Rows)
             {
                 foreach (DataColumn column in dataTable.Columns)
@@ -121,21 +121,21 @@ namespace DatabaseQuery
                 Console.WriteLine();
             }
 
-            Console.WriteLine($"总计: {dataTable.Rows.Count} 行");
+            Console.WriteLine($"Total: {dataTable.Rows.Count} rows");
         }
     }
 
     /// <summary>
-    /// 主程序
+    /// Main program
     /// </summary>
     public class Program
     {
         public static void Main(string[] args)
         {
-            // 从配置文件读取连接字符串
+            // Read connection string from configuration file
             var connectionString = "Data Source=/data/KoalaWiki.db";
             
-            // 如果Windows系统，使用相对路径
+            // If Windows system, use relative path
             if (Environment.OSVersion.Platform == PlatformID.Win32NT)
             {
                 connectionString = "Data Source=..\\..\\..\\..\\data\\KoalaWiki.db";
@@ -145,63 +145,63 @@ namespace DatabaseQuery
 
             try
             {
-                Console.WriteLine("KoalaWiki 数据库查询工具");
+                Console.WriteLine("KoalaWiki Database Query Tool");
                 Console.WriteLine("=========================");
 
-                // 显示所有表
+                // Show all tables
                 var tables = queryTool.GetTables();
-                DatabaseQueryTool.PrintDataTable(tables, "数据库表列表");
+                DatabaseQueryTool.PrintDataTable(tables, "Database table list");
 
-                // 查询每个表的前几行数据
+                // Query the first few rows of data for each table
                 foreach (DataRow row in tables.Rows)
                 {
                     var tableName = row["name"].ToString();
-                    if (tableName.StartsWith("sqlite_")) continue; // 跳过SQLite系统表
+                    if (tableName.StartsWith("sqlite_")) continue; // Skip SQLite system tables
 
-                    Console.WriteLine($"\n表: {tableName}");
+                    Console.WriteLine($"\nTable: {tableName}");
                     
-                    // 显示表结构
+                    // Show table structure
                     var schema = queryTool.GetTableSchema(tableName);
-                    Console.WriteLine($"列数: {schema.Rows.Count}");
+                    Console.WriteLine($"Column count: {schema.Rows.Count}");
                     
-                    // 显示行数
+                    // Show row count
                     var rowCount = queryTool.GetTableRowCount(tableName);
-                    Console.WriteLine($"行数: {rowCount}");
+                    Console.WriteLine($"Row count: {rowCount}");
                     
-                    // 显示前几行数据
+                    // Show the first few rows of data
                     var data = queryTool.GetTableData(tableName, 3);
                     if (data.Rows.Count > 0)
                     {
-                        DatabaseQueryTool.PrintDataTable(data, $"{tableName} 表数据 (前3行)");
+                        DatabaseQueryTool.PrintDataTable(data, $"{tableName} Table data (First 3 rows)");
                     }
                     
                     Console.WriteLine(new string('=', 50));
                 }
 
-                // 执行一些特定的查询
-                Console.WriteLine("\n=== 统计信息 ===");
+                // Execute some specific queries
+                Console.WriteLine("\n=== Statistics ===");
                 
-                // 仓库统计
+                // Repository statistics
                 var warehouseCount = queryTool.ExecuteQuery("SELECT COUNT(*) as Count FROM Warehouses");
-                Console.WriteLine($"仓库总数: {warehouseCount.Rows[0]["Count"]}");
+                Console.WriteLine($"Total repositories: {warehouseCount.Rows[0]["Count"]}");
 
-                // 用户统计
+                // User statistics
                 var userCount = queryTool.ExecuteQuery("SELECT COUNT(*) as Count FROM Users");
-                Console.WriteLine($"用户总数: {userCount.Rows[0]["Count"]}");
+                Console.WriteLine($"Total users: {userCount.Rows[0]["Count"]}");
 
-                // 文档统计
+                // Document statistics
                 var documentCount = queryTool.ExecuteQuery("SELECT COUNT(*) as Count FROM Documents");
-                Console.WriteLine($"文档总数: {documentCount.Rows[0]["Count"]}");
+                Console.WriteLine($"Total documents: {documentCount.Rows[0]["Count"]}");
 
-                // 最近创建的仓库
+                // Recently created repositories
                 var recentWarehouses = queryTool.ExecuteQuery(@"
                     SELECT Name, OrganizationName, Status, CreatedAt 
                     FROM Warehouses 
                     ORDER BY CreatedAt DESC 
                     LIMIT 5");
-                DatabaseQueryTool.PrintDataTable(recentWarehouses, "最近创建的仓库");
+                DatabaseQueryTool.PrintDataTable(recentWarehouses, "Recently created repositories");
 
-                // 用户活跃度统计
+                // User activity statistics
                 var activeUsers = queryTool.ExecuteQuery(@"
                     SELECT u.Name, u.Email, COUNT(ar.Id) as AccessCount
                     FROM Users u
@@ -211,16 +211,16 @@ namespace DatabaseQuery
                     LIMIT 10");
                 if (activeUsers.Rows.Count > 0)
                 {
-                    DatabaseQueryTool.PrintDataTable(activeUsers, "最活跃的用户 (前10名)");
+                    DatabaseQueryTool.PrintDataTable(activeUsers, "Most active users (Top 10)");
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"错误: {ex.Message}");
-                Console.WriteLine($"堆栈跟踪: {ex.StackTrace}");
+                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
             }
 
-            Console.WriteLine("\n按任意键退出...");
+            Console.WriteLine("\nPress any key to exit...");
             Console.ReadKey();
         }
     }

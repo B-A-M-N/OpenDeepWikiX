@@ -15,7 +15,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for EmbedService security validation.
-/// Feature: doc-chat-assistant, Property 11: 安全验证完整性
+/// Feature: doc-chat-assistant, Property 11: Security verification of integrity
 /// Validates: Requirements 17.1, 17.2
 /// </summary>
 public class EmbedServiceSecurityPropertyTests
@@ -39,7 +39,7 @@ public class EmbedServiceSecurityPropertyTests
     }
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 无效的AppId应该被拒绝
+    /// Property 11: Security verification of integrity - InvalidAppIdshould be rejected
     /// For any invalid AppId, validation should fail.
     /// Validates: Requirements 17.1
     /// </summary>
@@ -66,7 +66,7 @@ public class EmbedServiceSecurityPropertyTests
     }
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 有效的AppId应该被接受
+    /// Property 11: Security verification of integrity - ValidAppIdshould be accepted
     /// For any valid and active app, validation should succeed.
     /// Validates: Requirements 17.1
     /// </summary>
@@ -103,7 +103,7 @@ public class EmbedServiceSecurityPropertyTests
     }
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 停用的应用应该被拒绝
+    /// Property 11: Security verification of integrity - Deactivated applications should be rejected
     /// For any inactive app, validation should fail.
     /// Validates: Requirements 17.1
     /// </summary>
@@ -145,7 +145,7 @@ public class EmbedServiceSecurityPropertyTests
 
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 未配置API密钥的应用应该被拒绝
+    /// Property 11: Security verification of integrity - Not configuredAPIKey application should be rejected
     /// For any app without API key, validation should fail.
     /// Validates: Requirements 17.1
     /// </summary>
@@ -182,7 +182,7 @@ public class EmbedServiceSecurityPropertyTests
 
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 启用域名校验时，非允许域名应该被拒绝
+    /// Property 11: Security verification of integrity - When domain validation is enabled，Disallowed domains should be rejected
     /// For any app with domain validation enabled, requests from non-allowed domains should be rejected.
     /// Validates: Requirements 17.2
     /// </summary>
@@ -228,7 +228,7 @@ public class EmbedServiceSecurityPropertyTests
     }
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 启用域名校验时，允许的域名应该被接受
+    /// Property 11: Security verification of integrity - When domain validation is enabled，Allowed domains should be accepted
     /// For any app with domain validation enabled, requests from allowed domains should be accepted.
     /// Validates: Requirements 17.2
     /// </summary>
@@ -267,7 +267,7 @@ public class EmbedServiceSecurityPropertyTests
     }
 
     /// <summary>
-    /// Property 11: 安全验证完整性 - 禁用域名校验时，任何域名都应该被接受
+    /// Property 11: Security verification of integrity - When domain validation is disabled，Any domain should be accepted
     /// For any app with domain validation disabled, requests from any domain should be accepted.
     /// Validates: Requirements 17.2
     /// </summary>

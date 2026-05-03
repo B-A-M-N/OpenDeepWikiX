@@ -7,8 +7,8 @@ using OpenDeepWiki.Services.Mcp;
 namespace OpenDeepWiki.MCP;
 
 /// <summary>
-/// MCP 请求使用日志中间件
-/// 拦截 /api/mcp 路径的请求，记录工具调用、耗时、状态码
+/// MCP Request to use logging middleware
+/// Intercept /api/mcp Path request，Record tool call、Time consumed、Status code
 /// </summary>
 public class McpUsageLoggingMiddleware
 {
@@ -82,7 +82,7 @@ public class McpUsageLoggingMiddleware
     }
 
     /// <summary>
-    /// 尝试从 MCP JSON-RPC 请求中提取工具名称
+    /// Try from MCP JSON-RPC Extract tool name from request
     /// </summary>
     private static string? ExtractToolName(HttpContext context)
     {

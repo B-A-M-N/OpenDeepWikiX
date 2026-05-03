@@ -98,7 +98,7 @@ export interface RepositoryItemResponse {
   status: number;
   statusName: RepositoryStatus;
   isPublic: boolean;
-  hasPassword: boolean;  // 新增：是否设置了密码，用于判断是否可设为私有
+  hasPassword: boolean;  // Add：Whether a password is set，Used to determine if it can be set to private
   createdAt: string;
   updatedAt?: string;
   starCount?: number;
@@ -127,10 +127,10 @@ export interface UpdateVisibilityResponse {
 // Processing log types
 export type ProcessingStep = "Workspace" | "Catalog" | "Content" | "Complete";
 
-// 思维导图状态
+// Mind Map Status
 export type MindMapStatus = "Pending" | "Processing" | "Completed" | "Failed";
 
-// 思维导图状态数字到字符串的映射
+// Mind map status mapping from number to string
 export const MindMapStatusMap: Record<number, MindMapStatus> = {
   0: "Pending",
   1: "Processing",
@@ -138,7 +138,7 @@ export const MindMapStatusMap: Record<number, MindMapStatus> = {
   3: "Failed",
 };
 
-// 思维导图响应
+// Mind Map Response
 export interface MindMapResponse {
   owner: string;
   repo: string;
@@ -149,7 +149,7 @@ export interface MindMapResponse {
   content: string | null;
 }
 
-// 思维导图节点（解析后的结构）
+// Mind map node（Parsed structure）
 export interface MindMapNode {
   title: string;
   filePath?: string;
@@ -157,7 +157,7 @@ export interface MindMapNode {
   children: MindMapNode[];
 }
 
-// 步骤数字到字符串的映射
+// Step number to string mapping
 export const ProcessingStepMap: Record<number, ProcessingStep> = {
   0: "Workspace",
   1: "Catalog",

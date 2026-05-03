@@ -3,35 +3,35 @@ using System.ComponentModel.DataAnnotations;
 namespace OpenDeepWiki.Models.Auth;
 
 /// <summary>
-/// 注册请求
+/// Register request
 /// </summary>
 public class RegisterRequest
 {
     /// <summary>
-    /// 用户名
+    /// Username
     /// </summary>
-    [Required(ErrorMessage = "用户名不能为空")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "用户名长度必须在2-50之间")]
+    [Required(ErrorMessage = "Username cannot be empty")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "Username length must be between 2 and 50")]
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// 邮箱
+    /// Email
     /// </summary>
-    [Required(ErrorMessage = "邮箱不能为空")]
-    [EmailAddress(ErrorMessage = "邮箱格式不正确")]
+    [Required(ErrorMessage = "Email cannot be empty")]
+    [EmailAddress(ErrorMessage = "Email format is incorrect")]
     public string Email { get; set; } = string.Empty;
 
     /// <summary>
-    /// 密码
+    /// Password
     /// </summary>
-    [Required(ErrorMessage = "密码不能为空")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "密码长度必须在6-100之间")]
+    [Required(ErrorMessage = "Password cannot be empty")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Password length must be between 6 and 100")]
     public string Password { get; set; } = string.Empty;
 
     /// <summary>
-    /// 确认密码
+    /// Confirm password
     /// </summary>
-    [Required(ErrorMessage = "确认密码不能为空")]
-    [Compare("Password", ErrorMessage = "两次密码输入不一致")]
+    [Required(ErrorMessage = "Confirm password cannot be empty")]
+    [Compare("Password", ErrorMessage = "The two passwords entered are inconsistent")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }

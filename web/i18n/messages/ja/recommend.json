@@ -1,32 +1,32 @@
 {
-  "title": "推奨",
-  "subtitle": "トレンドと推奨リポジトリを発見",
-  "subtitleWithCount": "{count}個のリポジトリから厳選した推奨",
-  "refresh": "更新",
-  "allLanguages": "すべての言語",
+  "title": "Recommended",
+  "subtitle": "トレンドとRecommendedリポジトリをDiscovery / Find",
+  "subtitleWithCount": "{count}Piece(s)のリポジトリからCarefully selectedしたRecommended",
+  "refresh": "Update",
+  "allLanguages": "すべてのLanguage",
   "strategies": {
-    "default": "あなた向け",
+    "default": "あなたTo / Towardsけ",
     "popular": "トレンド",
     "personalized": "パーソナライズ",
-    "explore": "探索"
+    "explore": "Explore"
   },
   "reasons": {
-    "popular": "人気プロジェクト",
-    "highSubscription": "高い購読数",
-    "recentlyActive": "最近活動中",
-    "matchPreference": "あなたの好みに合致",
-    "matchTechStack": "あなたのテックスタックに合致",
-    "similarUsers": "類似ユーザーが推奨",
-    "comprehensive": "推奨"
+    "popular": "Popularプロジェクト",
+    "highSubscription": "HighいSubscription count",
+    "recentlyActive": "Recent活動In/Medium",
+    "matchPreference": "あなたのGoodみにConsistent / Matching",
+    "matchTechStack": "あなたのテックスタックにConsistent / Matching",
+    "similarUsers": "類似ユーザーがRecommended",
+    "comprehensive": "Recommended"
   },
   "actions": {
-    "notInterested": "興味がない"
+    "notInterested": "Interestがない"
   },
   "empty": {
-    "title": "推奨がまだありません",
-    "description": "より多くのリポジトリを追加してパーソナライズされた推奨を取得してください"
+    "title": "Recommendedがまだありません",
+    "description": "よりMany / MultipleくのリポジトリをAppendしてパーソナライズされたRecommendedをAcquire / Obtainしてください"
   },
   "score": {
-    "label": "推奨スコア"
+    "label": "Recommendedスコア"
   }
 }

@@ -7,7 +7,7 @@ import { decodeRouteSegment } from "@/lib/repo-route";
 import { cookies } from "next/headers";
 import RouteProviders from "@/app/route-providers";
 
-// 禁用缓存
+// Disable cache
 export const dynamic = "force-dynamic";
 
 interface RepoLayoutProps {
@@ -53,12 +53,12 @@ export default async function RepoLayout({ children, params }: RepoLayoutProps) 
 
   let content: React.ReactNode;
 
-  // API请求失败或仓库不存在，检查GitHub
+  // APIRequest failed or repository does not exist，Check / InspectGitHub
   if (!tree || !tree.exists) {
     const gitHubInfo = await getGitHubInfo(decodedOwner, decodedRepo);
     content = <RepositoryNotFound owner={decodedOwner} repo={decodedRepo} gitHubInfo={gitHubInfo} />;
   }
-  // 仓库正在处理中或等待处理
+  // Repository is processing or waiting for processing
   else if (tree.statusName === "Pending" || tree.statusName === "Processing" || tree.statusName === "Failed") {
     content = (
       <RepositoryProcessingStatus
@@ -68,7 +68,7 @@ export default async function RepoLayout({ children, params }: RepoLayoutProps) 
       />
     );
   }
-  // 仓库已完成但没有文档
+  // Repository completed but no documents
   else if (tree.nodes.length === 0) {
     content = (
       <RepositoryProcessingStatus
@@ -79,7 +79,7 @@ export default async function RepoLayout({ children, params }: RepoLayoutProps) 
     );
   }
   else {
-    // 获取分支和语言数据
+    // Get branch and language data
     const branches = await getBranchesData(decodedOwner, decodedRepo);
     const cookieStore = await cookies();
     const uiLocale = cookieStore.get("NEXT_LOCALE")?.value === "zh" ? "zh" : "en";

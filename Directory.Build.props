@@ -1,13 +1,13 @@
 <Project>
   <PropertyGroup>
-    <!-- 允许预发行版本包 -->
+    <!-- Allow pre-release packages -->
     <!-- <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile> -->
     <!-- <RestoreLockedMode Condition="$(ContinuousIntegrationBuild) == 'true'">true</RestoreLockedMode> -->
     
-    <!-- 忽略预发行版本警告 -->
+    <!-- Ignore pre-release version warnings -->
     <NoWarn>$(NoWarn);NU1604;NU1903</NoWarn>
     
-    <!-- 包验证配置 -->
+    <!-- Package validation configuration -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <WarningsNotAsErrors>NU1604;NU1903</WarningsNotAsErrors>
   </PropertyGroup>

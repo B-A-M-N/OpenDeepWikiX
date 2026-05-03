@@ -89,13 +89,13 @@ public class RepositoryProcessingWorker(
                 break;
             }
 
-            // 清除旧的处理日志
+            // Clear old processing logs
             if (processingLogService != null)
             {
                 await processingLogService.ClearLogsAsync(repository.Id, stoppingToken);
             }
 
-            // 设置当前仓库ID到WikiGenerator
+            // Set current repository ID to WikiGenerator
             if (wikiGenerator is WikiGenerator generator)
             {
                 generator.SetCurrentRepository(repository.Id);
@@ -107,7 +107,7 @@ public class RepositoryProcessingWorker(
             context.Repositories.Update(repository);
             await context.SaveChangesAsync(stoppingToken);
 
-            // 记录开始处理
+            // Log start of processing
             if (processingLogService != null)
             {
                 await processingLogService.LogAsync(repository.Id, ProcessingStep.Workspace, 
@@ -136,7 +136,7 @@ public class RepositoryProcessingWorker(
                     "Repository processing completed successfully. RepositoryId: {RepositoryId}, Repository: {Org}/{Repo}, Duration: {Duration}ms",
                     repository.Id, repository.OrgName, repository.RepoName, stopwatch.ElapsedMilliseconds);
 
-                // 记录完成
+                // Log completion
                 if (processingLogService != null)
                 {
                     await processingLogService.LogAsync(repository.Id, ProcessingStep.Complete, 
@@ -161,7 +161,7 @@ public class RepositoryProcessingWorker(
                     "Repository processing failed. RepositoryId: {RepositoryId}, Repository: {Org}/{Repo}, Duration: {Duration}ms, ErrorType: {ErrorType}",
                     repository.Id, repository.OrgName, repository.RepoName, stopwatch.ElapsedMilliseconds, ex.GetType().Name);
 
-                // 记录失败
+                // Log failure
                 if (processingLogService != null)
                 {
                     await processingLogService.LogAsync(repository.Id, ProcessingStep.Content, 
@@ -257,7 +257,7 @@ public class RepositoryProcessingWorker(
             "Starting branch processing. BranchId: {BranchId}, Branch: {BranchName}, Repository: {Org}/{Repo}, LastCommitId: {LastCommitId}",
             branch.Id, branch.BranchName, repository.OrgName, repository.RepoName, branch.LastCommitId ?? "none");
 
-        // 记录准备工作区
+        // Log workspace preparation
         if (processingLogService != null)
         {
             await processingLogService.LogAsync(repository.Id, ProcessingStep.Workspace, 
@@ -275,14 +275,14 @@ public class RepositoryProcessingWorker(
             "Workspace prepared. WorkingDirectory: {WorkingDirectory}, CurrentCommit: {CurrentCommit}, PreviousCommit: {PreviousCommit}, IsIncremental: {IsIncremental}",
             workspace.WorkingDirectory, workspace.CommitId, workspace.PreviousCommitId ?? "none", workspace.IsIncremental);
 
-        // 记录工作区准备完成
+        // Log workspace preparation complete
         if (processingLogService != null)
         {
             await processingLogService.LogAsync(repository.Id, ProcessingStep.Workspace, 
                 $"Workspace ready, Commit: {workspace.CommitId[..Math.Min(7, workspace.CommitId.Length)]}", cancellationToken: stoppingToken);
         }
 
-        // 检测并更新仓库主要编程语言（仅在首次处理或语言为空时）
+        // Detect and update repository primary programming language (only on first process or if empty)
         if (string.IsNullOrEmpty(repository.PrimaryLanguage))
         {
             var detectedLanguage = await repositoryAnalyzer.DetectPrimaryLanguageAsync(workspace, stoppingToken);
@@ -432,8 +432,8 @@ public class RepositoryProcessingWorker(
             else
             {
                 // Full generation: generate catalog and all documents
-                // 思维导图由 MindMapWorker 独立后台任务生成
-                // 翻译任务由 TranslationWorker 独立后台任务扫描并创建
+                // Mind maps are generated independently by the MindMapWorker background task
+                // Translation tasks are scanned and created independently by the TranslationWorker background task
                 logger.LogDebug("Performing full wiki generation for {LanguageCode}", language.LanguageCode);
 
                 // Use combined catalog+documents method for cleaner pipeline

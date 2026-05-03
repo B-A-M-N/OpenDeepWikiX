@@ -103,7 +103,7 @@ export function PublicRepositoryCard({ repository }: PublicRepositoryCardProps) 
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
   const [subscribeLoading, setSubscribeLoading] = useState(false);
 
-  // 获取收藏和订阅状态
+  // Get collection and subscription status
   useEffect(() => {
     if (!user) return;
 
@@ -116,7 +116,7 @@ export function PublicRepositoryCard({ repository }: PublicRepositoryCardProps) 
         setIsBookmarked(bookmarkRes.isBookmarked);
         setIsSubscribed(subscribeRes.isSubscribed);
       } catch {
-        // 静默处理错误
+        // Silently handle errors
       }
     };
 
@@ -210,7 +210,7 @@ export function PublicRepositoryCard({ repository }: PublicRepositoryCardProps) 
                   </div>
                 )}
               </div>
-              {/* 收藏和订阅按钮 - 仅登录用户可见 */}
+              {/* Favorite and subscribe buttons - Visible only to logged-in users */}
               {user && (
                 <div className="flex items-center gap-1">
                   <Button

@@ -10,13 +10,13 @@ namespace OpenDeepWiki.Tests.Chat.Queue;
 
 /// <summary>
 /// Property-based tests for message merge correctness.
-/// Feature: multi-platform-agent-chat, Property 11: 消息合并正确性
+/// Feature: multi-platform-agent-chat, Property 11: Message merging correctness
 /// Validates: Requirements 8.4
 /// </summary>
 public class MessageMergePropertyTests
 {
     /// <summary>
-    /// 生成短消息内容（长度在1-50之间）
+    /// Generate short message content（Length between1-50Between）
     /// </summary>
     private static Gen<string> GenerateShortContent()
     {
@@ -29,13 +29,13 @@ public class MessageMergePropertyTests
             "Thanks",
             "Got it",
             "Sure",
-            "好的",
-            "收到"
+            "Okay",
+            "Received"
         );
     }
     
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -47,7 +47,7 @@ public class MessageMergePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -55,7 +55,7 @@ public class MessageMergePropertyTests
     }
     
     /// <summary>
-    /// 生成消息数量（2-10）
+    /// Generate message count（2-10）
     /// </summary>
     private static Gen<int> GenerateMessageCount()
     {
@@ -63,7 +63,7 @@ public class MessageMergePropertyTests
     }
 
     /// <summary>
-    /// 创建测试用的 TextMessageMerger
+    /// Create for testing TextMessageMerger
     /// </summary>
     private static TextMessageMerger CreateMerger(int mergeThreshold = 500, int mergeWindowMs = 2000)
     {
@@ -77,7 +77,7 @@ public class MessageMergePropertyTests
     }
     
     /// <summary>
-    /// 创建测试消息
+    /// Create test message
     /// </summary>
     private static IChatMessage CreateMessage(string content, string senderId, string platform, DateTimeOffset timestamp)
     {
@@ -93,8 +93,8 @@ public class MessageMergePropertyTests
     }
 
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 多条连续的短文本消息，合并后的消息内容应包含所有原始消息的内容。
+    /// Property 11: Message merging correctness
+    /// For any Multiple consecutive short text messages，The content of the merged message should contain the content of all original messages。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -109,7 +109,7 @@ public class MessageMergePropertyTests
                 var merger = CreateMerger();
                 var baseTime = DateTimeOffset.UtcNow;
                 
-                // 创建消息列表
+                // Create message list
                 var messages = new List<IChatMessage>();
                 var contents = new List<string>();
                 for (var i = 0; i < count; i++)
@@ -119,21 +119,21 @@ public class MessageMergePropertyTests
                     messages.Add(CreateMessage(content, userId, platform, baseTime.AddMilliseconds(i * 100)));
                 }
                 
-                // 尝试合并
+                // Try to merge
                 var result = merger.TryMerge(messages);
                 
                 if (!result.WasMerged)
-                    return true; // 如果没有合并，跳过验证
+                    return true; // If not merged，Skip validation
                 
-                // 验证合并后的内容包含所有原始内容
+                // Verify merged content contains all original content
                 var mergedContent = result.Messages[0].Content;
                 return contents.All(c => mergedContent.Contains(c));
             });
     }
 
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 多条连续的短文本消息，合并后的消息内容顺序应与原始消息顺序一致。
+    /// Property 11: Message merging correctness
+    /// For any Multiple consecutive short text messages，The order of the merged message content should be consistent with the original message order。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -148,20 +148,20 @@ public class MessageMergePropertyTests
                 var merger = CreateMerger();
                 var baseTime = DateTimeOffset.UtcNow;
                 
-                // 创建消息列表
+                // Create message list
                 var messages = new List<IChatMessage>();
                 for (var i = 0; i < count; i++)
                 {
                     messages.Add(CreateMessage($"Msg{i}", userId, platform, baseTime.AddMilliseconds(i * 100)));
                 }
                 
-                // 尝试合并
+                // Try to merge
                 var result = merger.TryMerge(messages);
                 
                 if (!result.WasMerged)
-                    return true; // 如果没有合并，跳过验证
+                    return true; // If not merged，Skip validation
                 
-                // 验证顺序：每个消息内容在合并结果中的位置应该是递增的
+                // Verify order：Position of each message content in merged result should be incremental
                 var mergedContent = result.Messages[0].Content;
                 var lastIndex = -1;
                 for (var i = 0; i < count; i++)
@@ -177,8 +177,8 @@ public class MessageMergePropertyTests
     }
     
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 来自不同发送者的消息，不应被合并。
+    /// Property 11: Message merging correctness
+    /// For any Messages from different senders，Should not be merged。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -190,7 +190,7 @@ public class MessageMergePropertyTests
             GenerateValidPlatform().ToArbitrary(),
             (userId1, userId2, platform) =>
             {
-                // 跳过相同用户的情况
+                // Skip cases with identical users
                 if (userId1 == userId2) return true;
                 
                 var merger = CreateMerger();
@@ -202,14 +202,14 @@ public class MessageMergePropertyTests
                     CreateMessage("Msg2", userId2, platform, baseTime.AddMilliseconds(100))
                 };
                 
-                // 不应该能够合并
+                // Should not be able to merge
                 return !merger.CanMerge(messages);
             });
     }
 
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 来自不同平台的消息，不应被合并。
+    /// Property 11: Message merging correctness
+    /// For any Messages from different platforms，Should not be merged。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -228,14 +228,14 @@ public class MessageMergePropertyTests
                     CreateMessage("Msg2", userId, "qq", baseTime.AddMilliseconds(100))
                 };
                 
-                // 不应该能够合并
+                // Should not be able to merge
                 return !merger.CanMerge(messages);
             });
     }
     
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 非文本类型的消息，不应被合并。
+    /// Property 11: Message merging correctness
+    /// For any Non-text messages，Should not be merged。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -257,20 +257,20 @@ public class MessageMergePropertyTests
                         MessageId = Guid.NewGuid().ToString(),
                         SenderId = userId,
                         Content = "image.png",
-                        MessageType = ChatMessageType.Image, // 非文本类型
+                        MessageType = ChatMessageType.Image, // Non-text type
                         Platform = platform,
                         Timestamp = baseTime.AddMilliseconds(100)
                     }
                 };
                 
-                // 不应该能够合并
+                // Should not be able to merge
                 return !merger.CanMerge(messages);
             });
     }
     
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 超过合并阈值的消息，不应被合并。
+    /// Property 11: Message merging correctness
+    /// For any Messages exceeding merge threshold，Should not be merged。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -281,24 +281,24 @@ public class MessageMergePropertyTests
             GenerateValidPlatform().ToArbitrary(),
             (userId, platform) =>
             {
-                var merger = CreateMerger(mergeThreshold: 20); // 设置较小的阈值
+                var merger = CreateMerger(mergeThreshold: 20); // Set a smaller threshold
                 var baseTime = DateTimeOffset.UtcNow;
                 
-                // 创建总长度超过阈值的消息
+                // Create messages with total length exceeding threshold
                 var messages = new List<IChatMessage>
                 {
                     CreateMessage("This is a long message", userId, platform, baseTime),
                     CreateMessage("Another long message here", userId, platform, baseTime.AddMilliseconds(100))
                 };
                 
-                // 不应该能够合并
+                // Should not be able to merge
                 return !merger.CanMerge(messages);
             });
     }
 
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 超过时间窗口的消息，不应被合并。
+    /// Property 11: Message merging correctness
+    /// For any Messages exceeding time window，Should not be merged。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -309,24 +309,24 @@ public class MessageMergePropertyTests
             GenerateValidPlatform().ToArbitrary(),
             (userId, platform) =>
             {
-                var merger = CreateMerger(mergeWindowMs: 1000); // 1秒时间窗口
+                var merger = CreateMerger(mergeWindowMs: 1000); // 1second time window
                 var baseTime = DateTimeOffset.UtcNow;
                 
-                // 创建时间间隔超过窗口的消息
+                // Create messages with time interval exceeding window
                 var messages = new List<IChatMessage>
                 {
                     CreateMessage("Msg1", userId, platform, baseTime),
-                    CreateMessage("Msg2", userId, platform, baseTime.AddMilliseconds(2000)) // 超过1秒
+                    CreateMessage("Msg2", userId, platform, baseTime.AddMilliseconds(2000)) // Over1second(s)
                 };
                 
-                // 不应该能够合并
+                // Should not be able to merge
                 return !merger.CanMerge(messages);
             });
     }
     
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 单条消息，不应被合并。
+    /// Property 11: Message merging correctness
+    /// For any Single message，Should not be merged。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -345,14 +345,14 @@ public class MessageMergePropertyTests
                     CreateMessage("Single message", userId, platform, baseTime)
                 };
                 
-                // 单条消息不应该能够合并
+                // Single message should not be mergeable
                 return !merger.CanMerge(messages);
             });
     }
     
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 合并后的消息，应保留发送者和平台信息。
+    /// Property 11: Message merging correctness
+    /// For any Merged message，should retain sender and platform information。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -367,28 +367,28 @@ public class MessageMergePropertyTests
                 var merger = CreateMerger();
                 var baseTime = DateTimeOffset.UtcNow;
                 
-                // 创建消息列表
+                // Create message list
                 var messages = new List<IChatMessage>();
                 for (var i = 0; i < count; i++)
                 {
                     messages.Add(CreateMessage($"Msg{i}", userId, platform, baseTime.AddMilliseconds(i * 100)));
                 }
                 
-                // 尝试合并
+                // Try to merge
                 var result = merger.TryMerge(messages);
                 
                 if (!result.WasMerged)
-                    return true; // 如果没有合并，跳过验证
+                    return true; // If not merged，Skip validation
                 
-                // 验证发送者和平台信息
+                // Verify sender and platform information
                 var merged = result.Messages[0];
                 return merged.SenderId == userId && merged.Platform == platform;
             });
     }
     
     /// <summary>
-    /// Property 11: 消息合并正确性
-    /// For any 合并后的消息，类型应为 Text。
+    /// Property 11: Message merging correctness
+    /// For any Merged message，Type should be Text。
     /// Validates: Requirements 8.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -403,20 +403,20 @@ public class MessageMergePropertyTests
                 var merger = CreateMerger();
                 var baseTime = DateTimeOffset.UtcNow;
                 
-                // 创建消息列表
+                // Create message list
                 var messages = new List<IChatMessage>();
                 for (var i = 0; i < count; i++)
                 {
                     messages.Add(CreateMessage($"Msg{i}", userId, platform, baseTime.AddMilliseconds(i * 100)));
                 }
                 
-                // 尝试合并
+                // Try to merge
                 var result = merger.TryMerge(messages);
                 
                 if (!result.WasMerged)
-                    return true; // 如果没有合并，跳过验证
+                    return true; // If not merged，Skip validation
                 
-                // 验证消息类型
+                // Verify message type
                 return result.Messages[0].MessageType == ChatMessageType.Text;
             });
     }

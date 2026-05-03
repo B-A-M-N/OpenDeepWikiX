@@ -7,23 +7,23 @@ import { ChatPanel } from "./chat-panel"
 import { getChatConfig, DocContext, CatalogItem } from "@/lib/chat-api"
 
 /**
- * 对话助手属性
+ * Chat assistant attributes
  */
 export interface ChatAssistantProps {
-  /** 文档上下文 */
+  /** Document Context */
   context: DocContext
-  /** 应用ID（嵌入模式） */
+  /** AppID（Embedding mode） */
   appId?: string
-  /** 自定义图标URL */
+  /** Custom iconURL */
   iconUrl?: string
-  /** 用户级启用覆盖（localStorage 切换），undefined 时使用服务端配置 */
+  /** User-level enablement override（localStorage Switch），undefined Use server-side configuration when... */
   enabledOverride?: boolean
 }
 
 /**
- * 对话助手组件
+ * Chat assistant component
  * 
- * 整合悬浮球和对话面板，管理展开/收起状态
+ * Integrate floating ball and chat panel，Management expand/Collapsed state
  * 
  * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 5.1, 5.2
  */
@@ -38,17 +38,17 @@ export function ChatAssistant({
   const [isEnabled, setIsEnabled] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(true)
 
-  // 加载配置检查是否启用
+  // Load configuration and check if enabled
   React.useEffect(() => {
     const checkEnabled = async () => {
       try {
         const config = await getChatConfig()
-        // enabledOverride 优先，否则用服务端配置
+        // enabledOverride Priority，Otherwise use server-side configuration
         setIsEnabled(enabledOverride ?? config.isEnabled)
       } catch (err) {
         console.warn(t("assistant.loadConfigFailed"), err)
-        // 配置接口不可用时默认开启，让用户可以尝试聊天
-        // 如果后端确实不支持_chat_，模型请求会返回明确的错误
+        // Default to enabled when configuration interface is unavailable，Let users try chatting
+        // If backend truly does not support_chat_，Model request returns explicit error
         setIsEnabled(enabledOverride ?? true)
       } finally {
         setIsLoading(false)
@@ -66,7 +66,7 @@ export function ChatAssistant({
     setIsOpen(false)
   }, [])
 
-  // 加载中不显示
+  // Not displayed while loading
   if (isLoading) {
     return null
   }
@@ -90,7 +90,7 @@ export function ChatAssistant({
 }
 
 /**
- * 从RepoTreeNode构建CatalogItem
+ * FromRepoTreeNodeBuildCatalogItem
  */
 export interface RepoTreeNode {
   title: string

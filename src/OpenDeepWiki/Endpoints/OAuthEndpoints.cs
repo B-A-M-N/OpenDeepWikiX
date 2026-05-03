@@ -5,17 +5,17 @@ using OpenDeepWiki.Services.OAuth;
 namespace OpenDeepWiki.Endpoints;
 
 /// <summary>
-/// OAuth认证相关端点
+/// OAuth authentication related endpoints
 /// </summary>
 public static class OAuthEndpoints
 {
     public static IEndpointRouteBuilder MapOAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/oauth")
-            .WithTags("OAuth认证")
+            .WithTags("OAuth Authentication")
             .WithOpenApi();
 
-        // 获取OAuth授权URL
+        // Get OAuth Authorize URL
         group.MapGet("/{provider}/authorize", async (
             [FromRoute] string provider,
             [FromQuery] string? state,
@@ -36,39 +36,53 @@ public static class OAuthEndpoints
             }
         })
         .WithName("GetOAuthAuthorizationUrl")
-        .WithSummary("获取OAuth授权URL")
-        .WithDescription("支持的提供商: github, gitee")
+        .WithSummary("Get OAuth Authorize URL")
+        .WithDescription("Supported providers: github, gitee")
         .Produces<object>(200)
         .Produces(400);
 
-        // OAuth回调处理
+        // OAuthCallback processing
         group.MapGet("/{provider}/callback", async (
             [FromRoute] string provider,
             [FromQuery] string code,
             [FromQuery] string? state,
+            [FromQuery] string? returnUrl,
+            [FromServices] IConfiguration configuration,
             [FromServices] IOAuthService oauthService) =>
         {
             try
             {
                 var response = await oauthService.HandleCallbackAsync(provider, code, state);
-                return Results.Ok(new { success = true, data = response });
+
+                // Determine frontend URL for redirect after OAuth callback
+                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/')
+                    ?? configuration["BASE_URL"]?.TrimEnd('/')
+                    ?? "http://localhost:3001";
+
+                // Build callback URL with token in fragment (not query - more secure)
+                var separator = returnUrl?.Contains('?') == true ? '&' : '?';
+                var redirectUrl = $"{frontendUrl}{returnUrl}{separator}token={Uri.EscapeDataString(response.AccessToken)}&expiresIn={response.ExpiresIn}";
+
+                return Results.Redirect(redirectUrl);
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(new { success = false, message = ex.Message });
+                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/') ?? "http://localhost:3001";
+                return Results.Redirect($"{frontendUrl}/auth?error={Uri.EscapeDataString(ex.Message)}");
             }
             catch (Exception ex)
             {
-                return Results.BadRequest(new { success = false, message = ex.Message });
+                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/') ?? "http://localhost:3001";
+                return Results.Redirect($"{frontendUrl}/auth?error={Uri.EscapeDataString(ex.Message)}");
             }
         })
         .WithName("OAuthCallback")
-        .WithSummary("OAuth回调处理")
-        .WithDescription("OAuth提供商回调此端点以完成授权流程")
+        .WithSummary("OAuth Callback processing")
+        .WithDescription("OAuth provider calls back this endpoint to complete the authorization process")
         .Produces<LoginResponse>(200)
         .Produces(400);
 
-        // GitHub登录快捷方式
+        // GitHub Login shortcut
         group.MapGet("/github/login", async (
             [FromQuery] string? state,
             [FromServices] IOAuthService oauthService) =>
@@ -84,10 +98,10 @@ public static class OAuthEndpoints
             }
         })
         .WithName("GitHubLogin")
-        .WithSummary("GitHub登录")
+        .WithSummary("GitHub Login")
         .ExcludeFromDescription();
 
-        // Gitee登录快捷方式
+        // Gitee Login shortcut
         group.MapGet("/gitee/login", async (
             [FromQuery] string? state,
             [FromServices] IOAuthService oauthService) =>
@@ -103,7 +117,7 @@ public static class OAuthEndpoints
             }
         })
         .WithName("GiteeLogin")
-        .WithSummary("Gitee登录")
+        .WithSummary("Gitee Login")
         .ExcludeFromDescription();
 
         return app;

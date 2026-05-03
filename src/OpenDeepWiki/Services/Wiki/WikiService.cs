@@ -14,7 +14,7 @@ public class WikiService(IContext context)
     private const string DefaultLanguageCode = "zh";
 
     /// <summary>
-    /// 获取 Wiki 目录结构
+    /// Get Wiki catalog structure
     /// </summary>
     [HttpGet("/{org}/{repo}/catalog")]
     public async Task<WikiCatalogResponse> GetCatalogAsync(string org, string repo)
@@ -48,7 +48,7 @@ public class WikiService(IContext context)
     }
 
     /// <summary>
-    /// 获取 Wiki 文档内容
+    /// Get Wiki document content
     /// </summary>
     [HttpGet("/{org}/{repo}/doc/{*path}")]
     public async Task<WikiDocResponse> GetDocAsync(string org, string repo, string path)

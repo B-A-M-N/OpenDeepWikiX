@@ -5,148 +5,148 @@ using OpenDeepWiki.Entities;
 namespace OpenDeepWiki.Models;
 
 /// <summary>
-/// 仓库提交请求
+/// Repository submission request
 /// </summary>
 public class RepositorySubmitRequest
 {
     /// <summary>
-    /// Git地址
+    /// Git URL
     /// </summary>
     [Required]
     [StringLength(500)]
     public string GitUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库名称
+    /// Repository name
     /// </summary>
     [Required]
     [StringLength(100)]
     public string RepoName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库组织
+    /// Repository organization
     /// </summary>
     [Required]
     [StringLength(100)]
     public string OrgName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库账户
+    /// Repository account
     /// </summary>
     [StringLength(200)]
     public string? AuthAccount { get; set; }
 
     /// <summary>
-    /// 仓库密码（明文存储）
+    /// Repository password (stored in plain text)
     /// </summary>
     [StringLength(500)]
     public string? AuthPassword { get; set; }
 
     /// <summary>
-    /// 仓库分支
+    /// Repository branch
     /// </summary>
     [Required]
     [StringLength(200)]
     public string BranchName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库当前生成语言
+    /// Repository current generation language
     /// </summary>
     [Required]
     [StringLength(50)]
     public string LanguageCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 是否公开
+    /// Whether public
     /// </summary>
     public bool IsPublic { get; set; } = true;
 }
 
 /// <summary>
-/// 压缩包仓库提交请求
+/// Archive repository submission request
 /// </summary>
 public class ArchiveRepositorySubmitRequest
 {
     /// <summary>
-    /// 仓库组织
+    /// Repository organization
     /// </summary>
     [Required]
     [StringLength(100)]
     public string OrgName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库名称
+    /// Repository name
     /// </summary>
     [Required]
     [StringLength(100)]
     public string RepoName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 分支名称
+    /// Branch name
     /// </summary>
     [StringLength(200)]
     public string BranchName { get; set; } = "main";
 
     /// <summary>
-    /// 文档语言
+    /// Document language
     /// </summary>
     [Required]
     [StringLength(50)]
     public string LanguageCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 是否公开
+    /// Whether public
     /// </summary>
     public bool IsPublic { get; set; } = false;
 
     /// <summary>
-    /// 上传的 ZIP 压缩包
+    /// Uploaded ZIP archive
     /// </summary>
     [Required]
     public IFormFile? Archive { get; set; }
 }
 
 /// <summary>
-/// 本地目录仓库提交请求
+/// Local directory repository submission request
 /// </summary>
 public class LocalDirectoryRepositorySubmitRequest
 {
     /// <summary>
-    /// 仓库组织
+    /// Repository organization
     /// </summary>
     [Required]
     [StringLength(100)]
     public string OrgName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库名称
+    /// Repository name
     /// </summary>
     [Required]
     [StringLength(100)]
     public string RepoName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 服务器本地目录
+    /// Server local directory
     /// </summary>
     [Required]
     [StringLength(500)]
     public string LocalPath { get; set; } = string.Empty;
 
     /// <summary>
-    /// 分支名称
+    /// Branch name
     /// </summary>
     [StringLength(200)]
     public string BranchName { get; set; } = "main";
 
     /// <summary>
-    /// 文档语言
+    /// Document language
     /// </summary>
     [Required]
     [StringLength(50)]
     public string LanguageCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 是否公开
+    /// Whether public
     /// </summary>
     public bool IsPublic { get; set; } = false;
 }

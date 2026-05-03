@@ -1,7 +1,5 @@
 # OpenDeepWiki
 
-[中文](README.zh-CN.md) | [English](README.md)
-
 <div align="center">
   <img src="/img/favicon.png" alt="OpenDeepWiki Logo" width="220" />
   <h3>AI-Driven Code Knowledge Base</h3>
@@ -44,6 +42,12 @@ Our enterprise service offers comprehensive support and flexibility for business
 - [x] Support user management (CRUD operations on users)
 - [x] Support user permission management
 - [x] Support repository-level generation of different fine-tuning framework datasets
+
+---
+
+# Roadmap
+
+- [ ] **Multi-Repo Deep Research**: Support for agentic, question-driven research across multiple repositories (at least 2, up to 5) with unified synthesis and grounded citations.
 
 ---
 

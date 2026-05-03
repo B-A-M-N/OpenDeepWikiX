@@ -1,17 +1,17 @@
 ---
-title: 数据库配置
-description: 将 SQLite 或 PostgreSQL 配置为 OpenDeepWiki 的数据库后端。
+title: Database Configuration
+description: Configure SQLite or PostgreSQL as the database backend for OpenDeepWiki.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-# 数据库配置
+# Database Configuration
 
-OpenDeepWiki 支持两个数据库后端：**SQLite**（默认）和 **PostgreSQL**。数据库类型由 `DB_TYPE` 环境变量控制。
+OpenDeepWiki supports two database backends: **SQLite** (default) and **PostgreSQL**. The database type is controlled by the `DB_TYPE` environment variable.
 
-## SQLite（默认）
+## SQLite (Default)
 
-SQLite 无需额外设置。数据库文件会在首次运行时自动创建。
+SQLite requires no additional setup. The database file will be created automatically on the first run.
 
 ```yaml title="compose.yaml"
 environment:
@@ -19,30 +19,30 @@ environment:
   - CONNECTION_STRING=Data Source=/data/opendeepwiki.db
 ```
 
-### 何时使用 SQLite
+### When to use SQLite
 
-- 开发和测试
-- 小到中等规模的部署（单实例）
-- 快速设置，基础设施最少
+- Development and Testing
+- Small to medium scale deployment (single instance)
+- Quick setup, minimal infrastructure
 
 <Callout type="info">
-  在 Docker 中运行时，数据库文件存储在 `/data` 卷中。确保卷已映射以在容器重启后保持数据。
+  When running in Docker, the database file is stored in the `/data` volume. Ensure volumes are mapped to persist data after container restarts.
 </Callout>
 
-### SQLite 文件位置
+### SQLite File Location
 
-| 环境 | 默认路径 |
+| Environment | Default Path |
 |---|---|
 | Docker | `/data/opendeepwiki.db` |
-| 本地开发 | `./opendeepwiki.db`（项目根目录） |
+| Local development | `./opendeepwiki.db` (Project root directory) |
 
 ## PostgreSQL
 
-对于生产工作负载，推荐使用 PostgreSQL。它提供更好的并发性、可扩展性和数据完整性。
+For production workloads, it is recommended to use PostgreSQL. It provides better concurrency, scalability, and data integrity.
 
-### 使用 PostgreSQL 的 Docker Compose
+### Use PostgreSQL with Docker Compose
 
-将 PostgreSQL 服务添加到你的 `compose.yaml`：
+Add the PostgreSQL service to your `compose.yaml`:
 
 ```yaml title="compose.yaml"
 services:
@@ -59,7 +59,7 @@ services:
       - "5432:5432"
 
   opendeepwiki:
-    # ... 其他配置 ...
+    # ... Other Configurations ...
     environment:
       - DB_TYPE=postgresql
       - CONNECTION_STRING=Host=db;Database=opendeepwiki;Username=postgres;Password=your-secure-password
@@ -67,15 +67,15 @@ services:
       - db
 
   web:
-    # ... 其他配置 ...
+    # ... Other Configurations ...
 
 volumes:
   pgdata:
 ```
 
-### 外部 PostgreSQL
+### External PostgreSQL
 
-连接到现有的 PostgreSQL 实例：
+Connect to an existing PostgreSQL instance:
 
 ```yaml title="compose.yaml"
 environment:
@@ -83,58 +83,58 @@ environment:
   - CONNECTION_STRING=Host=your-db-host;Port=5432;Database=opendeepwiki;Username=your-user;Password=your-password
 ```
 
-### 连接字符串格式
+### Connection String Format
 
-PostgreSQL 连接字符串遵循标准 Npgsql 格式：
+The PostgreSQL connection string follows the standard Npgsql format:
 
 ```
 Host=<host>;Port=<port>;Database=<database>;Username=<user>;Password=<password>
 ```
 
-| 参数 | 默认值 | 描述 |
+| Parameter | Default Value | Description |
 |---|---|---|
-| `Host` | — | 数据库服务器主机名或 IP |
-| `Port` | `5432` | PostgreSQL 端口 |
-| `Database` | — | 数据库名称 |
-| `Username` | — | 数据库用户 |
-| `Password` | — | 数据库密码 |
+| `Host` | — | Database server hostname or IP |
+| `Port` | `5432` | PostgreSQL port |
+| `Database` | — | Database name |
+| `Username` | — | Database user |
+| `Password` | — | Database password |
 
-### 何时使用 PostgreSQL
+### When to use PostgreSQL
 
-- 生产部署
-- 高并发或大规模使用
-- 需要强大的备份和复制
-- 多实例部署
+- Production deployment
+- High concurrency or large-scale use
+- Need for powerful backup and replication
+- Multi-instance deployment
 
-## 数据库初始化
+## Database Initialization
 
-OpenDeepWiki 在启动时自动运行数据库迁移。无需手动迁移步骤 — 应用在首次启动时创建所有必要的表和架构。
+OpenDeepWiki automatically runs database migrations at startup. No manual migration steps are required — the app creates all necessary tables and schemas on the first startup.
 
 <Callout type="info">
-  数据库迁移通过启动期间的 `DbInitializer.InitializeAsync()` 自动应用。这对 SQLite 和 PostgreSQL 都适用。
+  Database migrations are automatically applied during startup via `DbInitializer.InitializeAsync()`. This applies to both SQLite and PostgreSQL.
 </Callout>
 
-## 切换数据库
+## Switch Database
 
-从 SQLite 迁移到 PostgreSQL：
+To migrate from SQLite to PostgreSQL:
 
-1. 设置 PostgreSQL 实例
-2. 在环境中更新 `DB_TYPE` 和 `CONNECTION_STRING`
-3. 重启应用 — 架构将自动创建
-4. 重新提交仓库以重新生成文档
+1. Set up a PostgreSQL instance
+2. Update the environment variables `DB_TYPE` and `CONNECTION_STRING`
+3. Restart the application — the schema will be created automatically
+4. Resubmit your repository to regenerate the documentation
 
 <Callout type="warn">
-  SQLite 和 PostgreSQL 之间没有内置的数据迁移工具。切换数据库需要从仓库重新生成文档。
+  There is no built-in data migration tool between SQLite and PostgreSQL. Switching databases requires regenerating the documentation from the repository.
 </Callout>
 
-## 配置参考
+## Configuration Reference
 
-| 变量 | 值 | 默认值 | 描述 |
+| Variable | Values | Default Value | Description |
 |---|---|---|---|
-| `DB_TYPE` | `sqlite`、`postgresql` | `sqlite` | 数据库后端类型 |
-| `CONNECTION_STRING` | 连接字符串 | `Data Source=/data/opendeepwiki.db` | 数据库连接字符串 |
+| `DB_TYPE` | `sqlite`, `postgresql` | `sqlite` | Database backend type |
+| `CONNECTION_STRING` | Connection string | `Data Source=/data/opendeepwiki.db` | Database connection string |
 
-数据库类型也可以通过 `appsettings.json` 设置：
+The database type can also be set via `appsettings.json`:
 
 ```json title="appsettings.json"
 {
@@ -147,4 +147,4 @@ OpenDeepWiki 在启动时自动运行数据库迁移。无需手动迁移步骤 
 }
 ```
 
-环境变量优先于 `appsettings.json` 值。
+Environment variables take precedence over values in `appsettings.json`.

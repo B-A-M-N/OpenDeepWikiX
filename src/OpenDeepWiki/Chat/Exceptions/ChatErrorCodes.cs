@@ -1,96 +1,96 @@
 namespace OpenDeepWiki.Chat.Exceptions;
 
 /// <summary>
-/// 对话助手错误码常量
-/// 定义所有对话相关的错误码，用于前后端统一错误处理
+/// Chat assistant error code constants
+/// Define all conversation-related error codes，Used for unified error handling between frontend and backend
 /// Requirements: 11.1, 11.2, 11.3
 /// </summary>
 public static class ChatErrorCodes
 {
-    #region 功能状态错误 (1xxx)
+    #region Function status error (1xxx)
     
     /// <summary>
-    /// 对话助手功能未启用
+    /// Chat assistant function not enabled
     /// </summary>
     public const string FEATURE_DISABLED = "FEATURE_DISABLED";
     
     /// <summary>
-    /// 功能配置缺失
+    /// Missing feature configuration
     /// </summary>
     public const string CONFIG_MISSING = "CONFIG_MISSING";
     
     #endregion
 
-    #region 模型相关错误 (2xxx)
+    #region Model-related error (2xxx)
     
     /// <summary>
-    /// 模型不可用
+    /// Model unavailable
     /// </summary>
     public const string MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE";
     
     /// <summary>
-    /// 模型配置无效
+    /// Invalid model configuration
     /// </summary>
     public const string MODEL_CONFIG_INVALID = "MODEL_CONFIG_INVALID";
     
     /// <summary>
-    /// 没有可用的模型
+    /// No models available
     /// </summary>
     public const string NO_AVAILABLE_MODELS = "NO_AVAILABLE_MODELS";
     
     #endregion
 
-    #region 应用相关错误 (3xxx)
+    #region App-related errors (3xxx)
     
     /// <summary>
-    /// 无效的AppId
+    /// InvalidAppId
     /// </summary>
     public const string INVALID_APP_ID = "INVALID_APP_ID";
     
     /// <summary>
-    /// 应用未配置模型
+    /// App not configured with models
     /// </summary>
     public const string APP_MODEL_NOT_CONFIGURED = "APP_MODEL_NOT_CONFIGURED";
     
     /// <summary>
-    /// 应用已禁用
+    /// App disabled
     /// </summary>
     public const string APP_DISABLED = "APP_DISABLED";
     
     #endregion
 
-    #region 域名校验错误 (4xxx)
+    #region Domain validation error (4xxx)
     
     /// <summary>
-    /// 域名不在允许列表中
+    /// Domain name is not in the allowed list
     /// </summary>
     public const string DOMAIN_NOT_ALLOWED = "DOMAIN_NOT_ALLOWED";
     
     /// <summary>
-    /// 无法获取请求来源域名
+    /// Unable to get request source domain
     /// </summary>
     public const string DOMAIN_UNKNOWN = "DOMAIN_UNKNOWN";
     
     #endregion
 
-    #region 限流错误 (5xxx)
+    #region Rate limiting error (5xxx)
     
     /// <summary>
-    /// 请求频率超限
+    /// Request frequency limit exceeded
     /// </summary>
     public const string RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED";
     
     #endregion
 
-    #region 文档相关错误 (6xxx)
+    #region Document related error (6xxx)
     
     /// <summary>
-    /// 文档不存在
+    /// Document does not exist
     /// </summary>
     public const string DOCUMENT_NOT_FOUND = "DOCUMENT_NOT_FOUND";
     
     /// <summary>
-    /// 文档访问被拒绝
+    /// Document access denied
     /// </summary>
     public const string DOCUMENT_ACCESS_DENIED = "DOCUMENT_ACCESS_DENIED";
     
@@ -101,98 +101,98 @@ public static class ChatErrorCodes
     
     #endregion
 
-    #region 工具调用错误 (7xxx)
+    #region Tool call error (7xxx)
     
     /// <summary>
-    /// MCP调用失败
+    /// MCPCall failed
     /// </summary>
     public const string MCP_CALL_FAILED = "MCP_CALL_FAILED";
     
     /// <summary>
-    /// 工具执行失败
+    /// Tool execution failed
     /// </summary>
     public const string TOOL_EXECUTION_FAILED = "TOOL_EXECUTION_FAILED";
     
     /// <summary>
-    /// 工具不存在
+    /// Tool does not exist
     /// </summary>
     public const string TOOL_NOT_FOUND = "TOOL_NOT_FOUND";
     
     #endregion
 
-    #region 连接和超时错误 (8xxx)
+    #region Connection and timeout errors (8xxx)
     
     /// <summary>
-    /// 连接失败
+    /// Connection failed
     /// </summary>
     public const string CONNECTION_FAILED = "CONNECTION_FAILED";
     
     /// <summary>
-    /// 请求超时
+    /// Request timeout
     /// </summary>
     public const string REQUEST_TIMEOUT = "REQUEST_TIMEOUT";
     
     /// <summary>
-    /// SSE流中断
+    /// SSEStream interrupted
     /// </summary>
     public const string STREAM_INTERRUPTED = "STREAM_INTERRUPTED";
     
     #endregion
 
-    #region 内部错误 (9xxx)
+    #region Internal Error (9xxx)
     
     /// <summary>
-    /// 内部服务器错误
+    /// Internal Server Error
     /// </summary>
     public const string INTERNAL_ERROR = "INTERNAL_ERROR";
     
     /// <summary>
-    /// 未知错误
+    /// Unknown error
     /// </summary>
     public const string UNKNOWN_ERROR = "UNKNOWN_ERROR";
     
     #endregion
 
     /// <summary>
-    /// 获取错误码对应的默认消息
+    /// Get default message corresponding to error code
     /// </summary>
-    /// <param name="errorCode">错误码</param>
-    /// <returns>默认错误消息</returns>
+    /// <param name="errorCode">Error code</param>
+    /// <returns>Default error message</returns>
     public static string GetDefaultMessage(string errorCode)
     {
         return errorCode switch
         {
-            FEATURE_DISABLED => "对话助手功能未启用",
-            CONFIG_MISSING => "功能配置缺失",
-            MODEL_UNAVAILABLE => "模型不可用，请选择其他模型",
-            MODEL_CONFIG_INVALID => "模型配置无效",
-            NO_AVAILABLE_MODELS => "暂无可用模型，请联系管理员配置",
-            INVALID_APP_ID => "无效的应用ID",
-            APP_MODEL_NOT_CONFIGURED => "应用未配置AI模型",
-            APP_DISABLED => "应用已禁用",
-            DOMAIN_NOT_ALLOWED => "当前域名不在允许列表中",
-            DOMAIN_UNKNOWN => "无法获取请求来源域名",
-            RATE_LIMIT_EXCEEDED => "请求频率超限，请稍后重试",
-            DOCUMENT_NOT_FOUND => "文档不存在",
-            DOCUMENT_ACCESS_DENIED => "文档访问被拒绝",
+            FEATURE_DISABLED => "Chat assistant function not enabled",
+            CONFIG_MISSING => "Missing feature configuration",
+            MODEL_UNAVAILABLE => "Model unavailable，Please select another model",
+            MODEL_CONFIG_INVALID => "Invalid model configuration",
+            NO_AVAILABLE_MODELS => "No models available yet，Please contact administrator for configuration",
+            INVALID_APP_ID => "Invalid applicationID",
+            APP_MODEL_NOT_CONFIGURED => "App not configuredAIModel",
+            APP_DISABLED => "App disabled",
+            DOMAIN_NOT_ALLOWED => "Current domain is not in the allowlist",
+            DOMAIN_UNKNOWN => "Unable to get request source domain",
+            RATE_LIMIT_EXCEEDED => "Request frequency limit exceeded，Please try again later",
+            DOCUMENT_NOT_FOUND => "Document does not exist",
+            DOCUMENT_ACCESS_DENIED => "Document access denied",
             REPOSITORY_NOT_FOUND => "Repository not found",
-            MCP_CALL_FAILED => "MCP工具调用失败",
-            TOOL_EXECUTION_FAILED => "工具执行失败",
-            TOOL_NOT_FOUND => "工具不存在",
-            CONNECTION_FAILED => "连接失败，请检查网络",
-            REQUEST_TIMEOUT => "请求超时，请重试",
-            STREAM_INTERRUPTED => "数据流中断，请重试",
+            MCP_CALL_FAILED => "MCPTool call failed",
+            TOOL_EXECUTION_FAILED => "Tool execution failed",
+            TOOL_NOT_FOUND => "Tool does not exist",
+            CONNECTION_FAILED => "Connection failed，Please check your network",
+            REQUEST_TIMEOUT => "Request timeout，Please try again",
+            STREAM_INTERRUPTED => "Data stream interruption，Please try again",
             INTERNAL_ERROR => "Internal server error",
-            UNKNOWN_ERROR => "未知错误",
-            _ => "发生错误"
+            UNKNOWN_ERROR => "Unknown error",
+            _ => "Error occurred"
         };
     }
 
     /// <summary>
-    /// 判断错误是否可重试
+    /// Determine if error is retryable
     /// </summary>
-    /// <param name="errorCode">错误码</param>
-    /// <returns>是否可重试</returns>
+    /// <param name="errorCode">Error code</param>
+    /// <returns>Whether it is retryable</returns>
     public static bool IsRetryable(string errorCode)
     {
         return errorCode switch

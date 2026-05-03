@@ -930,8 +930,8 @@ profile management, and account settings.
 
 **Chinese (zh):**
 ```markdown
-## 概述
-UserService 负责处理所有用户相关的操作，包括注册、个人资料管理和账户设置。
+## Overview / Introduction
+UserService Responsible for handling all user-related operations，Including registration、Personal profile management and account settings。
 ```
 
 ---

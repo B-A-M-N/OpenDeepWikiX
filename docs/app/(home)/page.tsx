@@ -15,39 +15,39 @@ import {
 const features = [
   {
     icon: Zap,
-    title: '快速转换',
+    title: 'Quick Conversion',
     description:
-      '使用 AI 驱动的分析，在几分钟内将任何 GitHub、GitLab 或 Gitee 仓库转换为全面的 wiki。',
+      'Use AI Driven Analysis，In a few minutes, any GitHub、GitLab or Gitee Repository converted to comprehensive wiki。',
   },
   {
     icon: Globe,
-    title: '多语言支持',
+    title: 'Multi-language support',
     description:
-      '使用内置翻译支持为全球团队生成多种语言的文档。',
+      'Generate documentation in multiple languages for global teams using built-in translation support。',
   },
   {
     icon: GitBranch,
-    title: '代码结构图',
+    title: 'Code structure diagram',
     description:
-      '使用 Mermaid 自动生成架构图和代码结构可视化。',
+      'Use Mermaid Automatically generate architecture diagrams and code structure visualization。',
   },
   {
     icon: Puzzle,
-    title: '自定义模型支持',
+    title: 'Custom model support',
     description:
-      '使用 OpenAI、Azure OpenAI、Anthropic 或任何兼容的 API 提供商进行 wiki 生成。',
+      'Use OpenAI、Azure OpenAI、Anthropic or any compatible API Provider performs wiki Generate。',
   },
   {
     icon: Brain,
-    title: 'AI 智能分析',
+    title: 'AI Intelligent analysis',
     description:
-      '利用 Semantic Kernel 进行智能代码分析、目录生成和内容创建。',
+      'Use / Utilize Semantic Kernel Perform intelligent code analysis、Directory generation and content creation。',
   },
   {
     icon: Plug,
-    title: 'MCP 协议',
+    title: 'MCP Protocol',
     description:
-      '通过模型上下文协议（MCP）使用 Streamable HTTP 或 SSE 模式与 AI 工具集成。',
+      'Via Model Context Protocol（MCP）Use Streamable HTTP or SSE Mode and AI Tool integration。',
   },
 ];
 
@@ -55,22 +55,22 @@ const steps = [
   {
     number: 1,
     icon: Terminal,
-    title: '克隆和配置',
-    description: '克隆仓库并在环境变量中设置你的 AI 提供商 API 密钥。',
+    title: 'Clone and configure',
+    description: 'Clone the repository and set your in environment variables AI Provider API Key。',
     code: 'git clone https://github.com/AIDotNet/OpenDeepWiki.git',
   },
   {
     number: 2,
     icon: Settings,
-    title: '使用 Docker 启动',
-    description: '使用 Docker Compose 一条命令启动后端 API 和前端。',
+    title: 'Use Docker Start / Startup',
+    description: 'Use Docker Compose One command to start the backend API And frontend。',
     code: 'docker compose up -d',
   },
   {
     number: 3,
     icon: Rocket,
-    title: '生成 Wiki',
-    description: '提交仓库 URL，让 AI 分析代码库以生成全面的文档。',
+    title: 'Generate Wiki',
+    description: 'Submit Repository URL，Let AI Analyze codebase to generate comprehensive documentation。',
     code: 'Open http://localhost:3000',
   },
 ];
@@ -82,21 +82,21 @@ export default function HomePage() {
       <section className="flex flex-col items-center justify-center text-center px-6 py-24 md:py-32">
         <div className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm text-fd-muted-foreground mb-6">
           <Zap className="size-4" />
-          <span>AI 驱动的代码知识库</span>
+          <span>AI Driven Code Knowledge Base</span>
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">
           OpenDeepWiki
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-fd-muted-foreground">
-          使用 AI 驱动的分析将任何 GitHub、GitLab 或 Gitee 仓库转换为全面的 wiki。
-          更快地理解代码库，更快地让开发者上手，并保持文档始终最新。
+          Use AI Driven analysis will any GitHub、GitLab or Gitee Repository converted to comprehensive wiki。
+          Understand the codebase faster，Get developers started faster，and keep the documentation up to date。
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/docs"
             className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-6 py-3 text-sm font-medium text-fd-primary-foreground shadow transition-colors hover:bg-fd-primary/90"
           >
-            快速开始
+            Quick Start
             <ArrowRight className="size-4" />
           </Link>
           <a
@@ -115,10 +115,10 @@ export default function HomePage() {
       <section className="px-6 py-16 md:py-24">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-3xl font-bold tracking-tight">
-            核心功能
+            Core functions
           </h2>
           <p className="mt-3 text-center text-fd-muted-foreground">
-            将代码仓库转换为活跃文档所需的一切。
+            Everything needed to convert code repository into active documents。
           </p>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => (
@@ -143,10 +143,10 @@ export default function HomePage() {
       <section className="border-t px-6 py-16 md:py-24">
         <div className="mx-auto max-w-4xl">
           <h2 className="text-center text-3xl font-bold tracking-tight">
-            快速开始
+            Quick Start
           </h2>
           <p className="mt-3 text-center text-fd-muted-foreground">
-            三个简单步骤即可启动并运行。
+            Up and running in three simple steps。
           </p>
           <div className="mt-12 space-y-8">
             {steps.map((step) => (
@@ -181,17 +181,17 @@ export default function HomePage() {
       <section className="border-t px-6 py-16 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight">
-            准备好开始了吗？
+            Ready to start?？
           </h2>
           <p className="mt-3 text-fd-muted-foreground">
-            深入了解文档或在 GitHub 上探索源代码。
+            Learn more about the documentation or in GitHub Explore source code on。
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/docs"
               className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-6 py-3 text-sm font-medium text-fd-primary-foreground shadow transition-colors hover:bg-fd-primary/90"
             >
-              阅读文档
+              Read document
               <ArrowRight className="size-4" />
             </Link>
             <a
@@ -200,7 +200,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border px-6 py-3 text-sm font-medium transition-colors hover:bg-fd-accent"
             >
-              在 GitHub 上查看
+              At / In / On GitHub View on
             </a>
           </div>
         </div>

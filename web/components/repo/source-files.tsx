@@ -12,20 +12,20 @@ interface SourceFilesProps {
 }
 
 /**
- * 构建文件的 Git 平台链接
+ * for build files Git Platform Link
  */
 function buildFileUrl(gitUrl: string, branch: string, filePath: string): string {
-  // 规范化 URL
+  // Normalization URL
   let normalizedUrl = gitUrl.replace(/\.git$/, "").trim();
   
-  // 转换 SSH 格式为 HTTPS
+  // Conversion SSH Format is HTTPS
   if (normalizedUrl.startsWith("git@")) {
     normalizedUrl = normalizedUrl.replace("git@", "https://").replace(":", "/");
   }
   
   normalizedUrl = normalizedUrl.replace(/\/$/, "");
   
-  // 根据平台构建 URL
+  // Build based on platform URL
   if (normalizedUrl.includes("github.com")) {
     return `${normalizedUrl}/blob/${branch}/${filePath}`;
   } else if (normalizedUrl.includes("gitlab.com") || normalizedUrl.includes("gitlab")) {
@@ -36,7 +36,7 @@ function buildFileUrl(gitUrl: string, branch: string, filePath: string): string 
     return `${normalizedUrl}/src/${branch}/${filePath}`;
   }
   
-  // 默认使用 GitHub 格式
+  // Default use GitHub Format
   return `${normalizedUrl}/blob/${branch}/${filePath}`;
 }
 
@@ -44,15 +44,15 @@ export function SourceFiles({ files, gitUrl, branch }: SourceFilesProps) {
   const params = useParams();
   const searchParams = useSearchParams();
   
-  // 从 URL 参数获取仓库信息
+  // From URL Get repository information via parameters
   const owner = decodeRouteSegment(params.owner as string);
   const repo = decodeRouteSegment(params.repo as string);
   const currentBranch = searchParams.get("branch") || branch || "main";
   
-  // 构建默认的 Git URL
+  // Build default Git URL
   const defaultGitUrl = gitUrl || `https://github.com/${owner}/${repo}`;
   
-  // 对文件进行分组（按目录）
+  // Group files（By Directory）
   const groupedFiles = useMemo(() => {
     const groups: Record<string, string[]> = {};
     
@@ -66,7 +66,7 @@ export function SourceFiles({ files, gitUrl, branch }: SourceFilesProps) {
       groups[dir].push(file);
     });
     
-    // 按目录名排序
+    // Sort by directory name
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [files]);
   

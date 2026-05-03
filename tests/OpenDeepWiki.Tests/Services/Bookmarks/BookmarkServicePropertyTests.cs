@@ -69,9 +69,9 @@ public class BookmarkServicePropertyTests
 
         public (bool Success, string? ErrorMessage, string? BookmarkId) AddBookmark(string userId, string repositoryId)
         {
-            if (!_repositories.ContainsKey(repositoryId)) return (false, "仓库不存在", null);
-            if (!_users.ContainsKey(userId)) return (false, "用户不存在", null);
-            if (_bookmarks.Contains((userId, repositoryId))) return (false, "已收藏该仓库", null);
+            if (!_repositories.ContainsKey(repositoryId)) return (false, "Repository not found", null);
+            if (!_users.ContainsKey(userId)) return (false, "User not found", null);
+            if (_bookmarks.Contains((userId, repositoryId))) return (false, "Repository already bookmarked", null);
 
             var bookmarkId = Guid.NewGuid().ToString();
             _bookmarks.Add((userId, repositoryId));
@@ -81,7 +81,7 @@ public class BookmarkServicePropertyTests
 
         public (bool Success, string? ErrorMessage) RemoveBookmark(string userId, string repositoryId)
         {
-            if (!_bookmarks.Contains((userId, repositoryId))) return (false, "收藏记录不存在");
+            if (!_bookmarks.Contains((userId, repositoryId))) return (false, "Bookmark record not found");
 
             _bookmarks.Remove((userId, repositoryId));
             var repo = _repositories[repositoryId];
@@ -92,7 +92,7 @@ public class BookmarkServicePropertyTests
 
 
     /// <summary>
-    /// Property 1: 收藏操作原子性
+    /// Property 1: Bookmark operation atomicity
     /// **Validates: Requirements 4.1, 4.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -114,11 +114,11 @@ public class BookmarkServicePropertyTests
 
                 return success && finalHasBookmark && finalCount == initialCount + 1;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 1: 收藏操作原子性");
+            .Label("Feature: repository-bookmark-subscription, Property 1: Bookmark operation atomicity");
     }
 
     /// <summary>
-    /// Property 1: 收藏操作原子性 - 计数增量验证
+    /// Property 1: Bookmark operation atomicity - Count increment validation
     /// **Validates: Requirements 4.1, 4.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -150,12 +150,12 @@ public class BookmarkServicePropertyTests
 
                 return success && finalCount == initialCount + 1;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 1: 收藏操作原子性 - 计数增量验证");
+            .Label("Feature: repository-bookmark-subscription, Property 1: Bookmark operation atomicity - Count increment validation");
     }
 
 
     /// <summary>
-    /// Property 2: 取消收藏操作原子性
+    /// Property 2: Unbookmark operation atomicity
     /// **Validates: Requirements 5.1, 5.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -179,11 +179,11 @@ public class BookmarkServicePropertyTests
 
                 return success && !finalHasBookmark && finalCount == countAfterAdd - 1;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 2: 取消收藏操作原子性");
+            .Label("Feature: repository-bookmark-subscription, Property 2: Unbookmark operation atomicity");
     }
 
     /// <summary>
-    /// Property 2: 取消收藏操作原子性 - 计数减量验证
+    /// Property 2: Unbookmark operation atomicity - Count decrement validation
     /// **Validates: Requirements 5.1, 5.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -218,12 +218,12 @@ public class BookmarkServicePropertyTests
 
                 return success && finalCount == countAfterAdd - 1;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 2: 取消收藏操作原子性 - 计数减量验证");
+            .Label("Feature: repository-bookmark-subscription, Property 2: Unbookmark operation atomicity - Count decrement validation");
     }
 
 
     /// <summary>
-    /// Property 5: 收藏计数非负不变量
+    /// Property 5: Bookmark count non-negative invariant
     /// **Validates: Requirements 1.4, 5.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -252,11 +252,11 @@ public class BookmarkServicePropertyTests
 
                 return store.GetBookmarkCount(repository.Id) >= 0;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 5: 收藏计数非负不变量");
+            .Label("Feature: repository-bookmark-subscription, Property 5: Bookmark count non-negative invariant");
     }
 
     /// <summary>
-    /// Property 5: 收藏计数非负不变量 - 多用户场景
+    /// Property 5: Bookmark count non-negative invariant - Multi-user scenario
     /// **Validates: Requirements 1.4, 5.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -279,11 +279,11 @@ public class BookmarkServicePropertyTests
 
                 return store.GetBookmarkCount(repository.Id) >= 0;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 5: 收藏计数非负不变量 - 多用户场景");
+            .Label("Feature: repository-bookmark-subscription, Property 5: Bookmark count non-negative invariant - Multi-user scenario");
     }
 
     /// <summary>
-    /// Property 5: 收藏计数非负不变量 - 边界情况
+    /// Property 5: Bookmark count non-negative invariant - Boundary case
     /// **Validates: Requirements 1.4, 5.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -314,11 +314,11 @@ public class BookmarkServicePropertyTests
 
                 return !success && finalCount == 0;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 5: 收藏计数非负不变量 - 边界情况");
+            .Label("Feature: repository-bookmark-subscription, Property 5: Bookmark count non-negative invariant - Boundary case");
     }
 
     /// <summary>
-    /// Property 9: 收藏列表完整性
+    /// Property 9: Bookmark list integrity
     /// **Validates: Requirements 6.1**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -346,11 +346,11 @@ public class BookmarkServicePropertyTests
 
                 return allBookmarked && bookmarkCount == repositories.Count;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 9: 收藏列表完整性");
+            .Label("Feature: repository-bookmark-subscription, Property 9: Bookmark list integrity");
     }
 
     /// <summary>
-    /// Property 10: 收藏列表排序
+    /// Property 10: Bookmark list sorting
     /// **Validates: Requirements 6.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -383,11 +383,11 @@ public class BookmarkServicePropertyTests
                 var expectedOrder = bookmarkOrder.AsEnumerable().Reverse().ToList();
                 return sortedBookmarks.SequenceEqual(expectedOrder);
             })
-            .Label("Feature: repository-bookmark-subscription, Property 10: 收藏列表排序");
+            .Label("Feature: repository-bookmark-subscription, Property 10: Bookmark list sorting");
     }
 
     /// <summary>
-    /// Property 11: 收藏列表分页正确性
+    /// Property 11: Bookmark list pagination correctness
     /// **Validates: Requirements 6.4**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -424,11 +424,11 @@ public class BookmarkServicePropertyTests
 
                 return true;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 11: 收藏列表分页正确性");
+            .Label("Feature: repository-bookmark-subscription, Property 11: Bookmark list pagination correctness");
     }
 
     /// <summary>
-    /// Property 12: 收藏状态查询一致性
+    /// Property 12: Bookmark status query consistency
     /// **Validates: Requirements 9.1**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -450,7 +450,7 @@ public class BookmarkServicePropertyTests
                 var status = store.HasBookmark(user.Id, repository.Id);
                 return status == shouldBookmark;
             })
-            .Label("Feature: repository-bookmark-subscription, Property 12: 收藏状态查询一致性");
+            .Label("Feature: repository-bookmark-subscription, Property 12: Bookmark status query consistency");
     }
 
     private class MockBookmarkStoreWithTime

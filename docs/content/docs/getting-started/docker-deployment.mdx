@@ -1,103 +1,103 @@
 ---
-title: Docker 部署
-description: OpenDeepWiki 的详细 Docker 部署指南，包括特定架构的构建和生产配置。
+title: Docker Deployment
+description: OpenDeepWiki Detailed / Details of Docker Deployment guide，Including builds for specific architectures and production configurations。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-# Docker 部署
+# Docker Deployment
 
-本指南涵盖了超出 [快速开始](/docs/getting-started) 范围的高级 Docker 部署场景。
+This guide covers ... beyond ... [Quick Start](/docs/getting-started) Advanced scope Docker Deployment scenario。
 
-## Docker Compose 概览
+## Docker Compose Overview
 
-项目根目录的 `compose.yaml` 定义了两个服务：
+In project root directory `compose.yaml` Two services defined：
 
-| 服务 | 镜像 | 端口 | 描述 |
+| Service | Mirror/Image | Port | Description |
 |---|---|---|---|
-| `opendeepwiki` | 后端 API 镜像 | `8080` | 带有 AI 处理的 ASP.NET Core API |
-| `web` | 前端镜像 | `3000` | Next.js 前端应用 |
+| `opendeepwiki` | Backend API Mirror/Image | `8080` | With AI Processed ASP.NET Core API |
+| `web` | Frontend image | `3000` | Next.js Frontend application |
 
-前端依赖于后端，并在其健康检查通过后才启动。
+Frontend depends on backend，and only starts after its health check passes。
 
-## 构建镜像
+## Build image
 
-### 构建所有镜像
+### Build all images
 
 ```bash
 docker-compose build
 ```
 
-### 特定架构构建
+### Architecture-specific build
 
-为特定 CPU 架构构建：
+For specific CPU Architecture build：
 
 ```bash
-# ARM64（Apple Silicon、AWS Graviton 等）
+# ARM64（Apple Silicon、AWS Graviton etc. / Wait）
 docker-compose build --build-arg ARCH=arm64
 
 # AMD64（Intel/AMD x86_64）
 docker-compose build --build-arg ARCH=amd64
 ```
 
-### 构建单个服务
+### Build single service
 
 ```bash
-# 仅后端
+# Backend only
 docker-compose build opendeepwiki
 
-# 仅前端
+# Frontend only
 docker-compose build web
 ```
 
-如果已安装 `make`，可以使用简写命令：
+If already installed `make`，Can use short-hand commands：
 
 ```bash
-make build          # 构建全部
-make build-arm      # ARM 架构
-make build-amd      # AMD 架构
+make build          # Build all
+make build-arm      # ARM Architecture
+make build-amd      # AMD Architecture
 ```
 
-## 生产环境运行
+## Run in production environment
 
-### 后台启动
+### Start in background
 
 ```bash
 docker-compose up -d
 ```
 
-### 查看日志
+### View logs
 
 ```bash
 docker-compose logs -f
 ```
 
-### 停止服务
+### Stop service
 
 ```bash
 docker-compose down
 ```
 
-## 数据持久化
+## Data Persistence
 
-后端将数据存储在映射到 `./data` 的 Docker 卷中：
+The backend stores data mapped to `./data` of / 's Docker In volume：
 
 ```yaml
 volumes:
   - ./data:/data
 ```
 
-此目录包含：
-- SQLite 数据库文件（如果使用 SQLite）
-- 用于分析的克隆仓库文件
+This directory contains：
+- SQLite Database File（If using SQLite）
+- Cloned repository files used for analysis
 
 <Callout type="warn">
-  在生产环境中定期备份 `./data` 目录。它包含所有生成的文档和仓库数据。
+  Regularly back up in production environment `./data` Directory / Catalog / Table of Contents。It contains all generated documents and repository data。
 </Callout>
 
-## 健康检查
+## Health Check
 
-后端包含内置的健康检查：
+Backend includes built-in health check：
 
 ```yaml
 healthcheck:
@@ -108,13 +108,13 @@ healthcheck:
   start_period: 15s
 ```
 
-前端服务在此健康检查通过后才启动，确保 API 已准备好。
+Frontend service starts only after this health check passes，Ensure API Ready。
 
-## 数据库配置
+## Database Configuration
 
-### SQLite（默认）
+### SQLite（Default）
 
-无需额外设置。数据库文件会自动创建：
+No additional setup required。Database file will be created automatically：
 
 ```yaml
 environment:
@@ -124,7 +124,7 @@ environment:
 
 ### PostgreSQL
 
-对于生产工作负载，推荐使用 PostgreSQL：
+For production workloads，Recommended to use PostgreSQL：
 
 ```yaml
 environment:
@@ -132,44 +132,44 @@ environment:
   - CONNECTION_STRING=Host=your-db-host;Database=opendeepwiki;Username=postgres;Password=your-password
 ```
 
-详见 [数据库配置](/docs/deployment/database)。
+See more [Database Configuration](/docs/deployment/database)。
 
-## AI 提供商配置
+## AI Provider Configuration
 
-OpenDeepWiki 为不同任务使用三个独立的 AI 配置：
+OpenDeepWiki Use three independent for different tasks AI Configuration：
 
-| 配置组 | 用途 | 关键变量 |
+| Configuration group | Purpose | Key Variables |
 |---|---|---|
-| 聊天 | 对话式 AI 功能 | `CHAT_API_KEY`、`ENDPOINT`、`CHAT_REQUEST_TYPE` |
-| Wiki 目录 | 生成文档结构 | `WIKI_CATALOG_MODEL`、`WIKI_CATALOG_ENDPOINT`、`WIKI_CATALOG_API_KEY` |
-| Wiki 内容 | 生成文档内容 | `WIKI_CONTENT_MODEL`、`WIKI_CONTENT_ENDPOINT`、`WIKI_CONTENT_API_KEY` |
+| Chat | Conversational AI Function / Feature | `CHAT_API_KEY`、`ENDPOINT`、`CHAT_REQUEST_TYPE` |
+| Wiki Directory / Catalog / Table of Contents | Generate documentation structure | `WIKI_CATALOG_MODEL`、`WIKI_CATALOG_ENDPOINT`、`WIKI_CATALOG_API_KEY` |
+| Wiki Content | Generate documentation content | `WIKI_CONTENT_MODEL`、`WIKI_CONTENT_ENDPOINT`、`WIKI_CONTENT_API_KEY` |
 
-所有三个都可以指向同一提供商，或者为每个任务使用不同的模型/提供商。
+All three can point to the same provider，or use a different model for each task/Provider。
 
-详见 [AI 提供商](/docs/deployment/ai-providers)。
+See more [AI Provider](/docs/deployment/ai-providers)。
 
-## 一键部署
+## One-click deployment
 
 ### Sealos
 
-一键部署 OpenDeepWiki 到 Sealos：
+One-click deployment OpenDeepWiki To / Until Sealos：
 
 [![Deploy on Sealos](https://raw.githubusercontent.com/labring-actions/templates/main/Deploy-on-Sealos.svg)](https://bja.sealos.run/?openapp=system-template%3FtemplateName%3DOpenDeepWiki)
 
-## 故障排除
+## Troubleshooting
 
-### 后端启动失败
+### Backend failed to start
 
-- 检查 AI API 密钥是否有效且端点可达
-- 验证 `CONNECTION_STRING` 对你的数据库类型是否正确
-- 查看日志：`docker-compose logs opendeepwiki`
+- Check / Inspect AI API Is key valid and endpoint reachable
+- Verification `CONNECTION_STRING` Is your database type correct
+- View logs：`docker-compose logs opendeepwiki`
 
-### 前端显示连接错误
+### Frontend shows connection error
 
-- 确保后端健康检查通过：`docker-compose ps`
-- `web` 服务中的 `API_PROXY_URL` 应指向后端容器：`http://opendeepwiki:8080`
+- Ensure backend health check passes：`docker-compose ps`
+- `web` In service `API_PROXY_URL` should point to the backend container：`http://opendeepwiki:8080`
 
-### 磁盘空间不足
+### Insufficient disk space
 
-- 克隆的仓库存储在 `./data` 中。通过 web UI 或 API 清理旧仓库
-- 如果使用 SQLite，数据库文件会随时间增长。对于大型部署，考虑切换到 PostgreSQL
+- Cloned repository is stored in `./data` In/Medium。Through web UI or API Clean up old repositories
+- If using SQLite，Database file will grow over time。For large-scale deployments，Consider switching to PostgreSQL

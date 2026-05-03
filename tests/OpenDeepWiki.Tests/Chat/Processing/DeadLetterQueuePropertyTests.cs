@@ -12,27 +12,27 @@ namespace OpenDeepWiki.Tests.Chat.Processing;
 
 /// <summary>
 /// Property-based tests for dead letter queue processing.
-/// Feature: multi-platform-agent-chat, Property 15: 死信队列处理
+/// Feature: multi-platform-agent-chat, Property 15: Dead-letter queue processing
 /// Validates: Requirements 10.4
 /// </summary>
 public class DeadLetterQueuePropertyTests
 {
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello",
             "Test message",
-            "你好世界",
+            "Hello World",
             "Message content 123",
             "Short"
         );
     }
 
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -44,7 +44,7 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -52,7 +52,7 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// 创建测试用的 DatabaseMessageQueue（最大重试次数为2）
+    /// Create for testing DatabaseMessageQueue（Maximum retries is2）
     /// </summary>
     private static DatabaseMessageQueue CreateMessageQueue(TestDbContext context, int maxRetryCount = 2)
     {
@@ -68,7 +68,7 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// 创建测试消息
+    /// Create test message
     /// </summary>
     private static QueuedMessage CreateQueuedMessage(string content, string platform, string userId)
     {
@@ -92,8 +92,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 处理失败且超过最大重试次数的消息，应被移入死信队列。
+    /// Property 15: Dead-letter queue processing
+    /// For any Messages that failed processing and exceeded the maximum number of retries，should be moved to dead letter queue。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -110,32 +110,32 @@ public class DeadLetterQueuePropertyTests
                 var queue = CreateMessageQueue(context, maxRetryCount: 2);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 出队
+                // Dequeue
                 var dequeued = queue.DequeueAsync().Result;
                 Assert.NotNull(dequeued);
 
-                // 第一次失败（重试次数变为1）
+                // First failure（Retry count becomes1）
                 queue.FailAsync(dequeued.Id, reason).Wait();
                 
-                // 验证还未进入死信队列
+                // Verify not yet entered dead letter queue
                 var deadLetterCount1 = queue.GetDeadLetterCountAsync().Result;
                 
-                // 重新入队（模拟重试）
+                // Re-enqueue（Simulate retry）
                 var entity1 = context.ChatMessageQueues.First();
                 entity1.Status = "Pending";
                 context.SaveChanges();
                 
-                // 再次出队
+                // Dequeue again
                 var dequeued2 = queue.DequeueAsync().Result;
                 Assert.NotNull(dequeued2);
                 
-                // 第二次失败（重试次数变为2，达到最大值）
+                // Second failure（Retry count becomes2，Reach maximum value）
                 queue.FailAsync(dequeued2.Id, reason).Wait();
 
-                // 验证已进入死信队列
+                // Verify entered dead letter queue
                 var deadLetterCount2 = queue.GetDeadLetterCountAsync().Result;
                 var queueLength = queue.GetQueueLengthAsync().Result;
 
@@ -144,8 +144,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 移入死信队列的消息，原队列中不再包含该消息。
+    /// Property 15: Dead-letter queue processing
+    /// For any Messages moved to dead-letter queue，Message no longer contained in the original queue。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -162,23 +162,23 @@ public class DeadLetterQueuePropertyTests
                 var queue = CreateMessageQueue(context, maxRetryCount: 1);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 出队
+                // Dequeue
                 var dequeued = queue.DequeueAsync().Result;
                 Assert.NotNull(dequeued);
 
-                // 失败（直接进入死信队列，因为 maxRetryCount=1）
+                // Failure（Directly enter dead-letter queue，Because maxRetryCount=1）
                 queue.FailAsync(dequeued.Id, reason).Wait();
 
-                // 验证原队列为空
+                // Verify original queue is empty
                 var queueLength = queue.GetQueueLengthAsync().Result;
                 
-                // 验证死信队列有消息
+                // Verify dead letter queue has messages
                 var deadLetterCount = queue.GetDeadLetterCountAsync().Result;
 
-                // 尝试再次出队，应该返回 null
+                // Try dequeuing again，should return null
                 var nextDequeued = queue.DequeueAsync().Result;
 
                 return queueLength == 0 && deadLetterCount == 1 && nextDequeued == null;
@@ -186,8 +186,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 死信队列中的消息，应保留原始消息内容和错误信息。
+    /// Property 15: Dead-letter queue processing
+    /// For any Messages in dead-letter queue，should retain original message content and error information。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -204,15 +204,15 @@ public class DeadLetterQueuePropertyTests
                 var queue = CreateMessageQueue(context, maxRetryCount: 1);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 出队并失败
+                // Dequeue and fail
                 var dequeued = queue.DequeueAsync().Result;
                 Assert.NotNull(dequeued);
                 queue.FailAsync(dequeued.Id, reason).Wait();
 
-                // 获取死信消息
+                // Get dead letter message
                 var deadLetters = queue.GetDeadLetterMessagesAsync().Result;
 
                 return deadLetters.Count == 1 &&
@@ -223,8 +223,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 死信队列中的消息，可以被重新处理。
+    /// Property 15: Dead-letter queue processing
+    /// For any Messages in dead-letter queue，Can be re-processed。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -241,21 +241,21 @@ public class DeadLetterQueuePropertyTests
                 var queue = CreateMessageQueue(context, maxRetryCount: 1);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 出队并失败
+                // Dequeue and fail
                 var dequeued = queue.DequeueAsync().Result;
                 Assert.NotNull(dequeued);
                 queue.FailAsync(dequeued.Id, reason).Wait();
 
-                // 验证在死信队列
+                // Verify in dead letter queue
                 var deadLetterCountBefore = queue.GetDeadLetterCountAsync().Result;
 
-                // 重新处理
+                // Reprocess
                 var reprocessed = queue.ReprocessDeadLetterAsync(dequeued.Id).Result;
 
-                // 验证已从死信队列移出
+                // Verify removed from dead letter queue
                 var deadLetterCountAfter = queue.GetDeadLetterCountAsync().Result;
                 var queueLength = queue.GetQueueLengthAsync().Result;
 
@@ -267,8 +267,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 死信队列中的消息，可以被删除。
+    /// Property 15: Dead-letter queue processing
+    /// For any Messages in dead-letter queue，Can be deleted。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -285,21 +285,21 @@ public class DeadLetterQueuePropertyTests
                 var queue = CreateMessageQueue(context, maxRetryCount: 1);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 出队并失败
+                // Dequeue and fail
                 var dequeued = queue.DequeueAsync().Result;
                 Assert.NotNull(dequeued);
                 queue.FailAsync(dequeued.Id, reason).Wait();
 
-                // 验证在死信队列
+                // Verify in dead letter queue
                 var deadLetterCountBefore = queue.GetDeadLetterCountAsync().Result;
 
-                // 删除
+                // Delete
                 var deleted = queue.DeleteDeadLetterAsync(dequeued.Id).Result;
 
-                // 验证已删除
+                // Verify deleted
                 var deadLetterCountAfter = queue.GetDeadLetterCountAsync().Result;
 
                 return deleted &&
@@ -309,8 +309,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 多条死信消息，清空操作应删除所有消息。
+    /// Property 15: Dead-letter queue processing
+    /// For any Multiple dead-letter messages，Clear operation should delete all messages。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 50)]
@@ -325,7 +325,7 @@ public class DeadLetterQueuePropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context, maxRetryCount: 1);
 
-                // 创建多条消息并使其进入死信队列
+                // Create multiple messages and move them to dead-letter queue
                 for (var i = 0; i < count; i++)
                 {
                     var message = CreateQueuedMessage($"Message_{i}", platform, userId);
@@ -335,13 +335,13 @@ public class DeadLetterQueuePropertyTests
                     queue.FailAsync(dequeued.Id, "Test failure").Wait();
                 }
 
-                // 验证死信队列有消息
+                // Verify dead letter queue has messages
                 var deadLetterCountBefore = queue.GetDeadLetterCountAsync().Result;
 
-                // 清空
+                // Empty / Clear
                 var clearedCount = queue.ClearDeadLetterQueueAsync().Result;
 
-                // 验证已清空
+                // Verify cleared
                 var deadLetterCountAfter = queue.GetDeadLetterCountAsync().Result;
 
                 return deadLetterCountBefore == count &&
@@ -351,8 +351,8 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// Property 15: 死信队列处理
-    /// For any 使用 MoveToDeadLetter 直接移入的消息，应立即进入死信队列。
+    /// Property 15: Dead-letter queue processing
+    /// For any Use MoveToDeadLetter Directly moved message，should immediately enter dead letter queue。
     /// Validates: Requirements 10.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -369,13 +369,13 @@ public class DeadLetterQueuePropertyTests
                 var queue = CreateMessageQueue(context);
                 var message = CreateQueuedMessage(content, platform, userId);
 
-                // 入队
+                // Enqueue
                 queue.EnqueueAsync(message).Wait();
 
-                // 直接移入死信队列
+                // Directly move to dead-letter queue
                 queue.MoveToDeadLetterAsync(message.Id, reason).Wait();
 
-                // 验证
+                // Verification
                 var deadLetterCount = queue.GetDeadLetterCountAsync().Result;
                 var queueLength = queue.GetQueueLengthAsync().Result;
 
@@ -384,7 +384,7 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// 空死信队列的清空操作应返回0
+    /// Clearing an empty dead-letter queue should return0
     /// </summary>
     [Fact]
     public async Task ClearEmptyDeadLetterQueue_ShouldReturnZero()
@@ -398,7 +398,7 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// 重新处理不存在的消息应返回 false
+    /// Reprocessing non-existent messages should return false
     /// </summary>
     [Fact]
     public async Task ReprocessNonExistentMessage_ShouldReturnFalse()
@@ -412,7 +412,7 @@ public class DeadLetterQueuePropertyTests
     }
 
     /// <summary>
-    /// 删除不存在的消息应返回 false
+    /// Deleting non-existent message should return false
     /// </summary>
     [Fact]
     public async Task DeleteNonExistentMessage_ShouldReturnFalse()

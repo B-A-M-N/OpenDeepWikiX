@@ -4,16 +4,16 @@ using OpenDeepWiki.Services.Admin;
 namespace OpenDeepWiki.Endpoints.Admin;
 
 /// <summary>
-/// 管理端统计数据端点
+/// Management end statistical data endpoint
 /// </summary>
 public static class AdminStatisticsEndpoints
 {
     public static RouteGroupBuilder MapAdminStatisticsEndpoints(this RouteGroupBuilder group)
     {
         var statisticsGroup = group.MapGroup("/statistics")
-            .WithTags("管理端-统计");
+            .WithTags("Management end / Admin side-Statistics");
 
-        // 获取仪表盘统计数据
+        // Get dashboard statistical data
         statisticsGroup.MapGet("/dashboard", async (
             [FromQuery] int days,
             [FromServices] IAdminStatisticsService statisticsService) =>
@@ -23,9 +23,9 @@ public static class AdminStatisticsEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("GetDashboardStatistics")
-        .WithSummary("获取仪表盘统计数据");
+        .WithSummary("Get dashboard statistical data");
 
-        // 获取 Token 消耗统计
+        // Get Token Consumption statistics
         statisticsGroup.MapGet("/token-usage", async (
             [FromQuery] int days,
             [FromServices] IAdminStatisticsService statisticsService) =>
@@ -35,9 +35,9 @@ public static class AdminStatisticsEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("GetTokenUsageStatistics")
-        .WithSummary("获取 Token 消耗统计");
+        .WithSummary("Get Token Consumption statistics");
 
-        // 获取 MCP 使用统计
+        // Get MCP Usage Statistics
         statisticsGroup.MapGet("/mcp-usage", async (
             [FromQuery] int days,
             [FromServices] IAdminMcpProviderService mcpService) =>
@@ -47,7 +47,7 @@ public static class AdminStatisticsEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("GetMcpUsageStatistics")
-        .WithSummary("获取 MCP 使用统计");
+        .WithSummary("Get MCP Usage Statistics");
 
         return group;
     }

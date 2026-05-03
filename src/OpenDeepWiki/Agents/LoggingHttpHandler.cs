@@ -3,8 +3,8 @@
 namespace OpenDeepWiki.Agents;
 
 /// <summary>
-/// 自定义 HTTP 消息处理器，用于拦截和记录请求/响应状态
-/// 支持 502/429 错误自动重试
+/// Custom HTTP Message processor，Used to intercept and log requests/Response status
+/// Support 502/429 Automatic retry on error
 /// </summary>
 public class LoggingHttpHandler(HttpMessageHandler innerHandler) : DelegatingHandler(innerHandler)
 {
@@ -34,12 +34,12 @@ public class LoggingHttpHandler(HttpMessageHandler innerHandler) : DelegatingHan
 
             try
             {
-                // 如果是重试，需要克隆请求（因为原请求可能已被消费）
+                // If it is a retry，Need to clone request（Because the original request might have been consumed）
                 var requestToSend = attempt == 1 ? request : await CloneRequestAsync(request);
 
                 response = await base.SendAsync(requestToSend, cancellationToken);
 
-                // 检查是否需要重试
+                // Check if retry is needed
                 if (ShouldRetry(response.StatusCode) && attempt < MaxRetryAttempts)
                 {
                     var retryDelay = GetRetryDelay(response, attempt);
@@ -106,7 +106,7 @@ public class LoggingHttpHandler(HttpMessageHandler innerHandler) : DelegatingHan
 
     private static TimeSpan GetRetryDelay(HttpResponseMessage response, int attempt)
     {
-        // 优先使用 Retry-After 头
+        // Prefer to use Retry-After Header
         if (response.Headers.RetryAfter != null)
         {
             if (response.Headers.RetryAfter.Delta.HasValue)
@@ -125,7 +125,7 @@ public class LoggingHttpHandler(HttpMessageHandler innerHandler) : DelegatingHan
             }
         }
 
-        // 使用指数退避
+        // Use exponential backoff
         return GetExponentialDelay(attempt);
     }
 
@@ -142,26 +142,26 @@ public class LoggingHttpHandler(HttpMessageHandler innerHandler) : DelegatingHan
             Version = request.Version
         };
 
-        // 复制内容
+        // Copy content
         if (request.Content != null)
         {
             var content = await request.Content.ReadAsByteArrayAsync();
             clone.Content = new ByteArrayContent(content);
 
-            // 复制内容头
+            // Copy content header
             foreach (var header in request.Content.Headers)
             {
                 clone.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
             }
         }
 
-        // 复制请求头
+        // Copy request headers
         foreach (var header in request.Headers)
         {
             clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
         }
 
-        // 复制选项
+        // Copy options
         foreach (var option in request.Options)
         {
             clone.Options.TryAdd(option.Key, option.Value);

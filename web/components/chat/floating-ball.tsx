@@ -6,25 +6,25 @@ import { MessageCircle, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /**
- * 悬浮球组件属性
+ * Floating ball component properties
  */
 export interface FloatingBallProps {
-  /** 是否启用 */
+  /** Whether it is enabled */
   enabled: boolean
-  /** 自定义图标URL */
+  /** Custom iconURL */
   iconUrl?: string
-  /** 当前是否展开 */
+  /** Whether currently expanded */
   isOpen: boolean
-  /** 切换展开/收起回调 */
+  /** Toggle Expand/Collapse callback */
   onToggle: () => void
-  /** 自定义类名 */
+  /** Custom class name */
   className?: string
 }
 
 /**
- * 悬浮球组件
+ * Floating ball component
  * 
- * 固定在页面右下角的圆形按钮，点击后展开对话面板
+ * Round button fixed at the bottom right of the page，Click to expand dialogue panel
  * 
  * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5
  */
@@ -37,7 +37,7 @@ export function FloatingBall({
 }: FloatingBallProps) {
   const t = useTranslations("chat")
   
-  // 如果功能未启用，不显示悬浮球
+  // If function is not enabled，Do not show floating ball
   if (!enabled) {
     return null
   }
@@ -47,20 +47,20 @@ export function FloatingBall({
       type="button"
       onClick={onToggle}
       className={cn(
-        // 基础样式
+        // Basic style
         "fixed z-50 flex items-center justify-center",
         "w-14 h-14 rounded-full",
         "bg-primary text-primary-foreground",
         "shadow-lg",
-        // 位置：右下角
+        // Position：Bottom right corner
         "right-6 bottom-6",
-        // 过渡动画
+        // Transition animation
         "transition-all duration-200 ease-in-out",
-        // hover效果：放大1.1倍
+        // hoverEffect：Zoom In1.1Times
         "hover:scale-110",
-        // 点击效果
+        // Click effect
         "active:scale-95",
-        // 焦点样式
+        // Focus style
         "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
         className
       )}
@@ -68,17 +68,17 @@ export function FloatingBall({
       aria-expanded={isOpen}
     >
       {isOpen ? (
-        // 展开状态显示关闭图标
+        // Expand state shows close icon
         <X className="h-6 w-6" />
       ) : iconUrl ? (
-        // 自定义图标
+        // Custom icon
         <img
           src={iconUrl}
           alt={t("assistant.title")}
           className="h-8 w-8 rounded-full object-cover"
         />
       ) : (
-        // 默认消息图标
+        // Default message icon
         <MessageCircle className="h-6 w-6" />
       )}
     </button>

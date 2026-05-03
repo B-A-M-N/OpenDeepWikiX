@@ -1,6 +1,6 @@
 /**
- * 图片验证工具函数
- * 支持国际化的错误消息
+ * Image validation utility function
+ * Support internationalized error messages
  */
 
 export const SUPPORTED_IMAGE_TYPES = [
@@ -13,15 +13,15 @@ export const SUPPORTED_IMAGE_TYPES = [
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
 /**
- * 验证图片文件
- * @param file 文件对象
- * @param t 翻译函数
+ * Verify image file
+ * @param file File Object
+ * @param t Translation function
  */
 export function validateImageFile(
   file: File,
   t?: (key: string, values?: Record<string, any>) => string
 ): { valid: boolean; error?: string } {
-  // 检查文件类型
+  // Check file type
   if (!SUPPORTED_IMAGE_TYPES.includes(file.type as typeof SUPPORTED_IMAGE_TYPES[number])) {
     return {
       valid: false,
@@ -31,7 +31,7 @@ export function validateImageFile(
     }
   }
 
-  // 检查文件大小
+  // Check file size
   if (file.size > MAX_IMAGE_SIZE) {
     const sizeMB = (file.size / (1024 * 1024)).toFixed(2)
     return {
@@ -46,7 +46,7 @@ export function validateImageFile(
 }
 
 /**
- * 将文件转换为Base64
+ * Convert files toBase64
  */
 export function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -58,7 +58,7 @@ export function fileToBase64(file: File): Promise<string> {
 }
 
 /**
- * 从Base64字符串中提取MIME类型
+ * FromBase64Extract from stringMIMEType
  */
 export function getMimeTypeFromBase64(base64: string): string | null {
   const match = base64.match(/^data:([^;]+);base64,/)
@@ -66,9 +66,9 @@ export function getMimeTypeFromBase64(base64: string): string | null {
 }
 
 /**
- * 验证Base64图片格式
- * @param base64 Base64字符串
- * @param t 翻译函数
+ * VerificationBase64Image format
+ * @param base64 Base64String
+ * @param t Translation function
  */
 export function validateBase64Image(
   base64: string,

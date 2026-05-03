@@ -12,10 +12,10 @@ import { buildRepoBasePath, buildRepoDocPath, buildRepoMindMapPath } from "@/lib
 
 const repoUiText = {
   zh: {
-    wikiTitle: "仓库 Wiki",
-    mindMap: "项目架构",
-    exportDocs: "导出文档",
-    exporting: "导出中...",
+    wikiTitle: "Repository Wiki",
+    mindMap: "Project architecture",
+    exportDocs: "Export documents",
+    exporting: "Exporting...",
   },
   en: {
     wikiTitle: "Repository Wiki",
@@ -114,7 +114,7 @@ export function RepoShell({
   const [chatEnabled, setChatEnabled] = useState(true);
   const copy = repoUiText[uiLocale];
 
-  // 初始化：从 localStorage 读取用户偏好
+  // Initialization：From localStorage Read user preferences
   React.useEffect(() => {
     try {
       const stored = localStorage.getItem(`chat-enabled-${owner}-${repo}`);
@@ -122,7 +122,7 @@ export function RepoShell({
         setChatEnabled(stored === "true");
       }
     } catch {
-      // localStorage 不可用，忽略
+      // localStorage Unavailable，Ignore
     }
   }, [owner, repo]);
 
@@ -132,15 +132,15 @@ export function RepoShell({
       try {
         localStorage.setItem(`chat-enabled-${owner}-${repo}`, String(next));
       } catch {
-        // localStorage 不可用，忽略
+        // localStorage Unavailable，Ignore
       }
       return next;
     });
   }, [owner, repo]);
 
-  // 从pathname提取当前文档路径
+  // FrompathnameExtract current document path
   const currentDocPath = React.useMemo(() => {
-    // pathname格式: /owner/repo/slug 或 /owner/repo/path/to/doc
+    // pathnameFormat: /owner/repo/slug or /owner/repo/path/to/doc
     const encodedPrefix = `${repoBasePath}/`;
     if (pathname.startsWith(encodedPrefix)) {
       return pathname.slice(encodedPrefix.length);
@@ -153,17 +153,17 @@ export function RepoShell({
     return "";
   }, [pathname, owner, repo, repoBasePath]);
 
-  // 当 URL 参数变化时，重新获取数据
+  // when URL When parameters change，Re-fetch data
   useEffect(() => {
     const branch = urlBranch || undefined;
     const lang = urlLang || undefined;
     
-    // 如果没有指定参数，使用初始值
+    // If no parameters specified，Use initial value
     if (!branch && !lang) {
       return;
     }
 
-    // 如果参数和当前状态相同，不需要重新获取
+    // If parameters are the same as current state，No need to re-acquire
     if (branch === currentBranch && lang === currentLanguage) {
       return;
     }
@@ -194,15 +194,15 @@ export function RepoShell({
     fetchData();
   }, [urlBranch, urlLang, owner, repo, currentBranch, currentLanguage]);
 
-  // 构建查询字符串 - 优先使用 URL 参数，确保链接始终保持当前 URL 的参数
+  // Build query string - Prefer to use URL Parameter，Ensure links always stay current URL Parameter of
   const queryString = searchParams.toString();
 
-  // 构建思维导图链接
+  // Build mind map link
   const mindMapUrl = queryString 
     ? `${buildRepoMindMapPath(owner, repo)}?${queryString}`
     : buildRepoMindMapPath(owner, repo);
 
-  // 导出功能处理
+  // Export function processing
   const handleExport = async () => {
     if (isExporting) return;
     
@@ -219,7 +219,7 @@ export function RepoShell({
         throw new Error(copy.exportDocs);
       }
       
-      // 获取文件名
+      // Get file name
       const contentDisposition = response.headers.get("content-disposition");
       let fileName = `${owner}-${repo}-${currentBranch || "main"}-${currentLanguage || "zh"}.zip`;
       if (contentDisposition) {
@@ -229,7 +229,7 @@ export function RepoShell({
         }
       }
       
-      // 下载文件
+      // Download file
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -241,7 +241,7 @@ export function RepoShell({
       document.body.removeChild(a);
     } catch (error) {
       console.error("Export failed:", error);
-      // 可以在这里添加错误提示
+      // Error prompts can be added here
     } finally {
       setIsExporting(false);
     }
@@ -249,7 +249,7 @@ export function RepoShell({
 
   const title = `${owner}/${repo}`;
 
-  // 构建侧边栏顶部的选择器和操作按钮
+  // Build the selector and action buttons at the top of the sidebar
   const sidebarBanner = (
     <div className="space-y-3">
       {branches && (
@@ -349,7 +349,7 @@ export function RepoShell({
         </main>
       </div>
 
-      {/* 文档对话助手悬浮球 */}
+      {/* Document chat assistant floating ball */}
       <ChatAssistant
         context={{
           owner,

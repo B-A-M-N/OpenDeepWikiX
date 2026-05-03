@@ -13,8 +13,8 @@ using Xunit;
 namespace OpenDeepWiki.Tests.Chat.Routing;
 
 /// <summary>
-/// Feature: multi-platform-agent-chat, Property 4: Provider 路由正确性
-/// 验证消息应被路由到与其 Platform 字段匹配的 Provider
+/// Feature: multi-platform-agent-chat, Property 4: Provider Routing correctness
+/// Verify message should be routed to its Platform Field matching Provider
 /// **Validates: Requirements 2.3, 7.2**
 /// </summary>
 public class ProviderRoutingPropertyTests
@@ -24,7 +24,7 @@ public class ProviderRoutingPropertyTests
     #region Generators
 
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -32,7 +32,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// 生成平台数量（1-6）
+    /// Number of generated platforms（1-6）
     /// </summary>
     private static Gen<int> GeneratePlatformCount()
     {
@@ -40,7 +40,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// 生成唯一的平台ID
+    /// Generate unique platformID
     /// </summary>
     private static Gen<string> GenerateUniquePlatformId()
     {
@@ -50,7 +50,7 @@ public class ProviderRoutingPropertyTests
     #endregion
 
     /// <summary>
-    /// Property 4: 对于任意消息和已注册的 Provider 集合，消息应被路由到与其 Platform 字段匹配的 Provider
+    /// Property 4: ForArbitraryMessageAndRegisteredof / 's Provider Collection/Set，Message should be routed to its Platform Field matching Provider
     /// **Validates: Requirements 2.3, 7.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -65,14 +65,14 @@ public class ProviderRoutingPropertyTests
                     .Select(i => $"platform_{i}")
                     .ToList();
                 
-                // 注册所有 Provider
+                // Register all Provider
                 foreach (var platformId in platforms)
                 {
                     var provider = CreateTestProvider(platformId);
                     router.RegisterProvider(provider);
                 }
 
-                // 验证每个平台都能正确路由
+                // Verify each platform can route correctly
                 foreach (var platformId in platforms)
                 {
                     var provider = router.GetProvider(platformId);
@@ -85,7 +85,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// Property: 注册的 Provider 数量应与 GetAllProviders 返回的数量一致
+    /// Property: registered Provider Quantity should be with GetAllProviders Returned count is consistent
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -112,7 +112,7 @@ public class ProviderRoutingPropertyTests
 
 
     /// <summary>
-    /// Property: 未注册的平台应返回 null
+    /// Property: Unregistered platform should return... null
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -128,23 +128,23 @@ public class ProviderRoutingPropertyTests
                     .Select(i => $"registered_{i}")
                     .ToList();
                 
-                // 注册一些 Provider
+                // Register some Provider
                 foreach (var platformId in platforms)
                 {
                     var provider = CreateTestProvider(platformId);
                     router.RegisterProvider(provider);
                 }
 
-                // 确保未注册的平台不在已注册列表中
+                // Ensure unregistered platforms are not in the registered list
                 if (platforms.Contains(unregisteredPlatform))
-                    return true; // 跳过这个测试用例
+                    return true; // Skip this test case
 
                 return router.GetProvider(unregisteredPlatform) == null;
             });
     }
 
     /// <summary>
-    /// Property: HasProvider 应与 GetProvider 结果一致
+    /// Property: HasProvider should be consistent with GetProvider Consistent results
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -174,7 +174,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// Property: 注销 Provider 后应无法获取
+    /// Property: Logout / Deregister Provider Should be unable to retrieve after
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -189,18 +189,18 @@ public class ProviderRoutingPropertyTests
                     .Select(i => $"platform_{i}")
                     .ToList();
                 
-                // 注册所有 Provider
+                // Register all Provider
                 foreach (var platformId in platforms)
                 {
                     var provider = CreateTestProvider(platformId);
                     router.RegisterProvider(provider);
                 }
 
-                // 选择第一个进行注销
+                // Select the first one to log out
                 var platformToUnregister = platforms.First();
                 var unregisterResult = router.UnregisterProvider(platformToUnregister);
 
-                // 验证注销成功且无法再获取
+                // Verify logout successful and cannot be retrieved again
                 return unregisterResult && 
                        router.GetProvider(platformToUnregister) == null &&
                        !router.HasProvider(platformToUnregister);
@@ -208,7 +208,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// Property: 重复注册同一平台应更新 Provider
+    /// Property: Repeated registration for the same platform should update Provider
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -220,15 +220,15 @@ public class ProviderRoutingPropertyTests
             {
                 var router = new MessageRouter(_logger, null!);
                 
-                // 注册第一个 Provider
+                // Register first Provider
                 var provider1 = CreateTestProvider(platformId, "Provider 1");
                 router.RegisterProvider(provider1);
 
-                // 注册第二个同平台的 Provider
+                // Register second on same platform Provider
                 var provider2 = CreateTestProvider(platformId, "Provider 2");
                 router.RegisterProvider(provider2);
 
-                // 验证获取的是最新的 Provider
+                // Verify retrieved is the latest Provider
                 var currentProvider = router.GetProvider(platformId);
                 return currentProvider != null && 
                        currentProvider.DisplayName == "Provider 2" &&
@@ -237,7 +237,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// Property: 平台标识匹配应不区分大小写
+    /// Property: Platform identification matching should be case-insensitive
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Fact]
@@ -245,11 +245,11 @@ public class ProviderRoutingPropertyTests
     {
         var router = new MessageRouter(_logger, null!);
         
-        // 注册小写平台
+        // Register lowercase platform
         var provider = CreateTestProvider("feishu", "Feishu Provider");
         router.RegisterProvider(provider);
 
-        // 使用不同大小写查询
+        // Query using different casing
         var result1 = router.GetProvider("feishu");
         var result2 = router.GetProvider("FEISHU");
         var result3 = router.GetProvider("Feishu");
@@ -262,7 +262,7 @@ public class ProviderRoutingPropertyTests
     }
 
     /// <summary>
-    /// Property: 空平台标识应返回 null
+    /// Property: Empty platform identifier should return null
     /// **Validates: Requirements 2.3**
     /// </summary>
     [Theory]
@@ -289,7 +289,7 @@ public class ProviderRoutingPropertyTests
 }
 
 /// <summary>
-/// 用于路由测试的简单 Provider 实现
+/// Simple for routing tests Provider Implementation
 /// </summary>
 public class TestRoutingProvider : IMessageProvider
 {

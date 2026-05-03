@@ -1,38 +1,38 @@
 ---
-title: Docker Compose 部署
-description: OpenDeepWiki 的完整 Docker Compose 部署指南，包括环境变量、卷和生产配置。
+title: Docker Compose Deployment
+description: OpenDeepWiki Complete / Integrity of Docker Compose Deployment guide，Including environment variables、Volume and production configurations。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-# Docker Compose 部署
+# Docker Compose Deployment
 
-OpenDeepWiki 在项目根目录提供 `compose.yaml`，定义了两个服务：后端 API 和前端 web 应用。
+OpenDeepWiki Provided in the project root directory `compose.yaml`，Two services defined：Backend API And frontend web App。
 
-## 服务架构
+## Service architecture
 
-| 服务 | 端口 | 描述 |
+| Service | Port | Description |
 |---|---|---|
-| `opendeepwiki` | `8080` | 带有 AI 处理的 ASP.NET Core 后端 API |
-| `web` | `3000` | Next.js 前端应用 |
+| `opendeepwiki` | `8080` | With AI Processed ASP.NET Core Backend API |
+| `web` | `3000` | Next.js Frontend application |
 
-前端依赖于后端，并在其健康检查通过后才启动。
+Frontend depends on backend，and only starts after its health check passes。
 
-## 快速部署
+## Quick Deployment
 
 ```bash
-# 克隆仓库
+# Clone repository
 git clone https://github.com/AIDotNet/OpenDeepWiki.git
 cd OpenDeepWiki
 
-# 编辑 compose.yaml 中的环境变量（见下文）
-# 然后启动所有服务
+# Edit compose.yaml Environment variables in（See below）
+# Then start all services
 docker-compose up -d
 ```
 
-在 `http://localhost:3000` 访问应用。
+At / In / On `http://localhost:3000` Access application。
 
-## 完整 compose.yaml 参考
+## Complete compose.yaml Reference
 
 ```yaml
 services:
@@ -54,43 +54,43 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - URLS=http://+:8080
 
-      # 数据库
+      # Database
       - DB_TYPE=sqlite
       - CONNECTION_STRING=Data Source=/data/opendeepwiki.db
 
       # JWT
       - JWT_SECRET_KEY=your-secret-key-change-in-production
 
-      # 仓库存储
+      # Repository storage
       - REPOSITORIES_DIRECTORY=/data
 
-      # AI 服务（聊天）
+      # AI Service（Chat）
       - CHAT_API_KEY=your-api-key
       - ENDPOINT=https://api.openai.com/v1
       - CHAT_REQUEST_TYPE=OpenAI
 
-      # Wiki 目录生成
+      # Wiki Directory generation
       - WIKI_CATALOG_MODEL=gpt-4o
       - WIKI_CATALOG_ENDPOINT=https://api.openai.com/v1
       - WIKI_CATALOG_API_KEY=your-api-key
       - WIKI_CATALOG_REQUEST_TYPE=OpenAI
 
-      # Wiki 内容生成
+      # Wiki Content Generation
       - WIKI_CONTENT_MODEL=gpt-4o
       - WIKI_CONTENT_ENDPOINT=https://api.openai.com/v1
       - WIKI_CONTENT_API_KEY=your-api-key
       - WIKI_CONTENT_REQUEST_TYPE=OpenAI
 
-      # Wiki 翻译（可选，回退到内容配置）
+      # Wiki Translation（Optional，Fallback to content configuration）
       # - WIKI_TRANSLATION_MODEL=gpt-4o
       # - WIKI_TRANSLATION_ENDPOINT=https://api.openai.com/v1
       # - WIKI_TRANSLATION_API_KEY=your-api-key
       # - WIKI_TRANSLATION_REQUEST_TYPE=OpenAI
 
-      # 并行生成数量
+      # Parallel Generation Quantity
       - WIKI_PARALLEL_COUNT=5
 
-      # 多语言支持（逗号分隔）
+      # Multi-language support（Comma-separated）
       - WIKI_LANGUAGES=en,zh
     volumes:
       - ./data:/data
@@ -111,57 +111,57 @@ services:
       - API_PROXY_URL=http://opendeepwiki:8080
 ```
 
-## 环境变量
+## Environment variable
 
-### 必需变量
+### Required Variable
 
-| 变量 | 描述 | 示例 |
+| Variable | Description | Example |
 |---|---|---|
-| `CHAT_API_KEY` | 聊天 AI 服务的 API 密钥 | `sk-...` |
-| `ENDPOINT` | 聊天 AI 服务端点 | `https://api.openai.com/v1` |
-| `WIKI_CATALOG_API_KEY` | 目录生成的 API 密钥 | `sk-...` |
-| `WIKI_CATALOG_ENDPOINT` | 目录生成端点 | `https://api.openai.com/v1` |
-| `WIKI_CONTENT_API_KEY` | 内容生成的 API 密钥 | `sk-...` |
-| `WIKI_CONTENT_ENDPOINT` | 内容生成端点 | `https://api.openai.com/v1` |
+| `CHAT_API_KEY` | Chat AI Service's API Key | `sk-...` |
+| `ENDPOINT` | Chat AI Server endpoint | `https://api.openai.com/v1` |
+| `WIKI_CATALOG_API_KEY` | Directory generated API Key | `sk-...` |
+| `WIKI_CATALOG_ENDPOINT` | Directory generation endpoint | `https://api.openai.com/v1` |
+| `WIKI_CONTENT_API_KEY` | Content generated API Key | `sk-...` |
+| `WIKI_CONTENT_ENDPOINT` | Content generation endpoint | `https://api.openai.com/v1` |
 
-### 可选变量
+### Optional variables
 
-| 变量 | 默认值 | 描述 |
+| Variable | Default Value | Description |
 |---|---|---|
-| `DB_TYPE` | `sqlite` | 数据库类型：`sqlite` 或 `postgresql` |
-| `CONNECTION_STRING` | `Data Source=/data/opendeepwiki.db` | 数据库连接字符串 |
-| `JWT_SECRET_KEY` | 内置默认值 | JWT 签名密钥（生产环境需更改） |
-| `WIKI_CATALOG_MODEL` | `gpt-4o` | 目录生成模型 |
-| `WIKI_CONTENT_MODEL` | `gpt-4o` | 内容生成模型 |
-| `CHAT_REQUEST_TYPE` | `OpenAI` | AI 提供商类型 |
-| `WIKI_PARALLEL_COUNT` | `5` | 并行 wiki 生成任务数 |
-| `WIKI_LANGUAGES` | `en,zh` | 支持的语言（逗号分隔） |
+| `DB_TYPE` | `sqlite` | Database Type：`sqlite` or `postgresql` |
+| `CONNECTION_STRING` | `Data Source=/data/opendeepwiki.db` | Database Connection String |
+| `JWT_SECRET_KEY` | Built-in default values | JWT Signature key（Needs to be changed in production） |
+| `WIKI_CATALOG_MODEL` | `gpt-4o` | Directory generation model |
+| `WIKI_CONTENT_MODEL` | `gpt-4o` | Content generation model |
+| `CHAT_REQUEST_TYPE` | `OpenAI` | AI Provider Type |
+| `WIKI_PARALLEL_COUNT` | `5` | Parallel wiki Number of generation tasks |
+| `WIKI_LANGUAGES` | `en,zh` | Supported languages（Comma-separated） |
 
 <Callout type="warn">
-  在生产环境中始终更改 `JWT_SECRET_KEY`。默认密钥仅用于开发。
+  Always change in production environment `JWT_SECRET_KEY`。Default key only for development。
 </Callout>
 
-## 数据持久化
+## Data Persistence
 
-后端将所有数据存储在映射到 `./data` 的 Docker 卷中：
+The backend stores all data mapped to `./data` of / 's Docker In volume：
 
 ```yaml
 volumes:
   - ./data:/data
 ```
 
-此目录包含：
-- SQLite 数据库文件（使用 SQLite 时）
-- 用于分析的克隆仓库文件
-- 生成的文档数据
+This directory contains：
+- SQLite Database File（Use SQLite Time / When）
+- Cloned repository files used for analysis
+- Generated document data
 
 <Callout type="warn">
-  定期备份 `./data` 目录。它包含所有生成的文档和仓库数据。
+  Periodic backup `./data` Directory / Catalog / Table of Contents。It contains all generated documents and repository data。
 </Callout>
 
-## 健康检查
+## Health Check
 
-后端包含内置的健康检查端点：
+Backend includes built-in health check endpoints：
 
 ```yaml
 healthcheck:
@@ -172,72 +172,72 @@ healthcheck:
   start_period: 15s
 ```
 
-前端在此健康检查通过后才启动，确保 API 已准备好接受请求。
+Frontend starts only after this health check passes，Ensure API Ready to accept requests。
 
-## 构建镜像
+## Build image
 
 ```bash
-# 构建所有镜像
+# Build all images
 docker-compose build
 
-# 为特定架构构建
+# Build for specific architecture
 docker-compose build --build-arg ARCH=arm64   # Apple Silicon、AWS Graviton
 docker-compose build --build-arg ARCH=amd64   # Intel/AMD x86_64
 
-# 构建单个服务
-docker-compose build opendeepwiki   # 仅后端
-docker-compose build web            # 仅前端
+# Build single service
+docker-compose build opendeepwiki   # Backend only
+docker-compose build web            # Frontend only
 ```
 
-如果已安装 `make`：
+If already installed `make`：
 
 ```bash
-make build          # 构建全部
-make build-arm      # ARM 架构
-make build-amd      # AMD 架构
+make build          # Build all
+make build-arm      # ARM Architecture
+make build-amd      # AMD Architecture
 ```
 
-## 常见操作
+## Common Operations
 
 ```bash
-# 后台启动
+# Start in background
 docker-compose up -d
 
-# 查看日志
+# View logs
 docker-compose logs -f
 
-# 查看特定服务的日志
+# View logs for a specific service
 docker-compose logs -f opendeepwiki
 
-# 重启服务
+# Restart service
 docker-compose restart
 
-# 停止服务
+# Stop service
 docker-compose down
 ```
 
-## 一键部署
+## One-click deployment
 
 ### Sealos
 
-一键部署 OpenDeepWiki 到 Sealos：
+One-click deployment OpenDeepWiki To / Until Sealos：
 
 [![Deploy on Sealos](https://raw.githubusercontent.com/labring-actions/templates/main/Deploy-on-Sealos.svg)](https://bja.sealos.run/?openapp=system-template%3FtemplateName%3DOpenDeepWiki)
 
-## 故障排除
+## Troubleshooting
 
-### 后端启动失败
+### Backend failed to start
 
-- 验证 AI API 密钥有效且端点可达
-- 检查 `CONNECTION_STRING` 与你的数据库类型匹配
-- 查看日志：`docker-compose logs opendeepwiki`
+- Verification AI API Key is valid and endpoint reachable
+- Check / Inspect `CONNECTION_STRING` Matches your database type
+- View logs：`docker-compose logs opendeepwiki`
 
-### 前端显示连接错误
+### Frontend shows connection error
 
-- 确保后端健康检查通过：`docker-compose ps`
-- `API_PROXY_URL` 必须指向后端容器：`http://opendeepwiki:8080`
+- Ensure backend health check passes：`docker-compose ps`
+- `API_PROXY_URL` Must point to the backend container：`http://opendeepwiki:8080`
 
-### 磁盘空间不足
+### Insufficient disk space
 
-- 克隆的仓库存储在 `./data` 中。通过 web UI 或 API 清理旧仓库
-- 对于大型部署，考虑从 SQLite 切换到 [PostgreSQL](/docs/deployment/database)
+- Cloned repository is stored in `./data` In/Medium。Through web UI or API Clean up old repositories
+- For large-scale deployments，Consider from SQLite Switch to [PostgreSQL](/docs/deployment/database)

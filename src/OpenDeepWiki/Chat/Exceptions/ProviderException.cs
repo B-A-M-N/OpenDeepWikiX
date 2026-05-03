@@ -1,12 +1,12 @@
 namespace OpenDeepWiki.Chat.Exceptions;
 
 /// <summary>
-/// Provider 异常
+/// Provider Exception
 /// </summary>
 public class ProviderException : ChatException
 {
     /// <summary>
-    /// 平台标识
+    /// Platform Identification
     /// </summary>
     public string Platform { get; }
     

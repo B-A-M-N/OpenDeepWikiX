@@ -11,7 +11,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for AppStatisticsService.
-/// Feature: doc-chat-assistant, Property 9: 统计数据记录完整性
+/// Feature: doc-chat-assistant, Property 9: Statistical data recording integrity
 /// Validates: Requirements 15.1, 15.3, 15.4
 /// </summary>
 public class AppStatisticsServicePropertyTests
@@ -49,7 +49,7 @@ public class AppStatisticsServicePropertyTests
 
 
     /// <summary>
-    /// Property 9: 统计数据记录完整性 - 记录请求应该增加请求计数
+    /// Property 9: Statistical data recording integrity - Recording a request should increase request count
     /// For any request recording, the request count should increase by 1.
     /// Validates: Requirements 15.1
     /// </summary>
@@ -81,7 +81,7 @@ public class AppStatisticsServicePropertyTests
     }
 
     /// <summary>
-    /// Property 9: 统计数据记录完整性 - 多次记录应该累加请求计数
+    /// Property 9: Statistical data recording integrity - Multiple records should accumulate request count
     /// For multiple request recordings, the request count should accumulate.
     /// Validates: Requirements 15.1
     /// </summary>
@@ -116,7 +116,7 @@ public class AppStatisticsServicePropertyTests
 
 
     /// <summary>
-    /// Property 9: 统计数据记录完整性 - 输入Token应该正确累加
+    /// Property 9: Statistical data recording integrity - InputTokenshould be correctly accumulated
     /// For any request recording, input tokens should be correctly accumulated.
     /// Validates: Requirements 15.3
     /// </summary>
@@ -155,7 +155,7 @@ public class AppStatisticsServicePropertyTests
     }
 
     /// <summary>
-    /// Property 9: 统计数据记录完整性 - 输出Token应该正确累加
+    /// Property 9: Statistical data recording integrity - OutputTokenshould be correctly accumulated
     /// For any request recording, output tokens should be correctly accumulated.
     /// Validates: Requirements 15.4
     /// </summary>
@@ -195,7 +195,7 @@ public class AppStatisticsServicePropertyTests
 
 
     /// <summary>
-    /// Property 9: 统计数据记录完整性 - 不同AppId应该有独立的统计
+    /// Property 9: Statistical data recording integrity - DifferentAppIdshould have independent statistics
     /// For different AppIds, statistics should be independent.
     /// Validates: Requirements 15.1, 15.3, 15.4
     /// </summary>
@@ -243,7 +243,7 @@ public class AppStatisticsServicePropertyTests
     }
 
     /// <summary>
-    /// Property 9: 统计数据记录完整性 - 统计应该关联到正确的日期
+    /// Property 9: Statistical data recording integrity - Statistics should be associated with the correct date
     /// For any request recording, statistics should be associated with today's date.
     /// Validates: Requirements 15.1
     /// </summary>

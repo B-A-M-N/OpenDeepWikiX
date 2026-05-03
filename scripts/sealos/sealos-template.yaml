@@ -7,7 +7,7 @@ spec:
   url: 'https://opendeep.wiki'
   gitRepo: 'https://github.com/AIDotNet/OpenDeepWiki'
   author: 'AIDotNet'
-  description: 'OpenDeepWiki 是基于 .NET 9 和 Semantic Kernel 开发的开源项目，提供代码分析、文档生成、知识图谱等功能，帮助开发者更好地理解和使用代码库。'
+  description: 'OpenDeepWiki Is based on .NET 9 And Semantic Kernel Developed open source project，Provide code analysis、Document Generation、Functions like knowledge graph，Help developers better understand and use the codebase。'
   readme: 'https://raw.githubusercontent.com/AIDotNet/OpenDeepWiki/refs/heads/main/README.zh-CN.md'
   icon: 'https://opendeep.wiki/logo.png'
   templateType: inline
@@ -37,101 +37,101 @@ spec:
       type: string
       value: https://api.openai.com/v1
   inputs:
-    # 数据库配置
+    # Database Configuration
     db_type:
-      description: '数据库类型 (sqlite 或 postgresql)'
+      description: 'Database Type (sqlite or postgresql)'
       type: string
       default: 'sqlite'
       required: true
     connection_string:
-      description: '数据库连接字符串'
+      description: 'Database Connection String'
       type: string
       default: 'Data Source=/data/opendeepwiki.db'
       required: true
     
-    # JWT 配置
+    # JWT Configuration
     jwt_secret_key:
-      description: 'JWT 密钥（生产环境请务必修改）'
+      description: 'JWT Key（Please be sure to modify in production environment）'
       type: string
       default: 'OpenDeepWiki-Default-Secret-Key-Please-Change-In-Production-Environment-2024'
       required: true
     
-    # 全局 AI 配置（用于 Chat 等功能）
+    # Global AI Configuration（Used for Chat and other functions）
     chat_api_key:
       description: 'Chat API Key'
       type: string
       default: ''
       required: true
     chat_endpoint:
-      description: 'Chat API 端点'
+      description: 'Chat API Endpoint'
       type: string
       default: ${{ defaults.default_endpoint }}
       required: true
     chat_request_type:
-      description: 'Chat 请求类型 (OpenAI/AzureOpenAI)'
+      description: 'Chat Request type (OpenAI/AzureOpenAI)'
       type: string
       default: 'OpenAI'
       required: true
     
-    # Wiki 目录生成配置
+    # Wiki Directory generation configuration
     wiki_catalog_model:
-      description: 'Wiki 目录生成模型'
+      description: 'Wiki Directory generation model'
       type: string
       default: ${{ defaults.default_model }}
       required: true
     wiki_catalog_endpoint:
-      description: 'Wiki 目录生成 API 端点'
+      description: 'Wiki Directory generation API Endpoint'
       type: string
       default: ${{ defaults.default_endpoint }}
       required: true
     wiki_catalog_api_key:
-      description: 'Wiki 目录生成 API Key'
+      description: 'Wiki Directory generation API Key'
       type: string
       default: ''
       required: true
     wiki_catalog_request_type:
-      description: 'Wiki 目录请求类型 (OpenAI/AzureOpenAI)'
+      description: 'Wiki Directory request type (OpenAI/AzureOpenAI)'
       type: string
       default: 'OpenAI'
       required: true
     
-    # Wiki 内容生成配置
+    # Wiki Content generation configuration
     wiki_content_model:
-      description: 'Wiki 内容生成模型'
+      description: 'Wiki Content generation model'
       type: string
       default: ${{ defaults.default_model }}
       required: true
     wiki_content_endpoint:
-      description: 'Wiki 内容生成 API 端点'
+      description: 'Wiki Content Generation API Endpoint'
       type: string
       default: ${{ defaults.default_endpoint }}
       required: true
     wiki_content_api_key:
-      description: 'Wiki 内容生成 API Key'
+      description: 'Wiki Content Generation API Key'
       type: string
       default: ''
       required: true
     wiki_content_request_type:
-      description: 'Wiki 内容请求类型 (OpenAI/AzureOpenAI)'
+      description: 'Wiki Content request type (OpenAI/AzureOpenAI)'
       type: string
       default: 'OpenAI'
       required: true
     
-    # Wiki 生成配置
+    # Wiki Generation configuration
     wiki_parallel_count:
-      description: 'Wiki 生成并行数'
+      description: 'Wiki Generation concurrency'
       type: string
       default: '5'
       required: true
     wiki_languages:
-      description: '支持的语言（逗号分隔，如: en,zh,ja,ko）'
+      description: 'Supported languages（Comma-separated，For example: en,zh,ja,ko）'
       type: string
       default: 'en,zh'
       required: true
     
-    # 存储配置
+    # Storage configuration
     volume_size_data:
-      description: '数据存储容量 (Gi)'
+      description: 'Data storage capacity (Gi)'
       type: string
       default: '5'
       required: true
@@ -170,27 +170,27 @@ spec:
         - name: ${{ defaults.app_name }}
           image: crpi-j9ha7sxwhatgtvj4.cn-shenzhen.personal.cr.aliyuncs.com/open-deepwiki/opendeepwiki
           env:
-            # ASP.NET Core 环境
+            # ASP.NET Core Environment
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
             - name: URLS
               value: http://+:8080
             
-            # 数据库配置
+            # Database Configuration
             - name: DB_TYPE
               value: ${{ inputs.db_type }}
             - name: CONNECTION_STRING
               value: ${{ inputs.connection_string }}
             
-            # JWT 认证配置
+            # JWT Authentication configuration
             - name: JWT_SECRET_KEY
               value: ${{ inputs.jwt_secret_key }}
             
-            # 仓库存储目录
+            # Repository storage directory
             - name: REPOSITORIES_DIRECTORY
               value: /data
             
-            # AI 服务配置（全局默认，用于 Chat 等功能）
+            # AI Service configuration（Global Default，Used for Chat and other functions）
             - name: CHAT_API_KEY
               value: ${{ inputs.chat_api_key }}
             - name: ENDPOINT
@@ -198,7 +198,7 @@ spec:
             - name: CHAT_REQUEST_TYPE
               value: ${{ inputs.chat_request_type }}
             
-            # Wiki 生成器配置 - 目录生成
+            # Wiki Generator configuration - Directory generation
             - name: WIKI_CATALOG_MODEL
               value: ${{ inputs.wiki_catalog_model }}
             - name: WIKI_CATALOG_ENDPOINT
@@ -208,7 +208,7 @@ spec:
             - name: WIKI_CATALOG_REQUEST_TYPE
               value: ${{ inputs.wiki_catalog_request_type }}
             
-            # Wiki 生成器配置 - 内容生成
+            # Wiki Generator configuration - Content Generation
             - name: WIKI_CONTENT_MODEL
               value: ${{ inputs.wiki_content_model }}
             - name: WIKI_CONTENT_ENDPOINT
@@ -218,7 +218,7 @@ spec:
             - name: WIKI_CONTENT_REQUEST_TYPE
               value: ${{ inputs.wiki_content_request_type }}
             
-            # Wiki 生成配置
+            # Wiki Generation configuration
             - name: WIKI_PARALLEL_COUNT
               value: ${{ inputs.wiki_parallel_count }}
             - name: WIKI_LANGUAGES

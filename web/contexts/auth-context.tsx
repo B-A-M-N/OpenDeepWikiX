@@ -10,6 +10,7 @@ import {
   getCurrentUser,
   logout as apiLogout,
   getToken,
+  setToken,
 } from "@/lib/auth-api";
 
 interface AuthContextType {
@@ -18,6 +19,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (request: LoginRequest) => Promise<void>;
   register: (request: RegisterRequest) => Promise<void>;
+  loginWithToken: (token: string, expiresIn?: number) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -58,6 +60,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(response.user);
   };
 
+  const loginWithToken = async (token: string, expiresIn?: number) => {
+    setToken(token);
+    if (expiresIn) {
+      const expiry = Date.now() + expiresIn * 1000;
+      localStorage.setItem("token_expiry", expiry.toString());
+    }
+    await refreshUser();
+  };
+
   const logout = () => {
     apiLogout();
     setUser(null);
@@ -71,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!user,
         login,
         register,
+        loginWithToken,
         logout,
         refreshUser,
       }}

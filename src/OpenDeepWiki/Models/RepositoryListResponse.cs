@@ -3,38 +3,38 @@ using OpenDeepWiki.Entities;
 namespace OpenDeepWiki.Models;
 
 /// <summary>
-/// 仓库列表响应
+/// Repository list response
 /// </summary>
 public class RepositoryListResponse
 {
     /// <summary>
-    /// 仓库列表
+    /// Repository list
     /// </summary>
     public List<RepositoryItemResponse> Items { get; set; } = [];
 
     /// <summary>
-    /// 总数
+    /// Total
     /// </summary>
     public int Total { get; set; }
 }
 
 /// <summary>
-/// 仓库列表项响应
+/// Repository list item response
 /// </summary>
 public class RepositoryItemResponse
 {
     /// <summary>
-    /// 仓库ID
+    /// Repository ID
     /// </summary>
     public string Id { get; set; } = string.Empty;
 
     /// <summary>
-    /// 组织名称
+    /// Organization name
     /// </summary>
     public string OrgName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库名称
+    /// Repository name
     /// </summary>
     public string RepoName { get; set; } = string.Empty;
 
@@ -44,62 +44,62 @@ public class RepositoryItemResponse
     public string GitUrl { get; set; } = string.Empty;
 
     /// <summary>
-    /// 仓库来源类型
+    /// Repository source type
     /// </summary>
     public RepositorySourceType SourceType { get; set; } = RepositorySourceType.Git;
 
     /// <summary>
-    /// 仓库来源类型名称
+    /// Repository source type name
     /// </summary>
     public string SourceTypeName => SourceType.ToString();
 
     /// <summary>
-    /// 对外展示的来源信息
+    /// Source information for public display
     /// </summary>
     public string SourceLocation { get; set; } = string.Empty;
 
     /// <summary>
-    /// 处理状态
+    /// Processing status
     /// </summary>
     public RepositoryStatus Status { get; set; }
 
     /// <summary>
-    /// 状态名称
+    /// Status name
     /// </summary>
     public string StatusName => Status.ToString();
 
     /// <summary>
-    /// 是否公开
+    /// Is public
     /// </summary>
     public bool IsPublic { get; set; }
 
     /// <summary>
-    /// 是否设置了密码
+    /// Whether a password is set
     /// </summary>
     public bool HasPassword { get; set; }
 
     /// <summary>
-    /// 创建时间
+    /// Created time
     /// </summary>
     public DateTime CreatedAt { get; set; }
 
     /// <summary>
-    /// 更新时间
+    /// Updated time
     /// </summary>
     public DateTime? UpdatedAt { get; set; }
 
     /// <summary>
-    /// Star数量
+    /// Star count
     /// </summary>
     public int StarCount { get; set; }
 
     /// <summary>
-    /// Fork数量
+    /// Fork count
     /// </summary>
     public int ForkCount { get; set; }
 
     /// <summary>
-    /// 主要编程语言
+    /// Primary programming language
     /// </summary>
     public string? PrimaryLanguage { get; set; }
 }

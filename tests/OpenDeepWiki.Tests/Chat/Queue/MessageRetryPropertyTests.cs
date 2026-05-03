@@ -13,13 +13,13 @@ namespace OpenDeepWiki.Tests.Chat.Queue;
 
 /// <summary>
 /// Property-based tests for message retry mechanism.
-/// Feature: multi-platform-agent-chat, Property 10: 消息重试机制
+/// Feature: multi-platform-agent-chat, Property 10: Message retry mechanism
 /// Validates: Requirements 7.4, 8.5
 /// </summary>
 public class MessageRetryPropertyTests
 {
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -31,7 +31,7 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -39,7 +39,7 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// 生成重试次数（1-5）
+    /// Generation retry count（1-5）
     /// </summary>
     private static Gen<int> GenerateRetryCount()
     {
@@ -47,7 +47,7 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// 生成延迟秒数（1-60）
+    /// Generation delay seconds（1-60）
     /// </summary>
     private static Gen<int> GenerateDelaySeconds()
     {
@@ -55,7 +55,7 @@ public class MessageRetryPropertyTests
     }
 
     /// <summary>
-    /// 创建测试用的 DatabaseMessageQueue
+    /// Create for testing DatabaseMessageQueue
     /// </summary>
     private static DatabaseMessageQueue CreateMessageQueue(TestDbContext context, int maxRetryCount = 3)
     {
@@ -71,7 +71,7 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// 创建测试消息
+    /// Create test message
     /// </summary>
     private static QueuedMessage CreateQueuedMessage(string content, string platform, string userId)
     {
@@ -95,8 +95,8 @@ public class MessageRetryPropertyTests
     }
 
     /// <summary>
-    /// Property 10: 消息重试机制
-    /// For any 发送失败的消息，调用 RetryAsync 后 RetryCount 应递增。
+    /// Property 10: Message retry mechanism
+    /// For any Failed to send message，Call RetryAsync After / Backend RetryCount should increment。
     /// Validates: Requirements 7.4, 8.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -111,22 +111,22 @@ public class MessageRetryPropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context);
                 
-                // 入队消息
+                // Enqueue message
                 var message = CreateQueuedMessage("Test message", platform, userId);
                 queue.EnqueueAsync(message).Wait();
                 
-                // 出队消息
+                // Dequeue message
                 var dequeued = queue.DequeueAsync().Result;
                 if (dequeued == null) return false;
                 
-                // 获取初始重试次数
+                // Get initial retry count
                 var entityBefore = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 var initialRetryCount = entityBefore?.RetryCount ?? 0;
                 
-                // 调用重试
+                // Call retry
                 queue.RetryAsync(dequeued.Id, delaySeconds).Wait();
                 
-                // 验证重试次数递增
+                // Verify retry count increment
                 context.Entry(entityBefore!).Reload();
                 var entityAfter = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 
@@ -135,8 +135,8 @@ public class MessageRetryPropertyTests
     }
 
     /// <summary>
-    /// Property 10: 消息重试机制
-    /// For any 重试的消息，状态应变为 Pending 且类型应变为 Retry。
+    /// Property 10: Message retry mechanism
+    /// For any Retried message，Status should change to Pending And type should become Retry。
     /// Validates: Requirements 7.4, 8.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -148,20 +148,20 @@ public class MessageRetryPropertyTests
             (platform, userId) =>
             {
                 using var context = TestDbContext.Create();
-                var queue = CreateMessageQueue(context, maxRetryCount: 5); // 设置较高的重试次数
+                var queue = CreateMessageQueue(context, maxRetryCount: 5); // Set a higher number of retries
                 
-                // 入队消息
+                // Enqueue message
                 var message = CreateQueuedMessage("Test message", platform, userId);
                 queue.EnqueueAsync(message).Wait();
                 
-                // 出队消息
+                // Dequeue message
                 var dequeued = queue.DequeueAsync().Result;
                 if (dequeued == null) return false;
                 
-                // 调用重试
+                // Call retry
                 queue.RetryAsync(dequeued.Id, 30).Wait();
                 
-                // 验证状态和类型
+                // Verify state and type
                 var entity = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 
                 return entity != null && 
@@ -171,8 +171,8 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// Property 10: 消息重试机制
-    /// For any 超过最大重试次数的消息，应被移入死信队列。
+    /// Property 10: Message retry mechanism
+    /// For any Messages exceeding maximum retry count，should be moved to dead letter queue。
     /// Validates: Requirements 7.4, 8.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -187,21 +187,21 @@ public class MessageRetryPropertyTests
                 const int maxRetryCount = 3;
                 var queue = CreateMessageQueue(context, maxRetryCount);
                 
-                // 入队消息
+                // Enqueue message
                 var message = CreateQueuedMessage("Test message", platform, userId);
                 queue.EnqueueAsync(message).Wait();
                 
-                // 出队消息
+                // Dequeue message
                 var dequeued = queue.DequeueAsync().Result;
                 if (dequeued == null) return false;
                 
-                // 重试直到超过最大次数
+                // Retry until maximum count is exceeded
                 for (var i = 0; i < maxRetryCount; i++)
                 {
                     queue.RetryAsync(dequeued.Id, 0).Wait();
                 }
                 
-                // 验证消息已移入死信队列
+                // Verify message moved to dead letter queue
                 var entity = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 
                 return entity != null && entity.Status == "DeadLetter";
@@ -209,8 +209,8 @@ public class MessageRetryPropertyTests
     }
 
     /// <summary>
-    /// Property 10: 消息重试机制
-    /// For any 调用 FailAsync 的消息，RetryCount 应递增。
+    /// Property 10: Message retry mechanism
+    /// For any Call FailAsync Message of，RetryCount should increment。
     /// Validates: Requirements 7.4, 8.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -224,22 +224,22 @@ public class MessageRetryPropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context);
                 
-                // 入队消息
+                // Enqueue message
                 var message = CreateQueuedMessage("Test message", platform, userId);
                 queue.EnqueueAsync(message).Wait();
                 
-                // 出队消息
+                // Dequeue message
                 var dequeued = queue.DequeueAsync().Result;
                 if (dequeued == null) return false;
                 
-                // 获取初始重试次数
+                // Get initial retry count
                 var entityBefore = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 var initialRetryCount = entityBefore?.RetryCount ?? 0;
                 
-                // 调用失败
+                // Call failed
                 queue.FailAsync(dequeued.Id, "Test failure").Wait();
                 
-                // 验证重试次数递增
+                // Verify retry count increment
                 context.Entry(entityBefore!).Reload();
                 var entityAfter = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 
@@ -248,8 +248,8 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// Property 10: 消息重试机制
-    /// For any 调用 FailAsync 超过最大重试次数的消息，应被移入死信队列。
+    /// Property 10: Message retry mechanism
+    /// For any Call FailAsync Messages exceeding maximum retry count，should be moved to dead letter queue。
     /// Validates: Requirements 7.4, 8.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -264,21 +264,21 @@ public class MessageRetryPropertyTests
                 const int maxRetryCount = 3;
                 var queue = CreateMessageQueue(context, maxRetryCount);
                 
-                // 入队消息
+                // Enqueue message
                 var message = CreateQueuedMessage("Test message", platform, userId);
                 queue.EnqueueAsync(message).Wait();
                 
-                // 出队消息
+                // Dequeue message
                 var dequeued = queue.DequeueAsync().Result;
                 if (dequeued == null) return false;
                 
-                // 失败直到超过最大次数
+                // Failed until maximum attempts exceeded
                 for (var i = 0; i < maxRetryCount; i++)
                 {
                     queue.FailAsync(dequeued.Id, $"Failure {i + 1}").Wait();
                 }
                 
-                // 验证消息已移入死信队列
+                // Verify message moved to dead letter queue
                 var entity = context.ChatMessageQueues.Find(Guid.Parse(dequeued.Id));
                 
                 return entity != null && entity.Status == "DeadLetter";
@@ -286,8 +286,8 @@ public class MessageRetryPropertyTests
     }
     
     /// <summary>
-    /// Property 10: 消息重试机制
-    /// For any 死信队列中的消息，GetDeadLetterCountAsync 应正确计数。
+    /// Property 10: Message retry mechanism
+    /// For any Messages in dead-letter queue，GetDeadLetterCountAsync should count correctly。
     /// Validates: Requirements 7.4, 8.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -300,10 +300,10 @@ public class MessageRetryPropertyTests
             (count, platform, userId) =>
             {
                 using var context = TestDbContext.Create();
-                const int maxRetryCount = 1; // 设置为1，这样第一次失败就会进入死信队列
+                const int maxRetryCount = 1; // Set to1，So that the first failure will enter the dead letter queue
                 var queue = CreateMessageQueue(context, maxRetryCount);
                 
-                // 入队并使消息进入死信队列
+                // Enqueue and send message to dead letter queue
                 for (var i = 0; i < count; i++)
                 {
                     var message = CreateQueuedMessage($"Message_{i}", platform, userId);
@@ -316,7 +316,7 @@ public class MessageRetryPropertyTests
                     }
                 }
                 
-                // 验证死信队列计数
+                // Verify dead letter queue count
                 var deadLetterCount = queue.GetDeadLetterCountAsync().Result;
                 
                 return deadLetterCount == count;

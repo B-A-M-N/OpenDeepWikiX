@@ -9,13 +9,13 @@ namespace OpenDeepWiki.Tests.Chat.Config;
 
 /// <summary>
 /// Property-based tests for sensitive config encryption.
-/// Feature: multi-platform-agent-chat, Property 17: 敏感配置加密
+/// Feature: multi-platform-agent-chat, Property 17: Sensitive configuration encryption
 /// Validates: Requirements 11.4
 /// </summary>
 public class ConfigEncryptionPropertyTests
 {
     /// <summary>
-    /// 生成有效的配置数据
+    /// Generate valid configuration data
     /// </summary>
     private static Gen<string> GenerateValidConfigData()
     {
@@ -31,7 +31,7 @@ public class ConfigEncryptionPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的加密密钥
+    /// Generate valid encryption key
     /// </summary>
     private static Gen<string> GenerateValidEncryptionKey()
     {
@@ -44,7 +44,7 @@ public class ConfigEncryptionPropertyTests
     }
     
     /// <summary>
-    /// 创建加密服务
+    /// Create encryption service
     /// </summary>
     private static AesConfigEncryption CreateEncryption(string key = "test-key")
     {
@@ -56,8 +56,8 @@ public class ConfigEncryptionPropertyTests
     }
 
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 包含敏感信息的配置，加密后的值应与原始值不同。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Configuration containing sensitive information，Encrypted value should be different from original value。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -71,14 +71,14 @@ public class ConfigEncryptionPropertyTests
                 
                 var encrypted = encryption.Encrypt(configData);
                 
-                // 加密后的值应与原始值不同
+                // Encrypted value should be different from original value
                 return encrypted != configData;
             });
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 加密后的配置，解密后应与原始值一致。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Encrypted configuration，Should be consistent with the original value after decryption。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -93,14 +93,14 @@ public class ConfigEncryptionPropertyTests
                 var encrypted = encryption.Encrypt(configData);
                 var decrypted = encryption.Decrypt(encrypted);
                 
-                // 解密后应与原始值一致
+                // Should be consistent with the original value after decryption
                 return decrypted == configData;
             });
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 加密后的配置，IsEncrypted 应返回 true。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Encrypted configuration，IsEncrypted should return true。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -114,14 +114,14 @@ public class ConfigEncryptionPropertyTests
                 
                 var encrypted = encryption.Encrypt(configData);
                 
-                // 加密后的值应被检测为已加密
+                // Encrypted value should be detected as encrypted
                 return encryption.IsEncrypted(encrypted);
             });
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 未加密的配置，IsEncrypted 应返回 false。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Unencrypted configuration，IsEncrypted should return false。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -133,14 +133,14 @@ public class ConfigEncryptionPropertyTests
             {
                 var encryption = CreateEncryption();
                 
-                // 未加密的值不应被检测为已加密
+                // Unencrypted values should not be detected as encrypted
                 return !encryption.IsEncrypted(configData);
             });
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 已加密的配置，重复加密应返回相同的值（幂等性）。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Encrypted configuration，Repeated encryption should return the same value（Idempotency）。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -155,14 +155,14 @@ public class ConfigEncryptionPropertyTests
                 var encrypted1 = encryption.Encrypt(configData);
                 var encrypted2 = encryption.Encrypt(encrypted1);
                 
-                // 重复加密应返回相同的值
+                // Repeated encryption should return the same value
                 return encrypted1 == encrypted2;
             });
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 不同的加密密钥，加密结果应不同。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Different encryption keys，Encryption results should be different。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -178,14 +178,14 @@ public class ConfigEncryptionPropertyTests
                 var encrypted1 = encryption1.Encrypt(configData);
                 var encrypted2 = encryption2.Encrypt(configData);
                 
-                // 不同密钥加密的结果应不同
+                // Encryption results with different keys should be different
                 return encrypted1 != encrypted2;
             });
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 使用相同密钥加密的配置，解密应成功。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Configurations encrypted with the same key，Decryption should be successful。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -206,8 +206,8 @@ public class ConfigEncryptionPropertyTests
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any 空字符串，加密和解密应返回空字符串。
+    /// Property 17: Sensitive configuration encryption
+    /// For any Empty string，Encryption and decryption should return empty string。
     /// Validates: Requirements 11.4
     /// </summary>
     [Fact]
@@ -223,8 +223,8 @@ public class ConfigEncryptionPropertyTests
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// For any null 值，加密和解密应返回 null。
+    /// Property 17: Sensitive configuration encryption
+    /// For any null Value，Encryption and decryption should return null。
     /// Validates: Requirements 11.4
     /// </summary>
     [Fact]
@@ -240,8 +240,8 @@ public class ConfigEncryptionPropertyTests
     }
     
     /// <summary>
-    /// Property 17: 敏感配置加密
-    /// 验证加密后的值以 "ENC:" 前缀开头。
+    /// Property 17: Sensitive configuration encryption
+    /// Verify encrypted value with "ENC:" Starting with prefix。
     /// Validates: Requirements 11.4
     /// </summary>
     [Property(MaxTest = 100)]
@@ -255,7 +255,7 @@ public class ConfigEncryptionPropertyTests
                 
                 var encrypted = encryption.Encrypt(configData);
                 
-                // 加密后的值应以 "ENC:" 前缀开头
+                // Encrypted value should start with "ENC:" Starting with prefix
                 return encrypted.StartsWith("ENC:");
             });
     }

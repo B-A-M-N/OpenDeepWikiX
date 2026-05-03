@@ -40,7 +40,7 @@ export function BranchLanguageSelector({
     }
   };
 
-  // 获取当前分支支持的语言
+  // Get supported languages for current branch
   const currentBranchData = branches.branches.find(
     (b) => b.name === currentBranch
   );
@@ -50,10 +50,10 @@ export function BranchLanguageSelector({
     const params = new URLSearchParams(searchParams.toString());
     params.set("branch", newBranch);
     
-    // 检查新分支是否支持当前语言
+    // Check if new branch supports current language
     const newBranchData = branches.branches.find((b) => b.name === newBranch);
     if (newBranchData && !newBranchData.languages.includes(currentLanguage)) {
-      // 如果不支持，切换到该分支的第一个语言
+      // If not supported，Switch to the first language of this branch
       params.set("lang", newBranchData.languages[0] ?? branches.defaultLanguage);
     }
     
@@ -67,11 +67,11 @@ export function BranchLanguageSelector({
       params.set("branch", currentBranch);
     }
     document.cookie = `NEXT_LOCALE=${newLanguage}; path=/; samesite=lax`;
-    // 使用 window.location 强制刷新页面，确保 middleware 重新执行以更新 i18n locale
+    // Use window.location Force refresh page，Ensure middleware Re-execute to update i18n locale
     window.location.href = `${pathname}?${params.toString()}`;
   };
 
-  // 如果没有分支和语言数据，不显示选择器
+  // If no branch and language data，Do not show selector
   if (branches.branches.length === 0 && branches.languages.length === 0) {
     return null;
   }

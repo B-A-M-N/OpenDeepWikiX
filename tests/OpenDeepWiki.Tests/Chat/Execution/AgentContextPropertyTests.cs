@@ -10,13 +10,13 @@ namespace OpenDeepWiki.Tests.Chat.Execution;
 
 /// <summary>
 /// Property-based tests for Agent context passing completeness.
-/// Feature: multi-platform-agent-chat, Property 12: Agent 上下文传递完整性
+/// Feature: multi-platform-agent-chat, Property 12: Agent Context transmission integrity
 /// Validates: Requirements 9.1, 9.3
 /// </summary>
 public class AgentContextPropertyTests
 {
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
@@ -30,7 +30,7 @@ public class AgentContextPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -42,7 +42,7 @@ public class AgentContextPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -54,7 +54,7 @@ public class AgentContextPropertyTests
     }
     
     /// <summary>
-    /// 生成历史消息数量 (0-10)
+    /// Generate history message count (0-10)
     /// </summary>
     private static Gen<int> GenerateHistoryCount()
     {
@@ -62,13 +62,13 @@ public class AgentContextPropertyTests
     }
     
     /// <summary>
-    /// 创建测试用的会话
+    /// Create session for testing
     /// </summary>
     private static TestChatSession CreateTestSession(string userId, string platform, int historyCount)
     {
         var session = new TestChatSession(userId, platform);
         
-        // 添加历史消息
+        // Add historical messages
         for (int i = 0; i < historyCount; i++)
         {
             var role = i % 2 == 0 ? userId : "assistant";
@@ -87,8 +87,8 @@ public class AgentContextPropertyTests
     }
 
     /// <summary>
-    /// Property 12: Agent 上下文传递完整性
-    /// For any Agent 执行请求，传递给 Agent 的上下文应包含当前消息。
+    /// Property 12: Agent Context transmission integrity
+    /// For any Agent Execute request，Pass to Agent The context should include the current message。
     /// Validates: Requirements 9.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -113,17 +113,17 @@ public class AgentContextPropertyTests
                     Timestamp = DateTimeOffset.UtcNow
                 };
                 
-                // 使用测试辅助方法构建上下文
+                // Build context using test helper methods
                 var contextMessages = TestAgentContextBuilder.BuildContextMessages(currentMessage, session);
                 
-                // 验证当前消息在上下文中
+                // Verify current message is in context
                 return contextMessages.Any(m => m.MessageId == currentMessage.MessageId && m.Content == content);
             });
     }
     
     /// <summary>
-    /// Property 12: Agent 上下文传递完整性
-    /// For any Agent 执行请求，传递给 Agent 的上下文应包含会话历史中的所有消息。
+    /// Property 12: Agent Context transmission integrity
+    /// For any Agent Execute request，Pass to Agent The context should include all messages in the session history。
     /// Validates: Requirements 9.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -147,10 +147,10 @@ public class AgentContextPropertyTests
                     Timestamp = DateTimeOffset.UtcNow
                 };
                 
-                // 使用测试辅助方法构建上下文
+                // Build context using test helper methods
                 var contextMessages = TestAgentContextBuilder.BuildContextMessages(currentMessage, session);
                 
-                // 验证所有历史消息都在上下文中
+                // Verify all history messages are in context
                 foreach (var historyMsg in session.History)
                 {
                     if (!contextMessages.Any(m => m.MessageId == historyMsg.MessageId))
@@ -164,8 +164,8 @@ public class AgentContextPropertyTests
     }
     
     /// <summary>
-    /// Property 12: Agent 上下文传递完整性
-    /// For any Agent 执行请求，上下文消息数量应等于历史消息数量加1（当前消息）。
+    /// Property 12: Agent Context transmission integrity
+    /// For any Agent Execute request，Context message count should equal historical message count plus1（Current Message）。
     /// Validates: Requirements 9.1, 9.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -189,17 +189,17 @@ public class AgentContextPropertyTests
                     Timestamp = DateTimeOffset.UtcNow
                 };
                 
-                // 使用测试辅助方法构建上下文
+                // Build context using test helper methods
                 var contextMessages = TestAgentContextBuilder.BuildContextMessages(currentMessage, session);
                 
-                // 上下文消息数量 = 历史消息数量 + 1（当前消息）
+                // Context message count = Number of history messages + 1（Current Message）
                 return contextMessages.Count == historyCount + 1;
             });
     }
     
     /// <summary>
-    /// Property 12: Agent 上下文传递完整性
-    /// For any Agent 执行请求，历史消息应在当前消息之前。
+    /// Property 12: Agent Context transmission integrity
+    /// For any Agent Execute request，History messages should be before the current message。
     /// Validates: Requirements 9.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -223,10 +223,10 @@ public class AgentContextPropertyTests
                     Timestamp = DateTimeOffset.UtcNow
                 };
                 
-                // 使用测试辅助方法构建上下文
+                // Build context using test helper methods
                 var contextMessages = TestAgentContextBuilder.BuildContextMessages(currentMessage, session);
                 
-                // 当前消息应该是最后一条
+                // Current message should be the last one
                 if (contextMessages.Count == 0) return false;
                 
                 var lastMessage = contextMessages[^1];
@@ -235,8 +235,8 @@ public class AgentContextPropertyTests
     }
     
     /// <summary>
-    /// Property 12: Agent 上下文传递完整性
-    /// For any Agent 执行请求，历史消息的顺序应保持不变。
+    /// Property 12: Agent Context transmission integrity
+    /// For any Agent Execute request，Order of history messages should remain unchanged。
     /// Validates: Requirements 9.3
     /// </summary>
     [Property(MaxTest = 100)]
@@ -260,10 +260,10 @@ public class AgentContextPropertyTests
                     Timestamp = DateTimeOffset.UtcNow
                 };
                 
-                // 使用测试辅助方法构建上下文
+                // Build context using test helper methods
                 var contextMessages = TestAgentContextBuilder.BuildContextMessages(currentMessage, session);
                 
-                // 验证历史消息顺序
+                // Verify history message order
                 var historyList = session.History.ToList();
                 for (int i = 0; i < historyList.Count; i++)
                 {
@@ -279,7 +279,7 @@ public class AgentContextPropertyTests
 }
 
 /// <summary>
-/// 测试用的 ChatSession 实现
+/// for testing ChatSession Implementation
 /// </summary>
 internal class TestChatSession : IChatSession
 {
@@ -327,22 +327,22 @@ internal class TestChatSession : IChatSession
 }
 
 /// <summary>
-/// 测试用的上下文构建器，模拟 AgentExecutor 的上下文构建逻辑
+/// Context builder for testing，Simulation / Mock AgentExecutor The context building logic
 /// </summary>
 internal static class TestAgentContextBuilder
 {
     /// <summary>
-    /// 构建上下文消息列表，包含当前消息和会话历史
-    /// 这个方法模拟 AgentExecutor.BuildContextMessages 的逻辑
+    /// Build context message list，Includes current message and session history
+    /// This method simulates AgentExecutor.BuildContextMessages Logic of
     /// </summary>
     public static List<IChatMessage> BuildContextMessages(IChatMessage currentMessage, IChatSession session)
     {
         var messages = new List<IChatMessage>();
         
-        // 添加会话历史
+        // Add session history
         messages.AddRange(session.History);
         
-        // 添加当前消息
+        // Add current message
         messages.Add(currentMessage);
         
         return messages;

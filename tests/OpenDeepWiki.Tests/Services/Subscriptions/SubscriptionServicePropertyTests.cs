@@ -50,9 +50,9 @@ public class SubscriptionServicePropertyTests
 
         public (bool Success, string? ErrorMessage) AddSubscription(string userId, string repositoryId)
         {
-            if (!_repositories.ContainsKey(repositoryId)) return (false, "仓库不存在");
-            if (!_users.ContainsKey(userId)) return (false, "用户不存在");
-            if (_subscriptions.Contains((userId, repositoryId))) return (false, "已订阅该仓库");
+            if (!_repositories.ContainsKey(repositoryId)) return (false, "Repository does not exist");
+            if (!_users.ContainsKey(userId)) return (false, "User does not exist");
+            if (_subscriptions.Contains((userId, repositoryId))) return (false, "Subscribed to this repository");
 
             _subscriptions.Add((userId, repositoryId));
             _repositories[repositoryId].SubscriptionCount++;
@@ -61,7 +61,7 @@ public class SubscriptionServicePropertyTests
 
         public (bool Success, string? ErrorMessage) RemoveSubscription(string userId, string repositoryId)
         {
-            if (!_subscriptions.Contains((userId, repositoryId))) return (false, "订阅记录不存在");
+            if (!_subscriptions.Contains((userId, repositoryId))) return (false, "Subscription record does not exist");
 
             _subscriptions.Remove((userId, repositoryId));
             var repo = _repositories[repositoryId];
@@ -71,7 +71,7 @@ public class SubscriptionServicePropertyTests
     }
 
     /// <summary>
-    /// Property 3: 订阅操作原子性
+    /// Property 3: Subscription operation atomicity
     /// **Validates: Requirements 7.1, 7.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -92,12 +92,12 @@ public class SubscriptionServicePropertyTests
 
                 return success && finalCount == initialCount + 1;
             })
-            .Label("Property 3: 订阅操作原子性");
+            .Label("Property 3: Subscription operation atomicity");
     }
 
 
     /// <summary>
-    /// Property 4: 取消订阅操作原子性
+    /// Property 4: Unsubscribe operation atomicity
     /// **Validates: Requirements 8.1, 8.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -120,11 +120,11 @@ public class SubscriptionServicePropertyTests
 
                 return success && finalCount == countAfterAdd - 1;
             })
-            .Label("Property 4: 取消订阅操作原子性");
+            .Label("Property 4: Unsubscribe operation atomicity");
     }
 
     /// <summary>
-    /// Property 6: 订阅计数非负不变量
+    /// Property 6: Subscription count non-negative invariant
     /// **Validates: Requirements 1.4, 8.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -144,11 +144,11 @@ public class SubscriptionServicePropertyTests
 
                 return store.GetSubscriptionCount(repository.Id) >= 0;
             })
-            .Label("Property 6: 订阅计数非负不变量");
+            .Label("Property 6: Subscription count non-negative invariant");
     }
 
     /// <summary>
-    /// Property 13: 订阅状态查询一致性
+    /// Property 13: Consistency of subscription status query
     /// **Validates: Requirements 9.2**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -170,7 +170,7 @@ public class SubscriptionServicePropertyTests
                 var status = store.IsSubscribed(user.Id, repository.Id);
                 return status == shouldSubscribe;
             })
-            .Label("Property 13: 订阅状态查询一致性");
+            .Label("Property 13: Consistency of subscription status query");
     }
 
     private class MockSubscriptionStoreWithStatus

@@ -819,8 +819,8 @@ The `GetUserAsync` method now supports cancellation tokens for better async oper
 
 **Chinese Update:**
 ```markdown
-// 更新方法描述
-`GetUserAsync` 方法现在支持取消令牌，以便更好地控制异步操作。
+// Update method description
+`GetUserAsync` Method now supports cancellation tokens，For better control over asynchronous operations。
 ```
 
 ---

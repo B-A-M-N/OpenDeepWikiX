@@ -7,14 +7,14 @@ using OpenDeepWiki.Infrastructure;
 namespace OpenDeepWiki.Services.MindMap;
 
 /// <summary>
-/// 思维导图API服务
+/// Mind map API service
 /// </summary>
 [MiniApi(Route = "/api/v1/repos")]
-[Tags("思维导图")]
+[Tags("Mind Map")]
 public class MindMapApiService(IContext context)
 {
     /// <summary>
-    /// 获取仓库项目架构思维导图
+    /// Get mind map of repository project architecture
     /// </summary>
     [HttpGet("/{owner}/{repo}/mindmap")]
     public async Task<IResult> GetMindMapAsync(
@@ -46,7 +46,7 @@ public class MindMapApiService(IContext context)
         var repoBranch = await branchQuery.FirstOrDefaultAsync();
         if (repoBranch is null)
         {
-            return Results.NotFound(new { error = "分支不存在" });
+            return Results.NotFound(new { error = "Branch not found" });
         }
 
         var languageQuery = context.BranchLanguages
@@ -65,7 +65,7 @@ public class MindMapApiService(IContext context)
         var branchLanguage = await languageQuery.FirstOrDefaultAsync();
         if (branchLanguage is null)
         {
-            return Results.NotFound(new { error = "语言不存在" });
+            return Results.NotFound(new { error = "Language not found" });
         }
 
         return Results.Ok(new MindMapResponse
@@ -83,7 +83,7 @@ public class MindMapApiService(IContext context)
 }
 
 /// <summary>
-/// 思维导图API响应
+/// Mind Map API response
 /// </summary>
 public class MindMapResponse
 {

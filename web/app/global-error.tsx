@@ -7,9 +7,9 @@ const messages = {
     back: "Back to Home",
   },
   zh: {
-    title: "页面加载失败",
-    description: "发生了未预期的错误，请稍后重试。",
-    back: "返回首页",
+    title: "Page failed to load",
+    description: "An unexpected error occurred，Please try again later。",
+    back: "Return to homepage",
   },
 } as const;
 

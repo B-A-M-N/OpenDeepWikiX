@@ -1,47 +1,47 @@
 namespace OpenDeepWiki.Entities;
 
 /// <summary>
-/// MCP 每日统计聚合实体
+/// MCP Daily statistics aggregation entity
 /// </summary>
 public class McpDailyStatistics : AggregateRoot<string>
 {
     /// <summary>
-    /// 提供商 ID
+    /// Provider ID
     /// </summary>
     public string? McpProviderId { get; set; }
 
     /// <summary>
-    /// 统计日期
+    /// Statistical date
     /// </summary>
     public DateTime Date { get; set; }
 
     /// <summary>
-    /// 请求总数
+    /// Total requests
     /// </summary>
     public long RequestCount { get; set; }
 
     /// <summary>
-    /// 成功数
+    /// Number of successes
     /// </summary>
     public long SuccessCount { get; set; }
 
     /// <summary>
-    /// 错误数
+    /// Error count
     /// </summary>
     public long ErrorCount { get; set; }
 
     /// <summary>
-    /// 总耗时（毫秒）
+    /// Total Time Consumed（millisecond(s)）
     /// </summary>
     public long TotalDurationMs { get; set; }
 
     /// <summary>
-    /// 输入 Token 总量
+    /// Input Token Total volume
     /// </summary>
     public long InputTokens { get; set; }
 
     /// <summary>
-    /// 输出 Token 总量
+    /// Output Token Total volume
     /// </summary>
     public long OutputTokens { get; set; }
 }

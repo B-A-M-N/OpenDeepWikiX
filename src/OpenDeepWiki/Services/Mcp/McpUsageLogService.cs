@@ -5,7 +5,7 @@ using OpenDeepWiki.Entities;
 namespace OpenDeepWiki.Services.Mcp;
 
 /// <summary>
-/// MCP 使用日志服务实现
+/// MCP usage log service implementation
 /// </summary>
 public class McpUsageLogService : IMcpUsageLogService
 {

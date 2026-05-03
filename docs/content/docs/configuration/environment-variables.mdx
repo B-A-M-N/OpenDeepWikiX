@@ -1,44 +1,44 @@
 ---
-title: 环境变量
-description: 用于配置 OpenDeepWiki 后端和前端服务的所有环境变量的完整参考。
+title: Environment Variables
+description: Complete reference for all environment variables used to configure OpenDeepWiki backend and frontend services.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-# 环境变量
+# Environment Variables
 
-本页提供 OpenDeepWiki 支持的所有环境变量的完整参考。变量可以通过 Docker Compose `environment` 部分、项目根目录的 `.env` 文件或系统环境变量设置。
+This page provides a full reference for all supported OpenDeepWiki environment variables. Variables can be set via the Docker Compose `environment` section, a `.env` file in the project root directory, or system environment variables.
 
 <Callout type="info">
-  环境变量优先于 `appsettings.json` 中的值。
+  Environment variables take precedence over values in `appsettings.json`.
 </Callout>
 
-## 数据库
+## Database
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `DB_TYPE` | 否 | `sqlite` | 数据库后端类型。支持的值：`sqlite`、`postgresql` |
-| `CONNECTION_STRING` | 否 | `Data Source=/data/opendeepwiki.db` | 数据库连接字符串。格式取决于 `DB_TYPE` |
+| `DB_TYPE` | No | `sqlite` | Database backend type. Supported values: `sqlite`, `postgresql` |
+| `CONNECTION_STRING` | No | `Data Source=/data/opendeepwiki.db` | Database connection string. Format depends on `DB_TYPE` |
 
-对于 PostgreSQL，使用 Npgsql 连接字符串格式：
+For PostgreSQL, use the Npgsql connection string format:
 
 ```
 Host=<host>;Port=5432;Database=opendeepwiki;Username=<user>;Password=<password>
 ```
 
-详见 [数据库配置](/docs/deployment/database)。
+See more in [Database Configuration](/docs/deployment/database).
 
-## JWT 认证
+## JWT Authentication
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `JWT_SECRET_KEY` | 是（生产环境） | 内置开发密钥 | 用于 JWT 令牌的 HMAC-SHA256 签名密钥。生产环境必须更改 |
+| `JWT_SECRET_KEY` | Yes (Production) | Built-in development key | HMAC-SHA256 signature key for JWT tokens. Must be changed in production. |
 
 <Callout type="warn">
-  默认 JWT 密钥仅用于开发。在生产环境中始终设置强大、唯一的 `JWT_SECRET_KEY`。
+  The default JWT key is for development only. Always set a strong, unique `JWT_SECRET_KEY` in production.
 </Callout>
 
-JWT 发行者、受众和过期时间通过 `appsettings.json` 的 `Jwt` 部分配置：
+JWT issuer, audience, and expiration time are configured via the `Jwt` section in `appsettings.json`:
 
 ```json
 {
@@ -50,118 +50,118 @@ JWT 发行者、受众和过期时间通过 `appsettings.json` 的 `Jwt` 部分�
 }
 ```
 
-## AI 服务（聊天）
+## AI Service (Chat)
 
-这些变量配置用于聊天和对话功能的 AI 服务。
+These variables configure the AI service for chat and conversation functions.
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `CHAT_API_KEY` | 是 | — | 聊天 AI 服务的 API 密钥 |
-| `ENDPOINT` | 是 | `https://api.routin.ai/v1` | 聊天 AI 服务端点 URL |
-| `CHAT_REQUEST_TYPE` | 否 | `OpenAI` | AI 提供商类型：`OpenAI`、`AzureOpenAI`、`Anthropic`、`OpenAIResponses` |
+| `CHAT_API_KEY` | Yes | — | API key for the chat AI service |
+| `ENDPOINT` | Yes | `https://api.routin.ai/v1` | Chat AI server endpoint URL |
+| `CHAT_REQUEST_TYPE` | No | `OpenAI` | AI Provider Type: `OpenAI`, `AzureOpenAI`, `Anthropic`, `OpenAIResponses` |
 
-## Wiki 生成 — 目录
+## Wiki Generation — Catalog
 
-这些变量配置用于生成文档目录（目录）结构的 AI 模型。
+These variables configure the AI model used for generating the document catalog structure.
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_CATALOG_MODEL` | 否 | `gpt-4o` | 目录生成的模型名称 |
-| `WIKI_CATALOG_ENDPOINT` | 是 | — | 目录生成的 API 端点 |
-| `WIKI_CATALOG_API_KEY` | 是 | — | 目录生成的 API 密钥 |
-| `WIKI_CATALOG_REQUEST_TYPE` | 否 | `OpenAI` | 提供商类型：`OpenAI`、`AzureOpenAI`、`Anthropic`、`OpenAIResponses` |
+| `WIKI_CATALOG_MODEL` | No | `gpt-4o` | Name of the model used for catalog generation |
+| `WIKI_CATALOG_ENDPOINT` | Yes | — | API endpoint for catalog generation |
+| `WIKI_CATALOG_API_KEY` | Yes | — | API key for catalog generation |
+| `WIKI_CATALOG_REQUEST_TYPE` | No | `OpenAI` | Provider Type: `OpenAI`, `AzureOpenAI`, `Anthropic`, `OpenAIResponses` |
 
-## Wiki 生成 — 内容
+## Wiki Generation — Content
 
-这些变量配置用于生成文档页面内容的 AI 模型。
+These variables configure the AI model used for generating document page content.
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_CONTENT_MODEL` | 否 | `gpt-4o` | 内容生成的模型名称 |
-| `WIKI_CONTENT_ENDPOINT` | 是 | — | 内容生成的 API 端点 |
-| `WIKI_CONTENT_API_KEY` | 是 | — | 内容生成的 API 密钥 |
-| `WIKI_CONTENT_REQUEST_TYPE` | 否 | `OpenAI` | 提供商类型：`OpenAI`、`AzureOpenAI`、`Anthropic`、`OpenAIResponses` |
+| `WIKI_CONTENT_MODEL` | No | `gpt-4o` | Name of the model used for content generation |
+| `WIKI_CONTENT_ENDPOINT` | Yes | — | API endpoint for content generation |
+| `WIKI_CONTENT_API_KEY` | Yes | — | API key for content generation |
+| `WIKI_CONTENT_REQUEST_TYPE` | No | `OpenAI` | Provider Type: `OpenAI`, `AzureOpenAI`, `Anthropic`, `OpenAIResponses` |
 
-## Wiki 生成 — 翻译（可选）
+## Wiki Generation — Translation (Optional)
 
-翻译配置是可选的。如果未设置，系统将回退到 wiki 内容配置。
+Translation configuration is optional. If not set, the system will fall back to the wiki content configuration.
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_TRANSLATION_MODEL` | 否 | 与 `WIKI_CONTENT_MODEL` 相同 | 翻译的模型名称 |
-| `WIKI_TRANSLATION_ENDPOINT` | 否 | 与 `WIKI_CONTENT_ENDPOINT` 相同 | 翻译的 API 端点 |
-| `WIKI_TRANSLATION_API_KEY` | 否 | 与 `WIKI_CONTENT_API_KEY` 相同 | 翻译的 API 密钥 |
-| `WIKI_TRANSLATION_REQUEST_TYPE` | 否 | 与 `WIKI_CONTENT_REQUEST_TYPE` 相同 | 提供商类型 |
+| `WIKI_TRANSLATION_MODEL` | No | Same as `WIKI_CONTENT_MODEL` | Name of the model used for translation |
+| `WIKI_TRANSLATION_ENDPOINT` | No | Same as `WIKI_CONTENT_ENDPOINT` | API endpoint for translation |
+| `WIKI_TRANSLATION_API_KEY` | No | Same as `WIKI_CONTENT_API_KEY` | API key for translation |
+| `WIKI_TRANSLATION_REQUEST_TYPE` | No | Same as `WIKI_CONTENT_REQUEST_TYPE` | Provider type for translation |
 
-## Wiki 生成 — 常规
+## Wiki Generation — General
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `WIKI_PARALLEL_COUNT` | 否 | `5` | 并行文档生成任务数。更高的值加快生成但使用更多资源 |
-| `WIKI_LANGUAGES` | 否 | `en,zh` | 多语言 wiki 生成的目标语言逗号分隔列表（例如 `en,zh,ja,ko`） |
-| `REPOSITORIES_DIRECTORY` | 否 | `/data` | 用于存储克隆仓库文件的目录 |
-| `WIKI_MAX_OUTPUT_TOKENS` | 否 | `32000` | 单次 AI 生成的最大输出 Token 数，防止回复过长 |
-| `WIKI_DOCUMENT_GENERATION_TIMEOUT_MINUTES` | 否 | `60` | 单篇文档生成任务的超时时间（分钟） |
-| `WIKI_TRANSLATION_TIMEOUT_MINUTES` | 否 | `45` | 翻译任务允许的最长执行时间（分钟） |
-| `WIKI_TITLE_TRANSLATION_TIMEOUT_MINUTES` | 否 | `2` | 目录标题翻译的超时时间（分钟） |
-| `WIKI_README_MAX_LENGTH` | 否 | `4000` | README 摘要在生成前的最大字符长度 |
-| `WIKI_DIRECTORY_TREE_MAX_DEPTH` | 否 | `2` | 扫描仓库目录结构时的最大深度 |
-| `WIKI_MAX_RETRY_ATTEMPTS` | 否 | `3` | 调用 AI 接口失败时的最大重试次数 |
-| `WIKI_RETRY_DELAY_MS` | 否 | `1000` | AI 调用重试之间的等待时间（毫秒） |
-| `WIKI_PROMPTS_DIRECTORY` | 否 | `prompts` | 自定义 wiki 生成提示模板所在目录 |
+| `WIKI_PARALLEL_COUNT` | No | `5` | Number of parallel document generation tasks. Higher values speed up generation but consume more resources. |
+| `WIKI_LANGUAGES` | No | `en,zh` | Comma-separated list of target languages for multilingual wiki generation (e.g., `en,zh,ja,ko`). |
+| `REPOSITORIES_DIRECTORY` | No | `/data` | Directory for storing cloned repository files |
+| `WIKI_MAX_OUTPUT_TOKENS` | No | `32000` | Maximum AI output tokens per request to prevent overly long responses. |
+| `WIKI_DOCUMENT_GENERATION_TIMEOUT_MINUTES` | No | `60` | Timeout for a single document generation task (minutes). |
+| `WIKI_TRANSLATION_TIMEOUT_MINUTES` | No | `45` | Maximum execution time allowed for translation tasks (minutes). |
+| `WIKI_TITLE_TRANSLATION_TIMEOUT_MINUTES` | No | `2` | Timeout for catalog title translation (minutes). |
+| `WIKI_README_MAX_LENGTH` | No | `4000` | Maximum character length of the README summary used for generation. |
+| `WIKI_DIRECTORY_TREE_MAX_DEPTH` | No | `2` | Maximum depth when scanning the repository directory structure. |
+| `WIKI_MAX_RETRY_ATTEMPTS` | No | `3` | Maximum AI API call retry attempts on failure. |
+| `WIKI_RETRY_DELAY_MS` | No | `1000` | Wait time between AI call retries (milliseconds). |
+| `WIKI_PROMPTS_DIRECTORY` | No | `prompts` | Directory for custom wiki generation prompt templates. |
 
-## 增量更新
+## Incremental Update
 
-这些设置通过 `appsettings.json` 的 `IncrementalUpdate` 部分配置。它们控制检查仓库更新的后台工作者。
+These settings are configured via the `IncrementalUpdate` section in `appsettings.json`. They control the background workers that check for repository updates.
 
-| 设置 | 默认值 | 描述 |
+| Setting | Default Value | Description |
 |---|---|---|
-| `IncrementalUpdate:PollingIntervalSeconds` | `60` | 工作者检查待处理更新任务的频率（秒） |
-| `IncrementalUpdate:DefaultUpdateIntervalMinutes` | `60` | 仓库更新检查之间的默认间隔（分钟） |
-| `IncrementalUpdate:MinUpdateIntervalMinutes` | `5` | 允许的最小更新间隔（分钟） |
-| `IncrementalUpdate:MaxRetryAttempts` | `3` | 失败更新的最大重试次数 |
-| `IncrementalUpdate:RetryBaseDelayMs` | `1000` | 重试之间的基础延迟（毫秒），使用指数退避 |
-| `IncrementalUpdate:ManualTriggerPriority` | `100` | 手动触发的更新任务的优先级值 |
+| `IncrementalUpdate:PollingIntervalSeconds` | `60` | Frequency at which workers check for pending update tasks (seconds). |
+| `IncrementalUpdate:DefaultUpdateIntervalMinutes` | `60` | Default interval between repository update checks (minutes). |
+| `IncrementalUpdate:MinUpdateIntervalMinutes` | `5` | Minimum allowed update interval (minutes). |
+| `IncrementalUpdate:MaxRetryAttempts` | `3` | Maximum retry count for failed updates |
+| `IncrementalUpdate:RetryBaseDelayMs` | `1000` | Base delay between retries (milliseconds), using exponential backoff. |
+| `IncrementalUpdate:ManualTriggerPriority` | `100` | Priority value of manually triggered update tasks |
 
-## 功能标志
+## Feature Flags
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `MCP_STREAMABLE` | 否 | — | 为外部 AI 服务配置 MCP Streamable HTTP 端点。格式：`serviceName=url,serviceName2=url2` |
+| `MCP_STREAMABLE` | No | — | Configures MCP streamable HTTP endpoints for external AI services. Format: `serviceName=url,serviceName2=url2` |
 
-详见 [MCP 协议](/docs/mcp)。
+See more in [MCP Protocol](/docs/mcp).
 
-## ASP.NET Core 运行时
+## ASP.NET Core Runtime
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `ASPNETCORE_ENVIRONMENT` | 否 | `Production` | 运行时环境：`Development`、`Staging`、`Production` |
-| `URLS` | 否 | `http://+:8080` | 服务器监听地址和端口 |
+| `ASPNETCORE_ENVIRONMENT` | No | `Production` | Runtime environment: `Development`, `Staging`, `Production` |
+| `URLS` | No | `http://+:8080` | Server listening address and port |
 
-## 前端（Web）
+## Frontend (Web)
 
-这些变量配置 Next.js 前端应用。
+These variables configure the Next.js frontend application.
 
-| 变量 | 必需 | 默认值 | 描述 |
+| Variable | Required | Default Value | Description |
 |---|---|---|---|
-| `NODE_ENV` | 否 | `production` | Node.js 环境模式 |
-| `API_PROXY_URL` | 是 | `http://localhost:5265` | 前端代理的后端 API URL。在 Docker 中，使用服务名称：`http://opendeepwiki:8080` |
+| `NODE_ENV` | No | `production` | Node.js environment mode |
+| `API_PROXY_URL` | Yes | `http://localhost:5265` | Backend API URL proxied by the frontend. In Docker, use the service name: `http://opendeepwiki:8080` |
 
-## 示例：最小 `.env` 文件
+## Example: Minimal `.env` File
 
 ```bash
-# 数据库
+# Database
 DB_TYPE=sqlite
 CONNECTION_STRING=Data Source=/data/opendeepwiki.db
 
-# JWT（生产环境需更改！）
+# JWT (Needs to be changed in production!)
 JWT_SECRET_KEY=your-strong-secret-key-here
 
-# AI 服务
+# AI Service
 CHAT_API_KEY=sk-your-api-key
 ENDPOINT=https://api.openai.com/v1
 
-# Wiki 生成
+# Wiki Generation
 WIKI_CATALOG_MODEL=gpt-4o
 WIKI_CATALOG_ENDPOINT=https://api.openai.com/v1
 WIKI_CATALOG_API_KEY=sk-your-api-key
@@ -169,10 +169,10 @@ WIKI_CONTENT_MODEL=gpt-4o
 WIKI_CONTENT_ENDPOINT=https://api.openai.com/v1
 WIKI_CONTENT_API_KEY=sk-your-api-key
 
-# 多语言
+# Multilingual
 WIKI_LANGUAGES=en,zh
 ```
 
 <Callout type="info">
-  OpenDeepWiki 在启动时自动从项目根目录或应用目录加载 `.env` 文件。无需额外配置。
+  OpenDeepWiki automatically loads the `.env` file from the project root or application directory at startup. No additional configuration is required.
 </Callout>

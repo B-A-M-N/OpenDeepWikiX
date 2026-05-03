@@ -4,67 +4,67 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace OpenDeepWiki.Entities;
 
 /// <summary>
-/// 文档目录实体（支持树形结构）
+/// Document Directory Entity（Support tree structure）
 /// </summary>
 public class DocCatalog : AggregateRoot<string>
 {
     /// <summary>
-    /// 分支语言ID
+    /// Branch LanguageID
     /// </summary>
     [Required]
     [StringLength(36)]
     public string BranchLanguageId { get; set; } = string.Empty;
 
     /// <summary>
-    /// 父目录ID（null 表示根节点）
+    /// Parent directoryID（null Represents root node）
     /// </summary>
     [StringLength(36)]
     public string? ParentId { get; set; }
 
     /// <summary>
-    /// 目录标题
+    /// Directory title
     /// </summary>
     [Required]
     [StringLength(500)]
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
-    /// URL 友好的路径，如 "1-overview"
+    /// URL Friendly path，For example "1-overview"
     /// </summary>
     [Required]
     [StringLength(1000)]
     public string Path { get; set; } = string.Empty;
 
     /// <summary>
-    /// 排序顺序
+    /// Sort Order
     /// </summary>
     public int Order { get; set; }
 
     /// <summary>
-    /// 关联的文档文件ID
+    /// Associated Document FilesID
     /// </summary>
     [StringLength(36)]
     public string? DocFileId { get; set; }
 
     /// <summary>
-    /// 父目录导航属性
+    /// Parent directory navigation property
     /// </summary>
     [ForeignKey("ParentId")]
     public virtual DocCatalog? Parent { get; set; }
 
     /// <summary>
-    /// 子目录集合
+    /// Subdirectory collection
     /// </summary>
     public virtual ICollection<DocCatalog> Children { get; set; } = new List<DocCatalog>();
 
     /// <summary>
-    /// 分支语言导航属性
+    /// Branch language navigation property
     /// </summary>
     [ForeignKey("BranchLanguageId")]
     public virtual BranchLanguage? BranchLanguage { get; set; }
 
     /// <summary>
-    /// 文档文件导航属性
+    /// Document File Navigation Property
     /// </summary>
     [ForeignKey("DocFileId")]
     public virtual DocFile? DocFile { get; set; }

@@ -33,26 +33,26 @@ export function VisibilityToggle({
   const [isLoading, setIsLoading] = React.useState(false);
   const [currentIsPublic, setCurrentIsPublic] = React.useState(isPublic);
 
-  // 同步外部状态变化
+  // Synchronize external state changes
   React.useEffect(() => {
     setCurrentIsPublic(isPublic);
   }, [isPublic]);
 
-  // 判断是否可以切换到私有
-  // 只有当仓库有密码时，才能设为私有
+  // Determine if switching to private is possible
+  // Only when the repository has a password，can be set to private
   const canSetPrivate = hasPassword;
 
-  // 判断开关是否应该被禁用
-  // 1. 外部传入的 disabled
-  // 2. 正在加载中
-  // 3. 当前是公开状态且没有密码（不能切换到私有）
+  // Determine if switch should be disabled
+  // 1. Externally passed in disabled
+  // 2. Loading
+  // 3. Currently public and has no password（Cannot switch to private）
   const isDisabled = disabled || isLoading || (currentIsPublic && !canSetPrivate);
 
   const handleToggle = async (checked: boolean) => {
-    // checked = true 表示公开，checked = false 表示私有
+    // checked = true Represents public，checked = false Represents private
     const newIsPublic = checked;
 
-    // 如果尝试设为私有但没有密码，阻止操作
+    // If attempting to set to private without a password，Block operation
     if (!newIsPublic && !canSetPrivate) {
       toast.error(t("home.private.visibility.noPasswordError"));
       return;
@@ -85,7 +85,7 @@ export function VisibilityToggle({
     }
   };
 
-  // 渲染开关内容
+  // Render toggle content
   const renderSwitch = () => (
     <div className="flex items-center gap-2">
       {isLoading ? (
@@ -107,7 +107,7 @@ export function VisibilityToggle({
     </div>
   );
 
-  // 如果无法设为私有（没有密码），显示带有提示的开关
+  // If unable to set to private（No password），Show switch with hint
   if (currentIsPublic && !canSetPrivate) {
     return (
       <Popover>

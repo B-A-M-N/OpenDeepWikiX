@@ -3,8 +3,8 @@ using OpenDeepWiki.Services.Mcp;
 namespace OpenDeepWiki.MCP;
 
 /// <summary>
-/// MCP 统计聚合后台服务
-/// 每小时聚合前一天的使用日志到 McpDailyStatistics
+/// MCP Statistics aggregation background service
+/// Aggregate previous day's usage logs hourly to McpDailyStatistics
 /// </summary>
 public class McpStatisticsAggregationService : BackgroundService
 {
@@ -37,11 +37,11 @@ public class McpStatisticsAggregationService : BackgroundService
                 await logService.AggregateDailyStatisticsAsync(today);
                 await logService.AggregateDailyStatisticsAsync(today.AddDays(-1));
 
-                _logger.LogDebug("MCP 统计聚合完成");
+                _logger.LogDebug("MCP Statistics aggregation completed");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "MCP 统计聚合服务异常");
+                _logger.LogError(ex, "MCP Statistics aggregation service exception");
             }
 
             await Task.Delay(AggregationInterval, stoppingToken);

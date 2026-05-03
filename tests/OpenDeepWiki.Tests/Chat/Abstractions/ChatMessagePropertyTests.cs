@@ -8,13 +8,13 @@ namespace OpenDeepWiki.Tests.Chat.Abstractions;
 
 /// <summary>
 /// Property-based tests for ChatMessage field completeness.
-/// Feature: multi-platform-agent-chat, Property 1: 消息字段完整性
+/// Feature: multi-platform-agent-chat, Property 1: Message field integrity
 /// Validates: Requirements 1.1
 /// </summary>
 public class ChatMessagePropertyTests
 {
     /// <summary>
-    /// 生成有效的发送者ID
+    /// Generate valid senderID
     /// </summary>
     private static Gen<string> GenerateValidSenderId()
     {
@@ -28,13 +28,13 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello, world!",
-            "这是一条测试消息",
+            "This is a test message",
             "Test message",
             "Multi\nline\nmessage",
             "Short"
@@ -42,7 +42,7 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -56,7 +56,7 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// 生成有效的消息类型
+    /// Generate valid message type
     /// </summary>
     private static Gen<ChatMessageType> GenerateMessageType()
     {
@@ -73,7 +73,7 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// 生成完整的 ChatMessage
+    /// Generate complete ChatMessage
     /// </summary>
     private static Gen<ChatMessage> GenerateCompleteChatMessage()
     {
@@ -93,8 +93,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage 对象，MessageId 必须存在且非空。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage Object，MessageId Must exist and not be empty。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -106,8 +106,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage 对象，SenderId 必须存在且非空。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage Object，SenderId Must exist and not be empty。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -119,8 +119,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage 对象，Content 必须存在（可以为空字符串但不能为 null）。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage Object，Content Must exist（Can be an empty string but cannot be null）。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -132,8 +132,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage 对象，MessageType 必须是有效的枚举值。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage Object，MessageType Must be a valid enum value。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -145,8 +145,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage 对象，Platform 必须存在且非空。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage Object，Platform Must exist and not be empty。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -158,8 +158,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage 对象，Timestamp 必须是有效的时间戳。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage Object，Timestamp Must be a valid timestamp。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -171,8 +171,8 @@ public class ChatMessagePropertyTests
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any 默认构造的 ChatMessage，必需字段应有合理的默认值。
+    /// Property 1: Message field integrity
+    /// For any Default constructed ChatMessage，Required fields should have reasonable default values。
     /// Validates: Requirements 1.1
     /// </summary>
     [Fact]
@@ -180,28 +180,28 @@ public class ChatMessagePropertyTests
     {
         var message = new ChatMessage();
         
-        // MessageId 应自动生成
+        // MessageId should be automatically generated
         Assert.False(string.IsNullOrEmpty(message.MessageId));
         
-        // SenderId 默认为空字符串（非 null）
+        // SenderId Default as empty string（Non/Not null）
         Assert.NotNull(message.SenderId);
         
-        // Content 默认为空字符串（非 null）
+        // Content Default as empty string（Non/Not null）
         Assert.NotNull(message.Content);
         
-        // MessageType 默认为 Text
+        // MessageType Default is Text
         Assert.Equal(ChatMessageType.Text, message.MessageType);
         
-        // Platform 默认为空字符串（非 null）
+        // Platform Default as empty string（Non/Not null）
         Assert.NotNull(message.Platform);
         
-        // Timestamp 应自动设置为当前时间
+        // Timestamp should be automatically set to current time
         Assert.NotEqual(default(DateTimeOffset), message.Timestamp);
     }
     
     /// <summary>
-    /// Property 1: 消息字段完整性
-    /// For any ChatMessage，实现 IChatMessage 接口的所有属性。
+    /// Property 1: Message field integrity
+    /// For any ChatMessage，Implementation IChatMessage All attributes of the API。
     /// Validates: Requirements 1.1
     /// </summary>
     [Property(MaxTest = 100)]

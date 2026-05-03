@@ -7,7 +7,7 @@ using OpenDeepWiki.Chat.Providers;
 namespace OpenDeepWiki.Tests.Chat.Providers;
 
 /// <summary>
-/// 测试用的 Provider 实现
+/// for testing Provider Implementation
 /// </summary>
 public class TestMessageProvider : BaseMessageProvider
 {
@@ -41,7 +41,7 @@ public class TestMessageProvider : BaseMessageProvider
     }
     
     /// <summary>
-    /// 公开 DegradeMessage 方法用于测试
+    /// Public DegradeMessage Method used for testing
     /// </summary>
     public IChatMessage TestDegradeMessage(IChatMessage message)
     {

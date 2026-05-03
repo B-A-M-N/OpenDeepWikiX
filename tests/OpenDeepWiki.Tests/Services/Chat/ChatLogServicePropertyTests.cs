@@ -9,7 +9,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for ChatLogService.
-/// Feature: doc-chat-assistant, Property 10: 提问记录关联正确性
+/// Feature: doc-chat-assistant, Property 10: Correctness of question record association
 /// Validates: Requirements 16.1, 16.5
 /// </summary>
 public class ChatLogServicePropertyTests
@@ -68,7 +68,7 @@ public class ChatLogServicePropertyTests
 
 
     /// <summary>
-    /// Property 10: 提问记录关联正确性 - 记录应该关联到正确的AppId
+    /// Property 10: Correctness of question record association - Records should be associated with the correctAppId
     /// For any chat log recording, the log should be associated with the correct AppId.
     /// Validates: Requirements 16.1, 16.5
     /// </summary>
@@ -99,7 +99,7 @@ public class ChatLogServicePropertyTests
     }
 
     /// <summary>
-    /// Property 10: 提问记录关联正确性 - 记录应该包含完整的提问内容
+    /// Property 10: Correctness of question record association - Record should contain complete question content
     /// For any chat log recording, the log should contain the complete question.
     /// Validates: Requirements 16.1
     /// </summary>
@@ -131,7 +131,7 @@ public class ChatLogServicePropertyTests
 
 
     /// <summary>
-    /// Property 10: 提问记录关联正确性 - 查询应该只返回指定AppId的记录
+    /// Property 10: Correctness of question record association - Query should only return specifiedAppIdRecord of
     /// For any query, only logs for the specified AppId should be returned.
     /// Validates: Requirements 16.5
     /// </summary>
@@ -178,7 +178,7 @@ public class ChatLogServicePropertyTests
     }
 
     /// <summary>
-    /// Property 10: 提问记录关联正确性 - 不同AppId的记录应该独立
+    /// Property 10: Correctness of question record association - DifferentAppIdThe record of should be independent
     /// For different AppIds, chat logs should be independent.
     /// Validates: Requirements 16.5
     /// </summary>
@@ -229,7 +229,7 @@ public class ChatLogServicePropertyTests
 
 
     /// <summary>
-    /// Property 10: 提问记录关联正确性 - 记录应该包含时间戳
+    /// Property 10: Correctness of question record association - Record should contain a timestamp
     /// For any chat log recording, the log should have a valid timestamp.
     /// Validates: Requirements 16.1
     /// </summary>
@@ -264,7 +264,7 @@ public class ChatLogServicePropertyTests
     }
 
     /// <summary>
-    /// Property 10: 提问记录关联正确性 - 记录应该包含Token信息
+    /// Property 10: Correctness of question record association - Record should containTokenInformation
     /// For any chat log recording, the log should contain token information.
     /// Validates: Requirements 16.1
     /// </summary>

@@ -1,17 +1,17 @@
 {
-  "title": "文档",
+  "title": "Document",
   "pages": [
-    "---快速开始---",
+    "---Quick Start---",
     "getting-started",
-    "---架构---",
+    "---Architecture---",
     "architecture",
-    "---部署---",
+    "---Deployment---",
     "deployment",
-    "---集成---",
+    "---Integration---",
     "mcp",
-    "---API 参考---",
+    "---API Reference---",
     "api-reference",
-    "---配置---",
+    "---Configuration---",
     "configuration"
   ]
 }

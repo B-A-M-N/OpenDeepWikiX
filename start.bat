@@ -1,31 +1,31 @@
 set URLS=http://localhost:5085
-REM 每个用户AI处理文档生成的最大并行数量
+REM Maximum parallel AI processing for document generation per user
 SET TASK_MAX_SIZE_PER_USER=5
-REM 必须要支持function的模型
+REM Model must support function calling
 SET CHAT_MODEL=DeepSeek-V3
-REM 分析模型，用于生成仓库目录结构
+REM Analysis model, used to generate repository directory structure
 SET ANALYSIS_MODEL=
-REM 您的APIkey
+REM Your API key
 SET CHAT_API_KEY=
-REM 设置生成语言默认为"中文"
+REM Set generation language, defaults to "Chinese"
 SET LANGUAGE=
 SET ENDPOINT=https://api.openai.com/v1
 SET DB_TYPE=sqlite
-REM 模型提供商，默认为OpenAI 支持AzureOpenAI和Anthropic
+REM Model provider, defaults to OpenAI. Supports AzureOpenAI and Anthropic
 SET MODEL_PROVIDER=OpenAI
 SET DB_CONNECTION_STRING=Data Source=./KoalaWiki.db
-REM 是否启用智能过滤，这可能影响AI得到仓库的文件目录
+REM Whether to enable smart filtering, which may affect the AI's visibility of the repository directory
 SET EnableSmartFilter=true
-REM 仓库增量更新间隔，单位天
+REM Repository incremental update interval, in days
 SET UPDATE_INTERVAL=5
-REM 上传文件的最大限制，单位MB
+REM Maximum upload file limit, in MB
 SET MAX_FILE_LIMIT=100
-REM 深度研究模型，为空使用CHAT_MODEL
+REM Deep research model, defaults to CHAT_MODEL if empty
 SET DEEP_RESEARCH_MODEL=
-REM 是否启用增量更新
+REM Whether to enable incremental updates
 SET ENABLE_INCREMENTAL_UPDATE=true
 
-REM 构建前端项目
+REM Build frontend project
 echo Building frontend...
 cd web-site
 if not exist node_modules (

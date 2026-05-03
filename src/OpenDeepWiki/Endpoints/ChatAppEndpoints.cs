@@ -5,66 +5,66 @@ using OpenDeepWiki.Services.Chat;
 namespace OpenDeepWiki.Endpoints;
 
 /// <summary>
-/// 用户应用管理端点
-/// 提供应用CRUD、统计查询、提问记录等API
+/// User application management endpoint
+/// Provide ApplicationCRUD、Statistical query、Question records, etc.API
 /// </summary>
 public static class ChatAppEndpoints
 {
     /// <summary>
-    /// 注册用户应用管理端点
+    /// Register user application management endpoints
     /// </summary>
     public static IEndpointRouteBuilder MapChatAppEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/apps")
-            .WithTags("用户应用")
+            .WithTags("User application")
             .RequireAuthorization();
 
-        // 获取用户应用列表
+        // Get user application list
         group.MapGet("/", GetUserAppsAsync)
             .WithName("GetUserApps")
-            .WithSummary("获取当前用户的应用列表");
+            .WithSummary("Get application list for current user");
 
-        // 创建应用
+        // Create application
         group.MapPost("/", CreateAppAsync)
             .WithName("CreateApp")
-            .WithSummary("创建新应用");
+            .WithSummary("Create new application");
 
-        // 获取应用详情
+        // Get application details
         group.MapGet("/{id:guid}", GetAppByIdAsync)
             .WithName("GetAppById")
-            .WithSummary("获取应用详情");
+            .WithSummary("Get application details");
 
-        // 更新应用
+        // Update application
         group.MapPut("/{id:guid}", UpdateAppAsync)
             .WithName("UpdateApp")
-            .WithSummary("更新应用配置");
+            .WithSummary("Update application configuration");
 
-        // 删除应用
+        // Delete application
         group.MapDelete("/{id:guid}", DeleteAppAsync)
             .WithName("DeleteApp")
-            .WithSummary("删除应用");
+            .WithSummary("Delete application");
 
-        // 重新生成密钥
+        // Regenerate key
         group.MapPost("/{id:guid}/regenerate-secret", RegenerateSecretAsync)
             .WithName("RegenerateAppSecret")
-            .WithSummary("重新生成应用密钥");
+            .WithSummary("Regenerate application key");
 
-        // 获取应用统计
+        // Get application statistics
         group.MapGet("/{id:guid}/statistics", GetAppStatisticsAsync)
             .WithName("GetAppStatistics")
-            .WithSummary("获取应用使用统计");
+            .WithSummary("Get application usage statistics");
 
-        // 获取提问记录
+        // Get question record
         group.MapGet("/{id:guid}/logs", GetAppLogsAsync)
             .WithName("GetAppLogs")
-            .WithSummary("获取应用提问记录");
+            .WithSummary("Get application question history");
 
         return app;
     }
 
 
     /// <summary>
-    /// 获取当前用户的应用列表
+    /// Get application list for current user
     /// </summary>
     private static async Task<IResult> GetUserAppsAsync(
         [FromServices] IChatAppService chatAppService,
@@ -81,7 +81,7 @@ public static class ChatAppEndpoints
     }
 
     /// <summary>
-    /// 创建新应用
+    /// Create new application
     /// </summary>
     private static async Task<IResult> CreateAppAsync(
         [FromBody] CreateChatAppDto dto,
@@ -96,7 +96,7 @@ public static class ChatAppEndpoints
 
         if (string.IsNullOrWhiteSpace(dto.Name))
         {
-            return Results.BadRequest(new { message = "应用名称不能为空" });
+            return Results.BadRequest(new { message = "App name cannot be empty" });
         }
 
         var app = await chatAppService.CreateAppAsync(userContext.UserId, dto, cancellationToken);
@@ -104,7 +104,7 @@ public static class ChatAppEndpoints
     }
 
     /// <summary>
-    /// 获取应用详情
+    /// Get application details
     /// </summary>
     private static async Task<IResult> GetAppByIdAsync(
         Guid id,
@@ -120,7 +120,7 @@ public static class ChatAppEndpoints
         var app = await chatAppService.GetAppByIdAsync(id, userContext.UserId, cancellationToken);
         if (app == null)
         {
-            return Results.NotFound(new { message = "应用不存在" });
+            return Results.NotFound(new { message = "App does not exist" });
         }
 
         return Results.Ok(app);
@@ -128,7 +128,7 @@ public static class ChatAppEndpoints
 
 
     /// <summary>
-    /// 更新应用配置
+    /// Update application configuration
     /// </summary>
     private static async Task<IResult> UpdateAppAsync(
         Guid id,
@@ -145,14 +145,14 @@ public static class ChatAppEndpoints
         var app = await chatAppService.UpdateAppAsync(id, userContext.UserId, dto, cancellationToken);
         if (app == null)
         {
-            return Results.NotFound(new { message = "应用不存在" });
+            return Results.NotFound(new { message = "App does not exist" });
         }
 
         return Results.Ok(app);
     }
 
     /// <summary>
-    /// 删除应用
+    /// Delete application
     /// </summary>
     private static async Task<IResult> DeleteAppAsync(
         Guid id,
@@ -168,14 +168,14 @@ public static class ChatAppEndpoints
         var success = await chatAppService.DeleteAppAsync(id, userContext.UserId, cancellationToken);
         if (!success)
         {
-            return Results.NotFound(new { message = "应用不存在" });
+            return Results.NotFound(new { message = "App does not exist" });
         }
 
         return Results.NoContent();
     }
 
     /// <summary>
-    /// 重新生成应用密钥
+    /// Regenerate application key
     /// </summary>
     private static async Task<IResult> RegenerateSecretAsync(
         Guid id,
@@ -191,7 +191,7 @@ public static class ChatAppEndpoints
         var newSecret = await chatAppService.RegenerateSecretAsync(id, userContext.UserId, cancellationToken);
         if (newSecret == null)
         {
-            return Results.NotFound(new { message = "应用不存在" });
+            return Results.NotFound(new { message = "App does not exist" });
         }
 
         return Results.Ok(new { appSecret = newSecret });
@@ -199,7 +199,7 @@ public static class ChatAppEndpoints
 
 
     /// <summary>
-    /// 获取应用使用统计
+    /// Get application usage statistics
     /// </summary>
     private static async Task<IResult> GetAppStatisticsAsync(
         Guid id,
@@ -219,7 +219,7 @@ public static class ChatAppEndpoints
         var app = await chatAppService.GetAppByIdAsync(id, userContext.UserId, cancellationToken);
         if (app == null)
         {
-            return Results.NotFound(new { message = "应用不存在" });
+            return Results.NotFound(new { message = "App does not exist" });
         }
 
         // Default to last 30 days if not specified
@@ -231,7 +231,7 @@ public static class ChatAppEndpoints
     }
 
     /// <summary>
-    /// 获取应用提问记录
+    /// Get application question history
     /// </summary>
     private static async Task<IResult> GetAppLogsAsync(
         Guid id,
@@ -254,7 +254,7 @@ public static class ChatAppEndpoints
         var app = await chatAppService.GetAppByIdAsync(id, userContext.UserId, cancellationToken);
         if (app == null)
         {
-            return Results.NotFound(new { message = "应用不存在" });
+            return Results.NotFound(new { message = "App does not exist" });
         }
 
         var query = new ChatLogQueryDto

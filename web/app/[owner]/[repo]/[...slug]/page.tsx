@@ -42,7 +42,7 @@ export default async function RepoDocPage({ params, searchParams }: RepoDocPageP
 
   const data = await getDocData(decodedOwner, decodedRepo, slug, branch, lang);
   
-  // 文档不存在，但保留侧边栏（由layout提供）
+  // Document does not exist，But keep the sidebar（BylayoutProvide）
   if (!data) {
     return (
       <div className="mx-auto max-w-4xl">
@@ -56,7 +56,7 @@ export default async function RepoDocPage({ params, searchParams }: RepoDocPageP
   const locale = cookieStore.get("NEXT_LOCALE")?.value === "zh" ? "zh" : "en";
   const repoCopy = locale === "en"
     ? { tableOfContents: "Table of Contents" }
-    : { tableOfContents: "目录" };
+    : { tableOfContents: "Directory / Catalog / Table of Contents" };
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 xl:flex-row">

@@ -10,13 +10,13 @@ namespace OpenDeepWiki.Tests.Chat.Sessions;
 
 /// <summary>
 /// Property-based tests for session lookup/creation idempotency.
-/// Feature: multi-platform-agent-chat, Property 6: 会话查找/创建幂等性
+/// Feature: multi-platform-agent-chat, Property 6: Session lookup/Create idempotency
 /// Validates: Requirements 6.2
 /// </summary>
 public class SessionIdempotencyPropertyTests
 {
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -30,7 +30,7 @@ public class SessionIdempotencyPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -44,7 +44,7 @@ public class SessionIdempotencyPropertyTests
     }
     
     /// <summary>
-    /// 创建测试用的 SessionManager
+    /// Create for testing SessionManager
     /// </summary>
     private static SessionManager CreateSessionManager(TestDbContext context)
     {
@@ -61,8 +61,8 @@ public class SessionIdempotencyPropertyTests
     }
 
     /// <summary>
-    /// Property 6: 会话查找/创建幂等性
-    /// For any 用户标识和平台组合，多次调用 GetOrCreateSession 应返回相同的会话实例（相同 SessionId）。
+    /// Property 6: Session lookup/Create idempotency
+    /// For any User identifier and platform combination，Multiple calls GetOrCreateSession should return the same session instance（Same SessionId）。
     /// Validates: Requirements 6.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -76,24 +76,24 @@ public class SessionIdempotencyPropertyTests
                 using var context = TestDbContext.Create();
                 var manager = CreateSessionManager(context);
                 
-                // 第一次调用
+                // First call
                 var session1 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 
-                // 第二次调用
+                // Second call
                 var session2 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 
-                // 第三次调用
+                // Third call
                 var session3 = manager.GetOrCreateSessionAsync(userId, platform).Result;
                 
-                // 所有调用应返回相同的 SessionId
+                // All calls should return the same SessionId
                 return session1.SessionId == session2.SessionId &&
                        session2.SessionId == session3.SessionId;
             });
     }
     
     /// <summary>
-    /// Property 6: 会话查找/创建幂等性
-    /// For any 用户标识和平台组合，GetOrCreateSession 返回的会话应包含正确的用户和平台信息。
+    /// Property 6: Session lookup/Create idempotency
+    /// For any User identifier and platform combination，GetOrCreateSession Returned session should contain correct user and platform info。
     /// Validates: Requirements 6.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -114,8 +114,8 @@ public class SessionIdempotencyPropertyTests
     }
     
     /// <summary>
-    /// Property 6: 会话查找/创建幂等性
-    /// For any 不同的用户标识或平台组合，GetOrCreateSession 应返回不同的会话。
+    /// Property 6: Session lookup/Create idempotency
+    /// For any Different user ID or platform combinations，GetOrCreateSession should return different sessions。
     /// Validates: Requirements 6.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -127,7 +127,7 @@ public class SessionIdempotencyPropertyTests
             GenerateValidPlatform().ToArbitrary(),
             (userId1, userId2, platform) =>
             {
-                // 跳过相同用户的情况
+                // Skip cases with identical users
                 if (userId1 == userId2) return true;
                 
                 using var context = TestDbContext.Create();
@@ -136,14 +136,14 @@ public class SessionIdempotencyPropertyTests
                 var session1 = manager.GetOrCreateSessionAsync(userId1, platform).Result;
                 var session2 = manager.GetOrCreateSessionAsync(userId2, platform).Result;
                 
-                // 不同用户应返回不同的会话
+                // Different users should return different sessions
                 return session1.SessionId != session2.SessionId;
             });
     }
 
     /// <summary>
-    /// Property 6: 会话查找/创建幂等性
-    /// For any 新创建的会话，状态应为 Active。
+    /// Property 6: Session lookup/Create idempotency
+    /// For any Newly created session，Status should be Active。
     /// Validates: Requirements 6.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -164,8 +164,8 @@ public class SessionIdempotencyPropertyTests
     }
     
     /// <summary>
-    /// Property 6: 会话查找/创建幂等性
-    /// For any 新创建的会话，历史消息应为空。
+    /// Property 6: Session lookup/Create idempotency
+    /// For any Newly created session，History messages should be empty。
     /// Validates: Requirements 6.2
     /// </summary>
     [Property(MaxTest = 100)]
@@ -186,8 +186,8 @@ public class SessionIdempotencyPropertyTests
     }
     
     /// <summary>
-    /// Property 6: 会话查找/创建幂等性
-    /// For any 会话，通过 GetSessionAsync 获取应返回相同的会话。
+    /// Property 6: Session lookup/Create idempotency
+    /// For any Session，Through GetSessionAsync Get should return the same session。
     /// Validates: Requirements 6.2
     /// </summary>
     [Property(MaxTest = 100)]

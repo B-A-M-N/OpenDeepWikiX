@@ -6,8 +6,8 @@ using OpenDeepWiki.Chat.Routing;
 namespace OpenDeepWiki.Chat;
 
 /// <summary>
-/// Provider 初始化后台服务
-/// 负责在应用启动时初始化所有 Provider 并注册到路由器
+/// Provider Initialize background service
+/// Responsible for initializing all upon application startup Provider and register to the router
 /// Requirements: 2.2, 2.4
 /// </summary>
 public class ProviderInitializationService : IHostedService
@@ -25,7 +25,7 @@ public class ProviderInitializationService : IHostedService
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("开始初始化 Chat Provider...");
+        _logger.LogInformation("Start initialization Chat Provider...");
 
         using var scope = _serviceProvider.CreateScope();
         var providers = scope.ServiceProvider.GetRequiredService<IEnumerable<IMessageProvider>>();
@@ -35,32 +35,32 @@ public class ProviderInitializationService : IHostedService
         {
             try
             {
-                _logger.LogInformation("正在初始化 Provider: {PlatformId} ({DisplayName})", 
+                _logger.LogInformation("Initializing Provider: {PlatformId} ({DisplayName})", 
                     provider.PlatformId, provider.DisplayName);
 
                 await provider.InitializeAsync(cancellationToken);
                 
-                // 注册到路由器
+                // Register to router
                 router.RegisterProvider(provider);
                 
-                _logger.LogInformation("Provider {PlatformId} 初始化成功，已启用: {IsEnabled}", 
+                _logger.LogInformation("Provider {PlatformId} Initialization successful，Enabled: {IsEnabled}", 
                     provider.PlatformId, provider.IsEnabled);
             }
             catch (Exception ex)
             {
-                // Requirements: 2.4 - Provider 初始化失败时记录错误并继续加载其他 Provider
-                _logger.LogError(ex, "Provider {PlatformId} 初始化失败，将继续加载其他 Provider", 
+                // Requirements: 2.4 - Provider Log error on initialization failure and continue loading others Provider
+                _logger.LogError(ex, "Provider {PlatformId} Initialization failed，Will continue to load others Provider", 
                     provider.PlatformId);
             }
         }
 
-        _logger.LogInformation("Chat Provider 初始化完成，共注册 {Count} 个 Provider", 
+        _logger.LogInformation("Chat Provider Initialization complete，Co-registered {Count} Piece/Item Provider", 
             router.GetAllProviders().Count());
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("正在关闭 Chat Provider...");
+        _logger.LogInformation("Closing Chat Provider...");
 
         var router = _serviceProvider.GetRequiredService<IMessageRouter>();
         
@@ -69,14 +69,14 @@ public class ProviderInitializationService : IHostedService
             try
             {
                 await provider.ShutdownAsync(cancellationToken);
-                _logger.LogInformation("Provider {PlatformId} 已关闭", provider.PlatformId);
+                _logger.LogInformation("Provider {PlatformId} Closed", provider.PlatformId);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Provider {PlatformId} 关闭时发生错误", provider.PlatformId);
+                _logger.LogError(ex, "Provider {PlatformId} Error occurred while closing", provider.PlatformId);
             }
         }
 
-        _logger.LogInformation("Chat Provider 已全部关闭");
+        _logger.LogInformation("Chat Provider All closed");
     }
 }

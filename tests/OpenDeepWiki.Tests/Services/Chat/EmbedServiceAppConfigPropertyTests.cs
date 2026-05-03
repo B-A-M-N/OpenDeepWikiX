@@ -15,7 +15,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for EmbedService app configuration application.
-/// Feature: doc-chat-assistant, Property 12: 应用配置应用正确性
+/// Feature: doc-chat-assistant, Property 12: App configuration applied correctly
 /// Validates: Requirements 13.5
 /// </summary>
 public class EmbedServiceAppConfigPropertyTests
@@ -39,7 +39,7 @@ public class EmbedServiceAppConfigPropertyTests
     }
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - GetAppConfigAsync应该返回正确的应用名称
+    /// Property 12: App configuration applied correctly - GetAppConfigAsyncshould return the correct app name
     /// For any valid app, GetAppConfigAsync should return the correct app name.
     /// Validates: Requirements 13.5
     /// </summary>
@@ -78,7 +78,7 @@ public class EmbedServiceAppConfigPropertyTests
     }
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - GetAppConfigAsync应该返回正确的可用模型列表
+    /// Property 12: App configuration applied correctly - GetAppConfigAsyncshould return the correct list of available models
     /// For any valid app, GetAppConfigAsync should return the correct available models.
     /// Validates: Requirements 13.5
     /// </summary>
@@ -121,7 +121,7 @@ public class EmbedServiceAppConfigPropertyTests
     }
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - GetAppConfigAsync应该返回正确的默认模型
+    /// Property 12: App configuration applied correctly - GetAppConfigAsyncshould return the correct default model
     /// For any valid app, GetAppConfigAsync should return the correct default model.
     /// Validates: Requirements 13.5
     /// </summary>
@@ -161,7 +161,7 @@ public class EmbedServiceAppConfigPropertyTests
 
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - GetAppConfigAsync应该返回正确的图标URL
+    /// Property 12: App configuration applied correctly - GetAppConfigAsyncshould return the correct iconURL
     /// For any valid app with icon, GetAppConfigAsync should return the correct icon URL.
     /// Validates: Requirements 13.5
     /// </summary>
@@ -201,7 +201,7 @@ public class EmbedServiceAppConfigPropertyTests
     }
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - 不同ProviderType应该被正确保存
+    /// Property 12: App configuration applied correctly - DifferentProviderTypeshould be correctly saved
     /// For any valid provider type, the app should be created with correct provider.
     /// Validates: Requirements 13.5
     /// </summary>
@@ -232,7 +232,7 @@ public class EmbedServiceAppConfigPropertyTests
     }
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - 更新应用配置应该正确反映
+    /// Property 12: App configuration applied correctly - Updating application configuration should correctly reflect...
     /// For any app update, the changes should be correctly reflected.
     /// Validates: Requirements 13.5
     /// </summary>
@@ -285,7 +285,7 @@ public class EmbedServiceAppConfigPropertyTests
 
 
     /// <summary>
-    /// Property 12: 应用配置应用正确性 - 域名校验配置应该正确应用
+    /// Property 12: App configuration applied correctly - Domain validation configuration should be correctly applied
     /// For any app with domain validation, the config should reflect the setting.
     /// Validates: Requirements 13.5
     /// </summary>

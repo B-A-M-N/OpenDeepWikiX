@@ -12,27 +12,27 @@ namespace OpenDeepWiki.Tests.Chat.Queue;
 
 /// <summary>
 /// Property-based tests for message queue order preservation.
-/// Feature: multi-platform-agent-chat, Property 9: 消息队列顺序保持
+/// Feature: multi-platform-agent-chat, Property 9: Message queue order preservation
 /// Validates: Requirements 8.1
 /// </summary>
 public class MessageQueueOrderPropertyTests
 {
     /// <summary>
-    /// 生成有效的消息内容
+    /// Generate valid message content
     /// </summary>
     private static Gen<string> GenerateValidContent()
     {
         return Gen.Elements(
             "Hello",
             "Test message",
-            "你好世界",
+            "Hello World",
             "Message content 123",
             "Short"
         );
     }
     
     /// <summary>
-    /// 生成有效的用户ID
+    /// Generate valid userID
     /// </summary>
     private static Gen<string> GenerateValidUserId()
     {
@@ -44,7 +44,7 @@ public class MessageQueueOrderPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -52,7 +52,7 @@ public class MessageQueueOrderPropertyTests
     }
     
     /// <summary>
-    /// 生成消息数量（1-20）
+    /// Generate message count（1-20）
     /// </summary>
     private static Gen<int> GenerateMessageCount()
     {
@@ -60,7 +60,7 @@ public class MessageQueueOrderPropertyTests
     }
 
     /// <summary>
-    /// 创建测试用的 DatabaseMessageQueue
+    /// Create for testing DatabaseMessageQueue
     /// </summary>
     private static DatabaseMessageQueue CreateMessageQueue(TestDbContext context)
     {
@@ -76,7 +76,7 @@ public class MessageQueueOrderPropertyTests
     }
     
     /// <summary>
-    /// 创建测试消息
+    /// Create test message
     /// </summary>
     private static QueuedMessage CreateQueuedMessage(string content, string platform, string userId)
     {
@@ -100,8 +100,8 @@ public class MessageQueueOrderPropertyTests
     }
 
     /// <summary>
-    /// Property 9: 消息队列顺序保持
-    /// For any 按顺序入队的消息序列，出队顺序应与入队顺序一致（FIFO）。
+    /// Property 9: Message queue order preservation
+    /// For any Sequence of messages queued in order，Dequeue order should match enqueue order（FIFO）。
     /// Validates: Requirements 8.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -116,7 +116,7 @@ public class MessageQueueOrderPropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context);
                 
-                // 生成并入队消息
+                // Generate and enqueue message
                 var enqueuedContents = new List<string>();
                 for (var i = 0; i < count; i++)
                 {
@@ -124,11 +124,11 @@ public class MessageQueueOrderPropertyTests
                     enqueuedContents.Add(content);
                     var message = CreateQueuedMessage(content, platform, userId);
                     queue.EnqueueAsync(message).Wait();
-                    // 添加小延迟确保时间戳不同
+                    // Add a small delay to ensure different timestamps
                     Thread.Sleep(1);
                 }
                 
-                // 出队并验证顺序
+                // Dequeue and verify order
                 var dequeuedContents = new List<string>();
                 while (queue.GetQueueLengthAsync().Result > 0)
                 {
@@ -145,8 +145,8 @@ public class MessageQueueOrderPropertyTests
     }
 
     /// <summary>
-    /// Property 9: 消息队列顺序保持
-    /// For any 入队的消息，队列长度应正确反映待处理消息数量。
+    /// Property 9: Message queue order preservation
+    /// For any Enqueued message，Queue length should correctly reflect the number of pending messages。
     /// Validates: Requirements 8.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -161,22 +161,22 @@ public class MessageQueueOrderPropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context);
                 
-                // 入队消息
+                // Enqueue message
                 for (var i = 0; i < count; i++)
                 {
                     var message = CreateQueuedMessage($"Message_{i}", platform, userId);
                     queue.EnqueueAsync(message).Wait();
                 }
                 
-                // 验证队列长度
+                // Verify queue length
                 var length = queue.GetQueueLengthAsync().Result;
                 return length == count;
             });
     }
     
     /// <summary>
-    /// Property 9: 消息队列顺序保持
-    /// For any 完成的消息，不应再次出队。
+    /// Property 9: Message queue order preservation
+    /// For any Completed message，Should not be dequeued again。
     /// Validates: Requirements 8.1
     /// </summary>
     [Property(MaxTest = 100)]
@@ -191,7 +191,7 @@ public class MessageQueueOrderPropertyTests
                 using var context = TestDbContext.Create();
                 var queue = CreateMessageQueue(context);
                 
-                // 入队消息
+                // Enqueue message
                 var messageIds = new List<string>();
                 for (var i = 0; i < count; i++)
                 {
@@ -200,7 +200,7 @@ public class MessageQueueOrderPropertyTests
                     messageIds.Add(message.Id);
                 }
                 
-                // 出队并完成所有消息
+                // Dequeue and complete all messages
                 var dequeuedIds = new HashSet<string>();
                 while (queue.GetQueueLengthAsync().Result > 0)
                 {
@@ -212,7 +212,7 @@ public class MessageQueueOrderPropertyTests
                     }
                 }
                 
-                // 再次尝试出队，应该返回 null
+                // Try dequeuing again，should return null
                 var extraItem = queue.DequeueAsync().Result;
                 
                 return extraItem == null && dequeuedIds.Count == count;
@@ -220,8 +220,8 @@ public class MessageQueueOrderPropertyTests
     }
     
     /// <summary>
-    /// Property 9: 消息队列顺序保持
-    /// For any 空队列，出队应返回 null。
+    /// Property 9: Message queue order preservation
+    /// For any Empty queue，Dequeue should return null。
     /// Validates: Requirements 8.1
     /// </summary>
     [Fact]
@@ -236,8 +236,8 @@ public class MessageQueueOrderPropertyTests
     }
     
     /// <summary>
-    /// Property 9: 消息队列顺序保持
-    /// For any 空队列，长度应为 0。
+    /// Property 9: Message queue order preservation
+    /// For any Empty queue，Length should be 0。
     /// Validates: Requirements 8.1
     /// </summary>
     [Fact]

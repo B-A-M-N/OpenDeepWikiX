@@ -5,16 +5,16 @@ using OpenDeepWiki.Services.Admin;
 namespace OpenDeepWiki.Endpoints.Admin;
 
 /// <summary>
-/// 管理端对话助手配置端点
+/// Management end conversation assistant configuration endpoint
 /// </summary>
 public static class AdminChatAssistantEndpoints
 {
     public static RouteGroupBuilder MapAdminChatAssistantEndpoints(this RouteGroupBuilder group)
     {
         var chatAssistantGroup = group.MapGroup("/chat-assistant")
-            .WithTags("管理端-对话助手配置");
+            .WithTags("Management end / Admin side-Chat assistant configuration");
 
-        // 获取对话助手配置（包含可选项列表）
+        // Get conversation assistant configuration（Includes options list）
         chatAssistantGroup.MapGet("/config", async (
             [FromServices] IAdminChatAssistantService chatAssistantService) =>
         {
@@ -22,20 +22,20 @@ public static class AdminChatAssistantEndpoints
             return Results.Ok(new { success = true, data = result });
         })
         .WithName("AdminGetChatAssistantConfig")
-        .WithSummary("获取对话助手配置")
-        .WithDescription("获取对话助手配置，包含可选的模型、MCP和Skill列表");
+        .WithSummary("Get conversation assistant configuration")
+        .WithDescription("Get conversation assistant configuration，Includes optional models、MCPAndSkillList");
 
-        // 更新对话助手配置
+        // Update chat assistant configuration
         chatAssistantGroup.MapPut("/config", async (
             [FromBody] UpdateChatAssistantConfigRequest request,
             [FromServices] IAdminChatAssistantService chatAssistantService) =>
         {
             var result = await chatAssistantService.UpdateConfigAsync(request);
-            return Results.Ok(new { success = true, data = result, message = "配置更新成功" });
+            return Results.Ok(new { success = true, data = result, message = "Configuration updated successfully" });
         })
         .WithName("AdminUpdateChatAssistantConfig")
-        .WithSummary("更新对话助手配置")
-        .WithDescription("更新对话助手的启用状态、可用模型、MCP和Skill配置");
+        .WithSummary("Update chat assistant configuration")
+        .WithDescription("Update chat assistant enable status、Available models、MCPAndSkillConfiguration");
 
         return group;
     }

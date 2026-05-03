@@ -7,7 +7,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for ChatAssistantService model filtering.
-/// Feature: doc-chat-assistant, Property 5: 模型过滤正确性
+/// Feature: doc-chat-assistant, Property 5: Model filtering correctness
 /// Validates: Requirements 3.2
 /// </summary>
 public class ChatAssistantServicePropertyTests
@@ -59,7 +59,7 @@ public class ChatAssistantServicePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 模型过滤正确性 - 只有启用的模型才应该被返回
+    /// Property 5: Model filtering correctness - Only enabled models should be returned
     /// For any model list request, returned models must be in the enabled model IDs list.
     /// Validates: Requirements 3.2
     /// </summary>
@@ -82,7 +82,7 @@ public class ChatAssistantServicePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 模型过滤正确性 - 禁用的模型不应该被返回
+    /// Property 5: Model filtering correctness - Disabled models should not be returned
     /// For any model list request, models not in enabled list should not be returned.
     /// Validates: Requirements 3.2
     /// </summary>
@@ -110,7 +110,7 @@ public class ChatAssistantServicePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 模型过滤正确性 - 功能禁用时应返回空列表
+    /// Property 5: Model filtering correctness - Should return empty list when feature is disabled
     /// When feature is disabled, no models should be returned.
     /// Validates: Requirements 3.2
     /// </summary>
@@ -140,7 +140,7 @@ public class ChatAssistantServicePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 模型过滤正确性 - 启用列表为空时应返回空列表
+    /// Property 5: Model filtering correctness - Should return an empty list when the enabled list is empty
     /// When enabled model list is empty, no models should be returned.
     /// Validates: Requirements 3.2
     /// </summary>
@@ -169,7 +169,7 @@ public class ChatAssistantServicePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 模型过滤正确性 - 默认模型应该在启用列表中
+    /// Property 5: Model filtering correctness - Default model should be in the enabled list
     /// Default model should be in the enabled models list.
     /// Validates: Requirements 3.2
     /// </summary>
@@ -191,7 +191,7 @@ public class ChatAssistantServicePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 模型过滤正确性 - 过滤结果应该是启用列表的子集
+    /// Property 5: Model filtering correctness - Filter results should be a subset of the enabled list
     /// Filtered models should be a subset of enabled models.
     /// Validates: Requirements 3.2
     /// </summary>

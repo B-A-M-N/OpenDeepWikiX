@@ -6,7 +6,7 @@ using OpenDeepWiki.Models.Admin;
 namespace OpenDeepWiki.Services.Admin;
 
 /// <summary>
-/// 管理端用户服务实现
+/// Management end user service implementation
 /// </summary>
 public class AdminUserService : IAdminUserService
 {
@@ -118,7 +118,7 @@ public class AdminUserService : IAdminUserService
 
         _context.Users.Add(user);
 
-        // 分配角色
+        // Assign roles
         if (request.RoleIds?.Any() == true)
         {
             foreach (var roleId in request.RoleIds)
@@ -180,7 +180,7 @@ public class AdminUserService : IAdminUserService
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
         if (user == null) return false;
 
-        // 删除现有角色
+        // Delete existing role
         var existingRoles = await _context.UserRoles
             .Where(ur => ur.UserId == id && !ur.IsDeleted)
             .ToListAsync();
@@ -189,7 +189,7 @@ public class AdminUserService : IAdminUserService
             role.IsDeleted = true;
         }
 
-        // 添加新角色
+        // Add new role
         foreach (var roleId in roleIds)
         {
             _context.UserRoles.Add(new UserRole
@@ -218,9 +218,9 @@ public class AdminUserService : IAdminUserService
 
     private static string GetStatusText(int status) => status switch
     {
-        0 => "禁用",
-        1 => "正常",
-        2 => "待验证",
-        _ => "未知"
+        0 => "Disable",
+        1 => "Normal",
+        2 => "Pending verification",
+        _ => "Unknown"
     };
 }

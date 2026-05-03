@@ -11,13 +11,13 @@ namespace OpenDeepWiki.Tests.Chat.Config;
 
 /// <summary>
 /// Property-based tests for config validation completeness.
-/// Feature: multi-platform-agent-chat, Property 19: 配置验证完整性
+/// Feature: multi-platform-agent-chat, Property 19: Configuration validation integrity
 /// Validates: Requirements 11.5
 /// </summary>
 public class ConfigValidationPropertyTests
 {
     /// <summary>
-    /// 生成有效的平台标识
+    /// Generate valid platform identifier
     /// </summary>
     private static Gen<string> GenerateValidPlatform()
     {
@@ -31,21 +31,21 @@ public class ConfigValidationPropertyTests
     }
     
     /// <summary>
-    /// 生成有效的显示名称
+    /// Generate valid display name
     /// </summary>
     private static Gen<string> GenerateValidDisplayName()
     {
         return Gen.Elements(
-            "飞书机器人",
+            "Feishu Bot",
             "QQ Bot",
-            "微信客服",
+            "WeChat Customer Service",
             "Test Provider",
             "Custom Platform"
         ).Where(s => !string.IsNullOrEmpty(s));
     }
     
     /// <summary>
-    /// 生成完整的飞书配置数据
+    /// Generate complete Feishu configuration data
     /// </summary>
     private static Gen<string> GenerateCompleteFeishuConfigData()
     {
@@ -53,7 +53,7 @@ public class ConfigValidationPropertyTests
     }
     
     /// <summary>
-    /// 生成完整的 QQ 配置数据
+    /// Generate complete QQ Configuration data
     /// </summary>
     private static Gen<string> GenerateCompleteQQConfigData()
     {
@@ -61,7 +61,7 @@ public class ConfigValidationPropertyTests
     }
     
     /// <summary>
-    /// 生成完整的微信配置数据
+    /// Generate complete WeChat configuration data
     /// </summary>
     private static Gen<string> GenerateCompleteWeChatConfigData()
     {
@@ -69,7 +69,7 @@ public class ConfigValidationPropertyTests
     }
     
     /// <summary>
-    /// 创建测试用的 ChatConfigService
+    /// Create for testing ChatConfigService
     /// </summary>
     private static ChatConfigService CreateConfigService(TestConfigDbContext context)
     {
@@ -85,8 +85,8 @@ public class ConfigValidationPropertyTests
     }
 
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 缺少 Platform 的配置，验证应失败并返回明确的错误信息。
+    /// Property 19: Configuration validation integrity
+    /// For any Missing Platform Configuration of，Verification should fail and return clear error message。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -101,7 +101,7 @@ public class ConfigValidationPropertyTests
                 
                 var config = new ProviderConfigDto
                 {
-                    Platform = string.Empty, // 缺少 Platform
+                    Platform = string.Empty, // Missing Platform
                     DisplayName = displayName,
                     IsEnabled = true,
                     ConfigData = """{"ApiKey": "test"}""",
@@ -111,15 +111,15 @@ public class ConfigValidationPropertyTests
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败，且错误信息应包含 Platform
+                // Verification should fail，And error message should contain Platform
                 return !result.IsValid && 
                        result.MissingFields.Contains("Platform");
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 缺少 DisplayName 的配置，验证应失败并返回明确的错误信息。
+    /// Property 19: Configuration validation integrity
+    /// For any Missing DisplayName Configuration of，Verification should fail and return clear error message。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -135,7 +135,7 @@ public class ConfigValidationPropertyTests
                 var config = new ProviderConfigDto
                 {
                     Platform = platform,
-                    DisplayName = string.Empty, // 缺少 DisplayName
+                    DisplayName = string.Empty, // Missing DisplayName
                     IsEnabled = true,
                     ConfigData = """{"ApiKey": "test"}""",
                     MessageInterval = 500,
@@ -144,15 +144,15 @@ public class ConfigValidationPropertyTests
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败，且错误信息应包含 DisplayName
+                // Verification should fail，And error message should contain DisplayName
                 return !result.IsValid && 
                        result.MissingFields.Contains("DisplayName");
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 负数的 MessageInterval，验证应失败。
+    /// Property 19: Configuration validation integrity
+    /// For any Negative MessageInterval，Verification should fail。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -173,21 +173,21 @@ public class ConfigValidationPropertyTests
                     DisplayName = displayName,
                     IsEnabled = true,
                     ConfigData = """{"ApiKey": "test"}""",
-                    MessageInterval = messageInterval, // 负数
+                    MessageInterval = messageInterval, // Negative number
                     MaxRetryCount = 3
                 };
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败
+                // Verification should fail
                 return !result.IsValid && 
                        result.Errors.Any(e => e.Contains("MessageInterval"));
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 负数的 MaxRetryCount，验证应失败。
+    /// Property 19: Configuration validation integrity
+    /// For any Negative MaxRetryCount，Verification should fail。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -209,20 +209,20 @@ public class ConfigValidationPropertyTests
                     IsEnabled = true,
                     ConfigData = """{"ApiKey": "test"}""",
                     MessageInterval = 500,
-                    MaxRetryCount = maxRetryCount // 负数
+                    MaxRetryCount = maxRetryCount // Negative number
                 };
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败
+                // Verification should fail
                 return !result.IsValid && 
                        result.Errors.Any(e => e.Contains("MaxRetryCount"));
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 飞书平台缺少 AppId 的配置，验证应失败并指出缺少的字段。
+    /// Property 19: Configuration validation integrity
+    /// For any Feishu Platform Missing AppId Configuration of，Verification should fail and point out missing fields。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -240,22 +240,22 @@ public class ConfigValidationPropertyTests
                     Platform = "feishu",
                     DisplayName = displayName,
                     IsEnabled = true,
-                    ConfigData = """{"AppSecret": "secret456"}""", // 缺少 AppId
+                    ConfigData = """{"AppSecret": "secret456"}""", // Missing AppId
                     MessageInterval = 500,
                     MaxRetryCount = 3
                 };
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败，且应指出缺少 AppId
+                // Verification should fail，And should indicate missing AppId
                 return !result.IsValid && 
                        result.MissingFields.Contains("AppId");
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 飞书平台缺少 AppSecret 的配置，验证应失败并指出缺少的字段。
+    /// Property 19: Configuration validation integrity
+    /// For any Feishu Platform Missing AppSecret Configuration of，Verification should fail and point out missing fields。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -273,22 +273,22 @@ public class ConfigValidationPropertyTests
                     Platform = "feishu",
                     DisplayName = displayName,
                     IsEnabled = true,
-                    ConfigData = """{"AppId": "app123"}""", // 缺少 AppSecret
+                    ConfigData = """{"AppId": "app123"}""", // Missing AppSecret
                     MessageInterval = 500,
                     MaxRetryCount = 3
                 };
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败，且应指出缺少 AppSecret
+                // Verification should fail，And should indicate missing AppSecret
                 return !result.IsValid && 
                        result.MissingFields.Contains("AppSecret");
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 完整的飞书配置，验证应通过。
+    /// Property 19: Configuration validation integrity
+    /// For any Full Feishu configuration，Verification should pass。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -314,14 +314,14 @@ public class ConfigValidationPropertyTests
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应通过
+                // Verification should pass
                 return result.IsValid;
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any QQ 平台缺少必需字段的配置，验证应失败。
+    /// Property 19: Configuration validation integrity
+    /// For any QQ Platform configuration missing required fields，Verification should fail。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -339,22 +339,22 @@ public class ConfigValidationPropertyTests
                     Platform = "qq",
                     DisplayName = displayName,
                     IsEnabled = true,
-                    ConfigData = """{"SomeOtherField": "value"}""", // 缺少 AppId 和 Token
+                    ConfigData = """{"SomeOtherField": "value"}""", // Missing AppId And Token
                     MessageInterval = 500,
                     MaxRetryCount = 3
                 };
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应失败
+                // Verification should fail
                 return !result.IsValid && 
                        (result.MissingFields.Contains("AppId") || result.MissingFields.Contains("Token"));
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 完整的 QQ 配置，验证应通过。
+    /// Property 19: Configuration validation integrity
+    /// For any Complete QQ Configuration，Verification should pass。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -380,14 +380,14 @@ public class ConfigValidationPropertyTests
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应通过
+                // Verification should pass
                 return result.IsValid;
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 完整的微信配置，验证应通过。
+    /// Property 19: Configuration validation integrity
+    /// For any Full WeChat configuration，Verification should pass。
     /// Validates: Requirements 11.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -413,14 +413,14 @@ public class ConfigValidationPropertyTests
                 
                 var result = service.ValidateConfig(config);
                 
-                // 验证应通过
+                // Verification should pass
                 return result.IsValid;
             });
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// For any 自定义平台的配置（无特定必需字段），验证应通过。
+    /// Property 19: Configuration validation integrity
+    /// For any Custom platform configuration（No specific required fields），Verification should pass。
     /// Validates: Requirements 11.5
     /// </summary>
     [Fact]
@@ -429,7 +429,7 @@ public class ConfigValidationPropertyTests
         using var context = TestConfigDbContext.Create();
         var service = CreateConfigService(context);
         
-        var displayNames = new[] { "飞书机器人", "QQ Bot", "微信客服", "Test Provider", "Custom Platform" };
+        var displayNames = new[] { "Feishu Bot", "QQ Bot", "WeChat Customer Service", "Test Provider", "Custom Platform" };
         
         foreach (var displayName in displayNames)
         {
@@ -445,14 +445,14 @@ public class ConfigValidationPropertyTests
             
             var result = service.ValidateConfig(config);
             
-            // 自定义平台没有特定必需字段，应通过
+            // Custom platform has no specific required fields，should pass
             Assert.True(result.IsValid, $"Config with DisplayName '{displayName}' should be valid");
         }
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// ValidateAllConfigs 应验证所有已保存的配置。
+    /// Property 19: Configuration validation integrity
+    /// ValidateAllConfigs should validate all saved configurations。
     /// Validates: Requirements 11.5
     /// </summary>
     [Fact]
@@ -461,11 +461,11 @@ public class ConfigValidationPropertyTests
         using var context = TestConfigDbContext.Create();
         var service = CreateConfigService(context);
         
-        // 保存多个配置
+        // Save multiple configurations
         await service.SaveConfigAsync(new ProviderConfigDto
         {
             Platform = "feishu",
-            DisplayName = "飞书",
+            DisplayName = "Feishu (Lark)",
             IsEnabled = true,
             ConfigData = """{"AppId": "app1", "AppSecret": "secret1"}""",
             MessageInterval = 500,
@@ -482,7 +482,7 @@ public class ConfigValidationPropertyTests
             MaxRetryCount = 3
         });
         
-        // 验证所有配置
+        // Verify all configurations
         var results = (await service.ValidateAllConfigsAsync()).ToList();
         
         Assert.Equal(2, results.Count);
@@ -490,8 +490,8 @@ public class ConfigValidationPropertyTests
     }
     
     /// <summary>
-    /// Property 19: 配置验证完整性
-    /// ConfigValidator 静态方法应正确验证配置。
+    /// Property 19: Configuration validation integrity
+    /// ConfigValidator Static method should correctly validate configuration。
     /// Validates: Requirements 11.5
     /// </summary>
     [Fact]
@@ -500,7 +500,7 @@ public class ConfigValidationPropertyTests
         var validConfig = new ProviderConfigDto
         {
             Platform = "feishu",
-            DisplayName = "飞书",
+            DisplayName = "Feishu (Lark)",
             IsEnabled = true,
             ConfigData = """{"AppId": "app1", "AppSecret": "secret1"}""",
             MessageInterval = 500,

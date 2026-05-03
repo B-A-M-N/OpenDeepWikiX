@@ -1,62 +1,62 @@
 ---
-title: 后端架构
-description: ASP.NET Core 后端架构详情 — API 端点、服务层、AI 集成和后台工作者。
+title: Backend Architecture
+description: ASP.NET Core backend architecture details — API endpoints, service layer, AI integration, and background workers.
 ---
 
-## 概览
+## Overview
 
-OpenDeepWiki 后端是一个 ASP.NET Core 应用，目标是 .NET 10，位于 `src/OpenDeepWiki/`。它使用最小 API 进行端点路由，Entity Framework Core 进行数据访问，并与多个 AI 提供商集成以实现 wiki 生成和聊天功能。
+OpenDeepWiki backend is an ASP.NET Core app targeting .NET 10, located at `src/OpenDeepWiki/`. It uses Minimal APIs for endpoint routing, Entity Framework Core for data access, and integrates with multiple AI providers for wiki generation and chat features.
 
-## 项目结构
+## Project Structure
 
 ```
 src/OpenDeepWiki/
-├── Program.cs                 # 应用入口和服务注册
-├── Endpoints/                 # 最小 API 端点定义
-│   ├── AuthEndpoints.cs       # 认证（注册、登录、JWT）
-│   ├── OAuthEndpoints.cs      # OAuth 提供商集成
-│   ├── ChatEndpoints.cs       # Wiki 文档检索和 MCP 协议
-│   ├── ChatAssistantEndpoints.cs  # SSE 流式聊天助手
-│   ├── ChatAppEndpoints.cs    # 用户应用管理（CRUD、密钥、统计）
-│   ├── EmbedEndpoints.cs      # 可嵌入聊天小部件 API
-│   ├── IncrementalUpdateEndpoints.cs  # 增量更新触发
-│   ├── OrganizationEndpoints.cs       # 组织管理
-│   ├── SystemEndpoints.cs     # 系统健康和信息
-│   └── Admin/                 # 仅管理员端点
-├── Services/                  # 业务逻辑层
-│   ├── Auth/                  # JWT、用户上下文、认证
-│   ├── Repositories/          # 仓库分析、处理、增量更新
-│   ├── Wiki/                  # Wiki 生成（目录 + 内容 + 翻译）
-│   ├── Chat/                  # 聊天助手、应用管理、嵌入服务
-│   ├── MindMap/               # 思维导图生成
-│   ├── Translation/           # 多语言翻译
-│   ├── Admin/                 # 管理员统计、用户/角色管理
-│   ├── Prompts/               # AI 提示模板加载
-│   └── ...                    # OAuth、组织、订阅等
-├── Agents/                    # AI 代理编排
-│   ├── AgentFactory.cs        # 多提供商 AI 客户端工厂
-│   ├── LoggingHttpHandler.cs  # HTTP 请求/响应日志
-│   └── Tools/                 # AI 函数工具
-├── Chat/                      # 聊天系统基础设施
-│   ├── Providers/             # 聊天提供商实现
-│   ├── Queue/                 # 消息队列处理
-│   ├── Sessions/              # 会话管理
-│   └── Routing/               # 提供商路由逻辑
-├── Infrastructure/            # 横切关注点
-│   ├── DatabaseServiceExtensions.cs  # 数据库提供商注册
-│   ├── DbInitializer.cs      # 数据库初始化和种子数据
-│   └── SerilogConfiguration.cs       # 结构化日志设置
-├── Models/                    # 请求/响应 DTO
-└── prompts/                   # AI 提示模板文件（Markdown）
+├── Program.cs                 # App entry and service registration
+├── Endpoints/                 # Minimal API endpoint definitions
+│   ├── AuthEndpoints.cs       # Authentication (Register, Login, JWT)
+│   ├── OAuthEndpoints.cs      # OAuth provider integration
+│   ├── ChatEndpoints.cs       # Wiki document retrieval and MCP protocol
+│   ├── ChatAssistantEndpoints.cs  # SSE streaming chat assistant
+│   ├── ChatAppEndpoints.cs    # User application management (CRUD, Key, Statistics)
+│   ├── EmbedEndpoints.cs      # Embeddable chat widget API
+│   ├── IncrementalUpdateEndpoints.cs  # Incremental update triggers
+│   ├── OrganizationEndpoints.cs       # Organization management
+│   ├── SystemEndpoints.cs     # System health and info
+│   └── Admin/                 # Admin-only endpoints
+├── Services/                  # Business logic layer
+│   ├── Auth/                  # JWT, User context, Authentication
+│   ├── Repositories/          # Repository analysis, processing, incremental updates
+│   ├── Wiki/                  # Wiki generation (Catalog + Content + Translation)
+│   ├── Chat/                  # Chat assistant, App management, Embedding service
+│   ├── MindMap/               # Mind map generation
+│   ├── Translation/           # Multilingual document translation
+│   ├── Admin/                 # Administrator statistics, User/Role management
+│   ├── Prompts/               # AI prompt template loading
+│   └── ...                    # OAuth, Organization, Subscriptions, etc.
+├── Agents/                    # AI Agent orchestration
+│   ├── AgentFactory.cs        # Multi-provider AI client factory
+│   ├── LoggingHttpHandler.cs  # HTTP request/response logging
+│   └── Tools/                 # AI function tools
+├── Chat/                      # Chat system infrastructure
+│   ├── Providers/             # Chat provider implementation
+│   ├── Queue/                 # Message queue processing
+│   ├── Sessions/              # Session management
+│   └── Routing/               # Provider routing logic
+├── Infrastructure/            # Cross-cutting concerns
+│   ├── DatabaseServiceExtensions.cs  # Database provider registration
+│   ├── DbInitializer.cs      # Database initialization and seed data
+│   └── SerilogConfiguration.cs       # Structured logging settings
+├── Models/                    # Request/Response DTOs
+└── prompts/                   # AI prompt template files (Markdown)
     ├── catalog-generator.md
     ├── content-generator.md
     ├── incremental-updater.md
     └── mindmap-generator.md
 ```
 
-## 最小 API 端点
+## Minimal API Endpoints
 
-后端使用 ASP.NET Core 最小 API，路由组按域组织。每个端点文件定义一个静态扩展方法来注册路由：
+The backend uses ASP.NET Core Minimal APIs, with route groups organized by domain. Each endpoint file defines a static extension method to register routes:
 
 ```csharp
 public static class ChatAssistantEndpoints
@@ -76,7 +76,7 @@ public static class ChatAssistantEndpoints
 }
 ```
 
-所有端点在 `Program.cs` 中注册：
+All endpoints are registered in `Program.cs`:
 
 ```csharp
 app.MapMiniApis();
@@ -90,22 +90,22 @@ app.MapIncrementalUpdateEndpoints();
 // ...
 ```
 
-## 服务层
+## Service Layer
 
-服务实现核心业务逻辑，通过 `Program.cs` 中的依赖注入注册。关键服务包括：
+Services implement core business logic and are registered via dependency injection in `Program.cs`. Key services include:
 
-| 服务 | 接口 | 职责 |
+| Service | Interface | Responsibility |
 |--------|-----------|----------------|
-| `WikiGenerator` | `IWikiGenerator` | 编排 AI 驱动的目录和内容生成 |
-| `RepositoryAnalyzer` | `IRepositoryAnalyzer` | 通过 LibGit2Sharp 进行 Git 克隆/拉取操作 |
-| `IncrementalUpdateService` | `IIncrementalUpdateService` | 管理增量更新任务 |
-| `ChatAssistantService` | `IChatAssistantService` | SSE 流式聊天与文档上下文 |
-| `TranslationService` | `ITranslationService` | 多语言文档翻译 |
-| `EmbedService` | `IEmbedService` | 可嵌入小部件认证和聊天 |
+| `WikiGenerator` | `IWikiGenerator` | Orchestrates AI-driven catalog and content generation |
+| `RepositoryAnalyzer` | `IRepositoryAnalyzer` | Performs Git Clone/Pull operations via LibGit2Sharp |
+| `IncrementalUpdateService` | `IIncrementalUpdateService` | Manages incremental update tasks |
+| `ChatAssistantService` | `IChatAssistantService` | SSE streaming chat with document context |
+| `TranslationService` | `ITranslationService` | Multilingual document translation |
+| `EmbedService` | `IEmbedService` | Embeddable widget authentication and chat |
 
-## AI 集成（AgentFactory）
+## AI Integration (AgentFactory)
 
-`AgentFactory` 是创建 AI 客户端的中央抽象。它通过统一接口支持多个提供商：
+`AgentFactory` is the central abstraction for creating AI clients. It supports multiple providers through a unified interface:
 
 ```csharp
 public enum AiRequestType
@@ -117,13 +117,13 @@ public enum AiRequestType
 }
 ```
 
-工厂创建配置了适当提供商、端点和 API 密钥的 `ChatClientAgent` 实例。Wiki 生成为不同任务使用单独的模型配置：
+The factory creates a `ChatClientAgent` instance with the appropriate provider, endpoint, and API key. Wiki generation uses separate model configurations for different tasks:
 
-- **目录模型** — 生成文档结构/大纲（可使用更快、更便宜的模型）
-- **内容模型** — 生成实际文档内容（受益于更强大的模型）
-- **翻译模型** — 将文档翻译为其他语言（可选，回退到内容模型）
+- **Catalog model** — Generates the documentation structure/outline (can use faster, cheaper models)
+- **Content model** — Generates the actual document content (benefits from more powerful models)
+- **Translation model** — Translates documents to other languages (optional, falls back to the content model)
 
-配置通过环境变量完成：
+Configuration is completed via environment variables:
 
 ```
 WIKI_CATALOG_MODEL, WIKI_CATALOG_ENDPOINT, WIKI_CATALOG_API_KEY
@@ -131,22 +131,22 @@ WIKI_CONTENT_MODEL, WIKI_CONTENT_ENDPOINT, WIKI_CONTENT_API_KEY
 WIKI_TRANSLATION_MODEL, WIKI_TRANSLATION_ENDPOINT, WIKI_TRANSLATION_API_KEY
 ```
 
-## 后台工作者
+## Background Workers
 
-长时间运行的任务由 `IHostedService` 后台工作者处理：
+Long-running tasks are handled by `IHostedService` background workers:
 
-| 工作者 | 描述 |
+| Worker | Description |
 |--------|-------------|
-| `RepositoryProcessingWorker` | 处理排队的仓库分析和 wiki 生成任务 |
-| `TranslationWorker` | 处理文档翻译任务 |
-| `MindMapWorker` | 为仓库分支生成思维导图内容 |
-| `IncrementalUpdateWorker` | 定期检查和处理增量更新 |
+| `RepositoryProcessingWorker` | Processes queued repository analysis and wiki generation tasks |
+| `TranslationWorker` | Processes document translation tasks |
+| `MindMapWorker` | Generates mind map content for repository branches |
+| `IncrementalUpdateWorker` | Periodically checks and processes incremental updates |
 
-工作者独立运行，使用 `IServiceScopeFactory` 为每个操作创建作用域数据库上下文。
+Workers run independently and use `IServiceScopeFactory` to create a scoped database context for each operation.
 
 ## Entity Framework Core
 
-数据层使用共享 `MasterDbContext` 基类和 `IContext` 接口：
+The data layer uses a shared `MasterDbContext` base class and the `IContext` API:
 
 ```csharp
 public interface IContext : IDisposable
@@ -156,72 +156,72 @@ public interface IContext : IDisposable
     DbSet<DocCatalog> DocCatalogs { get; set; }
     DbSet<DocFile> DocFiles { get; set; }
     DbSet<User> Users { get; set; }
-    // ... 20+ 个实体集
+    // ... 20+ Entity sets
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 ```
 
-数据库提供商在启动时通过 `DB_TYPE` 环境变量选择：
+The database provider is selected at startup via the `DB_TYPE` environment variable:
 
-- `sqlite` — 使用 `SqliteDbContext`（默认，基于文件）
-- `postgresql` — 使用 `PostgresqlDbContext`
+- `sqlite` — Uses `SqliteDbContext` (default, file-based)
+- `postgresql` — Uses `PostgresqlDbContext`
 
-## 认证
+## Authentication
 
-后端使用 JWT Bearer 认证：
+The backend uses JWT Bearer authentication:
 
-- 通过 `IJwtService` 进行令牌生成和验证
-- 通过 `IUserContext` 进行用户上下文提取
-- 通过 `[RequireAuthorization]` 和角色检查进行仅管理员策略
-- 第三方登录提供商的 OAuth 集成（GitHub、Gitee）
+- Token generation and verification via `IJwtService`
+- User context extraction via `IUserContext`
+- Admin-only policies via `[RequireAuthorization]` and role checks
+- OAuth integration with third-party login providers (GitHub, Gitee)
 
-## Chat 系统
+## Chat System
 
-OpenDeepWiki 包含一个完整的多平台聊天系统，支持通过 Webhook 接入多种即时通讯平台：
+OpenDeepWiki includes a complete multi-platform chat system, supporting the integration of multiple instant messaging platforms via Webhooks:
 
-### 支持的平台
+### Supported Platforms
 
-| 平台 | Webhook 端点 | 描述 |
+| Platform | Webhook Endpoint | Description |
 |------|-------------|------|
-| 飞书 | `POST /api/chat/webhook/feishu` | 飞书机器人消息 |
-| QQ | `POST /api/chat/webhook/qq` | QQ 机器人消息 |
-| 微信 | `POST /api/chat/webhook/wechat` | 微信客服消息 |
-| 通用 | `POST /api/chat/webhook/{platform}` | 自定义平台 |
+| Feishu (Lark) | `POST /api/chat/webhook/feishu` | Feishu bot messages |
+| QQ | `POST /api/chat/webhook/qq` | QQ bot messages |
+| WeChat | `POST /api/chat/webhook/wechat` | WeChat customer service messages |
+| General | `POST /api/chat/webhook/{platform}` | Custom platforms |
 
-### 架构组件
+### Architecture Components
 
-- **Providers** — 各平台的消息处理实现（飞书、QQ、微信等）
-- **Queue** — 消息队列系统，支持异步处理和死信队列
-- **Sessions** — 会话管理，维护用户对话上下文
-- **Routing** — 提供商路由逻辑，根据平台分发消息
+- **Providers** — Message processing implementations for each platform (Feishu (Lark), QQ, WeChat, etc.)
+- **Queue** — Message queue system, supporting asynchronous processing and dead letter queues
+- **Sessions** — Session management, maintaining user conversation context
+- **Routing** — Provider routing logic, distributing messages based on platform
 
-### Provider 管理
+### Provider Management
 
-管理员可以通过 `/api/chat/admin/providers` 端点管理各平台的 Provider 配置，包括启用/禁用、配置更新和热重载。
+Administrators can manage the provider configuration for each platform through the `/api/chat/admin/providers` endpoint, including enabling/disabling, configuration updates, and hot reloads.
 
-## 管理系统
+## Management System
 
-管理端（`/api/admin`）提供完整的后台管理功能：
+The admin side (`/api/admin`) provides complete backend management functions:
 
-| 模块 | 描述 |
+| Module | Description |
 |------|------|
-| 统计数据 | 仪表盘统计、Token 消耗分析 |
-| 仓库管理 | CRUD、状态管理、批量操作、统计同步 |
-| 用户管理 | CRUD、状态管理、角色分配、密码重置 |
-| 角色管理 | CRUD、权限配置 |
-| 部门管理 | 组织架构、用户和仓库分配 |
-| 工具配置 | MCP 服务器、Skill 插件、AI 模型管理 |
-| 系统设置 | 全局配置管理 |
-| 对话助手 | 助手配置和模型选择 |
+| Statistics | Dashboard statistics, Token consumption analysis |
+| Repository Management | CRUD, status management, batch operations, statistics sync |
+| User Management | CRUD, status management, role assignment, password reset |
+| Role Management | CRUD, permission configuration |
+| Department Management | Organization structure, user and repository allocation |
+| Tool Configuration | MCP server, skill plugins, AI model management |
+| System Settings | Global configuration management |
+| Chat Assistant | Assistant configuration and model selection |
 
-## 关键依赖
+## Key Dependencies
 
-| 包 | 用途 |
+| Package | Purpose |
 |---------|---------|
-| `Microsoft.Agents.AI.*` | AI 代理框架（OpenAI、Azure、Anthropic） |
-| `LibGit2Sharp` | Git 仓库操作（克隆、拉取、差异） |
-| `Microsoft.EntityFrameworkCore` | ORM 和数据库访问 |
-| `Serilog` | 结构化日志，支持文件和控制台输出 |
-| `Scalar.AspNetCore` | OpenAPI 文档 UI |
-| `BCrypt.Net-Next` | 密码哈希 |
-| `YamlDotNet` | YAML 配置解析 |
+| `Microsoft.Agents.AI.*` | AI agent framework (OpenAI, Azure, Anthropic) |
+| `LibGit2Sharp` | Git repository operations (Clone, Pull, Diff) |
+| `Microsoft.EntityFrameworkCore` | ORM and database access |
+| `Serilog` | Structured logging, supporting file and console output |
+| `Scalar.AspNetCore` | OpenAPI documentation UI |
+| `BCrypt.Net-Next` | Password hashing |
+| `YamlDotNet` | YAML configuration parsing |

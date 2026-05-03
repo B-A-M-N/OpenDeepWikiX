@@ -7,7 +7,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for SSE event format consistency.
-/// Feature: doc-chat-assistant, Property 3: SSE事件格式一致性
+/// Feature: doc-chat-assistant, Property 3: SSEEvent format consistency
 /// Validates: Requirements 9.3, 9.4
 /// </summary>
 public class SSEEventFormatPropertyTests
@@ -87,7 +87,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - 工具调用事件必须包含id、name、arguments字段
+    /// Property 3: SSEEvent format consistency - Tool call event must containid、name、argumentsField
     /// For any tool call event, it must contain id, name, and arguments fields.
     /// Validates: Requirements 9.3
     /// </summary>
@@ -119,7 +119,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - 工具结果事件必须包含toolCallId、result、isError字段
+    /// Property 3: SSEEvent format consistency - Tool result event must containtoolCallId、result、isErrorField
     /// For any tool result event, it must contain toolCallId, result, and isError fields.
     /// Validates: Requirements 9.4
     /// </summary>
@@ -151,7 +151,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - 工具调用ID应该是非空字符串
+    /// Property 3: SSEEvent format consistency - Tool callIDshould be a non-empty string
     /// Tool call ID should be a non-empty string.
     /// Validates: Requirements 9.3
     /// </summary>
@@ -167,7 +167,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - 工具名称应该是非空字符串
+    /// Property 3: SSEEvent format consistency - Tool name should be a non-empty string
     /// Tool name should be a non-empty string.
     /// Validates: Requirements 9.3
     /// </summary>
@@ -183,7 +183,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - 工具结果的toolCallId应该是非空字符串
+    /// Property 3: SSEEvent format consistency - Of tool resulttoolCallIdshould be a non-empty string
     /// Tool result's toolCallId should be a non-empty string.
     /// Validates: Requirements 9.4
     /// </summary>
@@ -199,7 +199,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - SSE事件类型应该是预定义的类型之一
+    /// Property 3: SSEEvent format consistency - SSEEvent type should be one of the predefined types
     /// SSE event type should be one of the predefined types.
     /// Validates: Requirements 9.3, 9.4
     /// </summary>
@@ -224,7 +224,7 @@ public class SSEEventFormatPropertyTests
     }
 
     /// <summary>
-    /// Property 3: SSE事件格式一致性 - 工具调用和结果应该可以关联
+    /// Property 3: SSEEvent format consistency - Tool calls and results should be associable
     /// Tool call and result should be associable via toolCallId.
     /// Validates: Requirements 9.3, 9.4
     /// </summary>

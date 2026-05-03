@@ -4,56 +4,56 @@ using OpenDeepWiki.Chat.Providers;
 namespace OpenDeepWiki.Chat.Routing;
 
 /// <summary>
-/// 消息路由器接口
-/// 负责将消息路由到正确的 Provider
+/// Message router interface
+/// Responsible for routing messages to the correct Provider
 /// </summary>
 public interface IMessageRouter
 {
     /// <summary>
-    /// 路由入站消息
+    /// Route inbound messages
     /// </summary>
-    /// <param name="message">入站消息</param>
-    /// <param name="cancellationToken">取消令牌</param>
+    /// <param name="message">Inbound Message</param>
+    /// <param name="cancellationToken">Cancel token</param>
     Task RouteIncomingAsync(IChatMessage message, CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// 路由出站消息
+    /// Route outbound messages
     /// </summary>
-    /// <param name="message">出站消息</param>
-    /// <param name="targetUserId">目标用户ID</param>
-    /// <param name="cancellationToken">取消令牌</param>
+    /// <param name="message">Outbound Message</param>
+    /// <param name="targetUserId">Target userID</param>
+    /// <param name="cancellationToken">Cancel token</param>
     Task RouteOutgoingAsync(IChatMessage message, string targetUserId, CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// 获取指定平台的 Provider
+    /// Get specified platform's Provider
     /// </summary>
-    /// <param name="platform">平台标识</param>
-    /// <returns>Provider 实例，如果不存在则返回 null</returns>
+    /// <param name="platform">Platform Identification</param>
+    /// <returns>Provider Instance，Return if not exists null</returns>
     IMessageProvider? GetProvider(string platform);
     
     /// <summary>
-    /// 获取所有已注册的 Provider
+    /// Get all registered Provider
     /// </summary>
-    /// <returns>所有已注册的 Provider 集合</returns>
+    /// <returns>All registered Provider Collection/Set</returns>
     IEnumerable<IMessageProvider> GetAllProviders();
     
     /// <summary>
-    /// 注册 Provider
+    /// Register Provider
     /// </summary>
-    /// <param name="provider">要注册的 Provider</param>
+    /// <param name="provider">To register Provider</param>
     void RegisterProvider(IMessageProvider provider);
     
     /// <summary>
-    /// 注销 Provider
+    /// Logout / Deregister Provider
     /// </summary>
-    /// <param name="platform">平台标识</param>
-    /// <returns>是否成功注销</returns>
+    /// <param name="platform">Platform Identification</param>
+    /// <returns>Whether logout was successful</returns>
     bool UnregisterProvider(string platform);
     
     /// <summary>
-    /// 检查指定平台是否有已注册的 Provider
+    /// Check if specified platform has registered ones Provider
     /// </summary>
-    /// <param name="platform">平台标识</param>
-    /// <returns>是否存在</returns>
+    /// <param name="platform">Platform Identification</param>
+    /// <returns>Whether it exists</returns>
     bool HasProvider(string platform);
 }

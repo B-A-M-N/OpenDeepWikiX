@@ -100,7 +100,7 @@ public class PrivateRepositoryVisibilityPropertyTests
     }
 
     /// <summary>
-    /// Property 3: 无密码仓库私有化限制
+    /// Property 3: Passwordless repository privatization restriction
     /// For any repository, if its AuthPassword is empty or null, 
     /// a request to set IsPublic to false should be rejected with a validation error.
     /// **Validates: Requirements 3.2, 3.4, 5.3**
@@ -122,11 +122,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // This should always be true for repositories without password when setting to private
                 return shouldReject;
             })
-            .Label("Feature: private-repository-management, Property 3: 无密码仓库私有化限制");
+            .Label("Feature: private-repository-management, Property 3: Passwordless repository privatization restriction");
     }
 
     /// <summary>
-    /// Property 3: 无密码仓库私有化限制 - 验证错误消息
+    /// Property 3: Passwordless repository privatization restriction - Verify error message
     /// When a no-password repository is attempted to be set to private,
     /// the error message should indicate the reason.
     /// **Validates: Requirements 3.2, 3.4, 5.3**
@@ -134,7 +134,7 @@ public class PrivateRepositoryVisibilityPropertyTests
     [Property(MaxTest = 100)]
     public Property NoPasswordRepository_ReturnsValidationError()
     {
-        const string expectedErrorMessage = "仓库凭据为空时不允许设置为私有";
+        const string expectedErrorMessage = "Not allowed to set as private when repository credentials are empty";
 
         return Prop.ForAll(
             GenerateRepositoryWithoutPassword().ToArbitrary(),
@@ -153,11 +153,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // Should have the expected error message
                 return errorMessage == expectedErrorMessage;
             })
-            .Label("Feature: private-repository-management, Property 3: 无密码仓库私有化限制 - 验证错误消息");
+            .Label("Feature: private-repository-management, Property 3: Passwordless repository privatization restriction - Verify error message");
     }
 
     /// <summary>
-    /// Property 3: 无密码仓库私有化限制 - 公开设置不受限制
+    /// Property 3: Passwordless repository privatization restriction - Public settings are unrestricted
     /// Repositories without password CAN be set to public (IsPublic = true).
     /// **Validates: Requirements 3.2, 3.4, 5.3**
     /// </summary>
@@ -177,11 +177,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // This should always be false (not rejected) when setting to public
                 return !shouldReject;
             })
-            .Label("Feature: private-repository-management, Property 3: 无密码仓库私有化限制 - 公开设置不受限制");
+            .Label("Feature: private-repository-management, Property 3: Passwordless repository privatization restriction - Public settings are unrestricted");
     }
 
     /// <summary>
-    /// Property 3: 无密码仓库私有化限制 - 有密码仓库可以设为私有
+    /// Property 3: Passwordless repository privatization restriction - Password-protected repository can be set to private
     /// Repositories WITH password CAN be set to private.
     /// **Validates: Requirements 3.2, 3.4, 5.3**
     /// </summary>
@@ -201,11 +201,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // This should always be false (not rejected) for repositories with password
                 return !shouldReject;
             })
-            .Label("Feature: private-repository-management, Property 3: 无密码仓库私有化限制 - 有密码仓库可以设为私有");
+            .Label("Feature: private-repository-management, Property 3: Passwordless repository privatization restriction - Password-protected repository can be set to private");
     }
 
     /// <summary>
-    /// Property 3: 无密码仓库私有化限制 - 综合测试
+    /// Property 3: Passwordless repository privatization restriction - Comprehensive test
     /// For any repository and any visibility setting, the validation logic should be consistent:
     /// - Reject only when: IsPublic=false AND AuthPassword is empty/null
     /// - Allow in all other cases
@@ -239,10 +239,10 @@ public class PrivateRepositoryVisibilityPropertyTests
 
                 return shouldReject == expectedReject;
             })
-            .Label("Feature: private-repository-management, Property 3: 无密码仓库私有化限制 - 综合测试");
+            .Label("Feature: private-repository-management, Property 3: Passwordless repository privatization restriction - Comprehensive test");
     }
 
-    #region Property 6: 仓库所有权验证
+    #region Property 6: Repository ownership verification
 
     /// <summary>
     /// Generates a different user ID that is guaranteed to be different from the given one.
@@ -253,7 +253,7 @@ public class PrivateRepositoryVisibilityPropertyTests
     }
 
     /// <summary>
-    /// Property 6: 仓库所有权验证 - 非所有者请求被拒绝
+    /// Property 6: Repository ownership verification - Non-owner request rejected
     /// For any visibility update request, if the OwnerUserId in the request 
     /// does not match the repository's OwnerUserId, the request should be rejected.
     /// **Validates: Requirements 5.2**
@@ -281,18 +281,18 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // If the user IDs are different, the request should be rejected
                 return !isDifferentOwner || shouldRejectDueToOwnership;
             })
-            .Label("Feature: private-repository-management, Property 6: 仓库所有权验证 - 非所有者请求被拒绝");
+            .Label("Feature: private-repository-management, Property 6: Repository ownership verification - Non-owner request rejected");
     }
 
     /// <summary>
-    /// Property 6: 仓库所有权验证 - 非所有者请求返回正确错误消息
-    /// When a non-owner attempts to update visibility, the error message should indicate "无权限修改此仓库".
+    /// Property 6: Repository ownership verification - Non-owner request returns correct error message
+    /// When a non-owner attempts to update visibility, the error message should indicate "No permission to modify this repository".
     /// **Validates: Requirements 5.2**
     /// </summary>
     [Property(MaxTest = 100)]
     public Property OwnershipValidation_NonOwnerReturnsCorrectErrorMessage()
     {
-        const string expectedErrorMessage = "无权限修改此仓库";
+        const string expectedErrorMessage = "No permission to modify this repository";
 
         var repositoryGen = Gen.OneOf(
             GenerateRepositoryWithoutPassword(),
@@ -321,11 +321,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // Should have the expected error message for non-owner
                 return errorMessage == expectedErrorMessage;
             })
-            .Label("Feature: private-repository-management, Property 6: 仓库所有权验证 - 非所有者请求返回正确错误消息");
+            .Label("Feature: private-repository-management, Property 6: Repository ownership verification - Non-owner request returns correct error message");
     }
 
     /// <summary>
-    /// Property 6: 仓库所有权验证 - 所有者请求不因所有权被拒绝
+    /// Property 6: Repository ownership verification - Owner request is not rejected due to ownership
     /// When the owner makes a visibility update request, it should NOT be rejected due to ownership validation.
     /// (Note: It may still be rejected for other reasons like no-password private restriction)
     /// **Validates: Requirements 5.2**
@@ -352,11 +352,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // Owner request should NOT be rejected due to ownership
                 return !shouldRejectDueToOwnership;
             })
-            .Label("Feature: private-repository-management, Property 6: 仓库所有权验证 - 所有者请求不因所有权被拒绝");
+            .Label("Feature: private-repository-management, Property 6: Repository ownership verification - Owner request is not rejected due to ownership");
     }
 
     /// <summary>
-    /// Property 6: 仓库所有权验证 - 所有权验证优先于密码验证
+    /// Property 6: Repository ownership verification - Ownership verification takes precedence over password verification
     /// Ownership validation should be checked before password validation.
     /// If ownership fails, the error should be about ownership, not about password.
     /// **Validates: Requirements 5.2**
@@ -364,8 +364,8 @@ public class PrivateRepositoryVisibilityPropertyTests
     [Property(MaxTest = 100)]
     public Property OwnershipValidation_TakesPrecedenceOverPasswordValidation()
     {
-        const string ownershipErrorMessage = "无权限修改此仓库";
-        const string passwordErrorMessage = "仓库凭据为空时不允许设置为私有";
+        const string ownershipErrorMessage = "No permission to modify this repository";
+        const string passwordErrorMessage = "Not allowed to set as private when repository credentials are empty";
 
         return Prop.ForAll(
             GenerateRepositoryWithoutPassword().ToArbitrary(),
@@ -400,11 +400,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                 // For non-owner, should get ownership error, not password error
                 return errorMessage == ownershipErrorMessage;
             })
-            .Label("Feature: private-repository-management, Property 6: 仓库所有权验证 - 所有权验证优先于密码验证");
+            .Label("Feature: private-repository-management, Property 6: Repository ownership verification - Ownership verification takes precedence over password verification");
     }
 
     /// <summary>
-    /// Property 6: 仓库所有权验证 - 综合测试
+    /// Property 6: Repository ownership verification - Comprehensive test
     /// For any repository, any user ID, and any visibility setting:
     /// - If user ID matches repository owner => ownership validation passes
     /// - If user ID does not match repository owner => ownership validation fails with 403
@@ -435,12 +435,12 @@ public class PrivateRepositoryVisibilityPropertyTests
 
                 return shouldRejectDueToOwnership == expectedReject;
             })
-            .Label("Feature: private-repository-management, Property 6: 仓库所有权验证 - 综合测试");
+            .Label("Feature: private-repository-management, Property 6: Repository ownership verification - Comprehensive test");
     }
 
     #endregion
 
-    #region Property 7: 可见性更新持久化一致性
+    #region Property 7: Consistency of visibility update persistence
 
     /// <summary>
     /// Local representation of UpdateVisibilityRequest for testing purposes.
@@ -492,19 +492,19 @@ public class PrivateRepositoryVisibilityPropertyTests
         // Repository not found
         if (repository is null)
         {
-            return (false, null, "仓库不存在");
+            return (false, null, "Repository does not exist");
         }
 
         // Ownership validation
         if (repository.OwnerUserId != request.OwnerUserId)
         {
-            return (false, repository, "无权限修改此仓库");
+            return (false, repository, "No permission to modify this repository");
         }
 
         // No-password private restriction
         if (!request.IsPublic && string.IsNullOrWhiteSpace(repository.AuthPassword))
         {
-            return (false, repository, "仓库凭据为空时不允许设置为私有");
+            return (false, repository, "Not allowed to set as private when repository credentials are empty");
         }
 
         // Update visibility
@@ -515,7 +515,7 @@ public class PrivateRepositoryVisibilityPropertyTests
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 有密码仓库设为私有
+    /// Property 7: Consistency of visibility update persistence - Set password-protected repository to private
     /// For any repository with password, after a successful visibility update to private,
     /// the repository's IsPublic field should equal the requested value (false).
     /// **Validates: Requirements 5.4, 5.5**
@@ -547,11 +547,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        updatedRepository != null &&
                        updatedRepository.IsPublic == request.IsPublic;
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 有密码仓库设为私有");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Set password-protected repository to private");
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 有密码仓库设为公开
+    /// Property 7: Consistency of visibility update persistence - Set password-protected repository to public
     /// For any repository with password, after a successful visibility update to public,
     /// the repository's IsPublic field should equal the requested value (true).
     /// **Validates: Requirements 5.4, 5.5**
@@ -586,11 +586,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        updatedRepository != null &&
                        updatedRepository.IsPublic == request.IsPublic;
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 有密码仓库设为公开");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Set password-protected repository to public");
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 无密码仓库设为公开
+    /// Property 7: Consistency of visibility update persistence - Set passwordless repository to public
     /// For any repository without password, after a successful visibility update to public,
     /// the repository's IsPublic field should equal the requested value (true).
     /// **Validates: Requirements 5.4, 5.5**
@@ -622,11 +622,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        updatedRepository != null &&
                        updatedRepository.IsPublic == request.IsPublic;
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 无密码仓库设为公开");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Set passwordless repository to public");
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 查询验证
+    /// Property 7: Consistency of visibility update persistence - Query validation
     /// After a successful visibility update, querying the repository should return
     /// the updated IsPublic value that matches the request.
     /// **Validates: Requirements 5.4, 5.5**
@@ -662,11 +662,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        queriedRepository != null &&
                        queriedRepository.IsPublic == targetIsPublic;
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 查询验证");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Query validation");
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 多次更新一致性
+    /// Property 7: Consistency of visibility update persistence - Consistency of multiple updates
     /// Multiple visibility updates should each persist correctly,
     /// with the final state matching the last update request.
     /// **Validates: Requirements 5.4, 5.5**
@@ -724,11 +724,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        queriedRepository != null &&
                        queriedRepository.IsPublic == thirdIsPublic;
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 多次更新一致性");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Consistency of multiple updates");
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 响应与持久化状态一致
+    /// Property 7: Consistency of visibility update persistence - Response is consistent with persisted state
     /// The response from UpdateVisibility should match the persisted state.
     /// **Validates: Requirements 5.4, 5.5**
     /// </summary>
@@ -765,11 +765,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        updatedRepository.IsPublic == persistedRepository.IsPublic &&
                        persistedRepository.IsPublic == targetIsPublic;
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 响应与持久化状态一致");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Response is consistent with persisted state");
     }
 
     /// <summary>
-    /// Property 7: 可见性更新持久化一致性 - 综合测试
+    /// Property 7: Consistency of visibility update persistence - Comprehensive test
     /// For any valid visibility update request (repository with password OR setting to public),
     /// after update, querying the repository's IsPublic field should equal the requested value.
     /// **Validates: Requirements 5.4, 5.5**
@@ -820,15 +820,15 @@ public class PrivateRepositoryVisibilityPropertyTests
                 {
                     // For invalid requests (no password + private): update should fail
                     return !success &&
-                           errorMessage == "仓库凭据为空时不允许设置为私有";
+                           errorMessage == "Not allowed to set as private when repository credentials are empty";
                 }
             })
-            .Label("Feature: private-repository-management, Property 7: 可见性更新持久化一致性 - 综合测试");
+            .Label("Feature: private-repository-management, Property 7: Consistency of visibility update persistence - Comprehensive test");
     }
 
     #endregion
 
-    #region Property 8: 请求序列化往返一致性
+    #region Property 8: Request serialization round-trip consistency
 
     /// <summary>
     /// Local representation of UpdateVisibilityRequest for serialization testing.
@@ -877,7 +877,7 @@ public class PrivateRepositoryVisibilityPropertyTests
         return GenerateGuidString().SelectMany(id =>
             ArbMap.Default.GeneratorFor<bool>().SelectMany(isPublic =>
                 ArbMap.Default.GeneratorFor<bool>().SelectMany(success =>
-                    Gen.Elements<string?>(null, "", "仓库不存在", "无权限修改此仓库", "仓库凭据为空时不允许设置为私有").Select(errorMessage =>
+                    Gen.Elements<string?>(null, "", "Repository does not exist", "No permission to modify this repository", "Not allowed to set as private when repository credentials are empty").Select(errorMessage =>
                         new SerializableUpdateVisibilityResponse
                         {
                             Id = id,
@@ -888,7 +888,7 @@ public class PrivateRepositoryVisibilityPropertyTests
     }
 
     /// <summary>
-    /// Property 8: 请求序列化往返一致性 - UpdateVisibilityRequest
+    /// Property 8: Request serialization round-trip consistency - UpdateVisibilityRequest
     /// For any UpdateVisibilityRequest object, JSON serialization followed by 
     /// deserialization should produce an equivalent object.
     /// **Validates: Requirements 5.6**
@@ -912,11 +912,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        deserialized.IsPublic == request.IsPublic &&
                        deserialized.OwnerUserId == request.OwnerUserId;
             })
-            .Label("Feature: private-repository-management, Property 8: 请求序列化往返一致性");
+            .Label("Feature: private-repository-management, Property 8: Request serialization round-trip consistency");
     }
 
     /// <summary>
-    /// Property 8: 请求序列化往返一致性 - UpdateVisibilityResponse
+    /// Property 8: Request serialization round-trip consistency - UpdateVisibilityResponse
     /// For any UpdateVisibilityResponse object, JSON serialization followed by 
     /// deserialization should produce an equivalent object.
     /// **Validates: Requirements 5.6**
@@ -941,11 +941,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        deserialized.Success == response.Success &&
                        deserialized.ErrorMessage == response.ErrorMessage;
             })
-            .Label("Feature: private-repository-management, Property 8: 请求序列化往返一致性 - Response");
+            .Label("Feature: private-repository-management, Property 8: Request serialization round-trip consistency - Response");
     }
 
     /// <summary>
-    /// Property 8: 请求序列化往返一致性 - JSON格式验证
+    /// Property 8: Request serialization round-trip consistency - JSONFormat validation
     /// Serialized JSON should contain all expected property names.
     /// **Validates: Requirements 5.6**
     /// </summary>
@@ -964,11 +964,11 @@ public class PrivateRepositoryVisibilityPropertyTests
                        json.Contains("IsPublic") &&
                        json.Contains("OwnerUserId");
             })
-            .Label("Feature: private-repository-management, Property 8: 请求序列化往返一致性 - JSON格式验证");
+            .Label("Feature: private-repository-management, Property 8: Request serialization round-trip consistency - JSONFormat validation");
     }
 
     /// <summary>
-    /// Property 8: 请求序列化往返一致性 - 多次序列化一致性
+    /// Property 8: Request serialization round-trip consistency - Consistency of multiple serializations
     /// Multiple serialization/deserialization cycles should produce consistent results.
     /// **Validates: Requirements 5.6**
     /// </summary>
@@ -1003,7 +1003,7 @@ public class PrivateRepositoryVisibilityPropertyTests
                        deserialized1.OwnerUserId == deserialized2.OwnerUserId &&
                        deserialized2.OwnerUserId == deserialized3.OwnerUserId;
             })
-            .Label("Feature: private-repository-management, Property 8: 请求序列化往返一致性 - 多次序列化一致性");
+            .Label("Feature: private-repository-management, Property 8: Request serialization round-trip consistency - Consistency of multiple serializations");
     }
 
     #endregion

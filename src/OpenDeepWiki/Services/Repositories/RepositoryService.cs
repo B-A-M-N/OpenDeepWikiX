@@ -12,7 +12,7 @@ using OpenDeepWiki.Services.Organizations;
 namespace OpenDeepWiki.Services.Repositories;
 
 [MiniApi(Route = "/api/v1/repositories")]
-[Tags("仓库")]
+[Tags("Repositories")]
 public class RepositoryService(
     IContext context,
     IGitPlatformService gitPlatformService,
@@ -38,7 +38,7 @@ public class RepositoryService(
             normalizedUrl = request.GitUrl;
         }
 
-        // 校验是否已存在相同仓库（相同 GitUrl + BranchName）
+        // Verify if the same repository already exists (same GitUrl + BranchName)
         var repoQuery = context.Repositories
             .AsNoTracking()
             .Where(r => r.GitUrl == normalizedUrl && !r.IsDeleted);
@@ -52,7 +52,7 @@ public class RepositoryService(
             throw new InvalidOperationException("A repository with the same branch already exists for this Git URL. Please do not submit duplicates.");
         }
 
-        // 获取公开仓库的star和fork数
+        // Get star and fork counts for public repositories
         int starCount = 0;
         int forkCount = 0;
         
@@ -186,7 +186,7 @@ public class RepositoryService(
     }
 
     /// <summary>
-    /// 获取仓库列表（含状态）
+    /// Get repository list (with status)
     /// </summary>
     [HttpGet("/list")]
     public async Task<RepositoryListResponse> GetListAsync(
@@ -232,7 +232,7 @@ public class RepositoryService(
 
         var total = await query.CountAsync();
 
-        // 排序
+        // Sorting
         IOrderedQueryable<Repository> orderedQuery;
         var isDesc = string.IsNullOrWhiteSpace(sortOrder) || sortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase);
         
@@ -242,8 +242,8 @@ public class RepositoryService(
         }
         else if (sortBy?.Equals("status", StringComparison.OrdinalIgnoreCase) == true)
         {
-            // 状态排序优先级: Processing(1) > Pending(0) > Completed(2) > Failed(3)
-            // 使用自定义排序权重
+            // Status sorting priority: Processing(1) > Pending(0) > Completed(2) > Failed(3)
+            // Use custom sorting weights
             orderedQuery = query.OrderBy(r => 
                 r.Status == RepositoryStatus.Processing ? 0 :
                 r.Status == RepositoryStatus.Pending ? 1 :
@@ -284,7 +284,7 @@ public class RepositoryService(
     }
 
     /// <summary>
-    /// 更新仓库可见性
+    /// Update repository visibility
     /// </summary>
     [HttpPost("/visibility")]
     public async Task<IResult> UpdateVisibilityAsync([FromBody] UpdateVisibilityRequest request)
@@ -303,7 +303,7 @@ public class RepositoryService(
                 }, statusCode: StatusCodes.Status401Unauthorized);
             }
 
-            // 查找仓库
+            // Find repository
             var repository = await context.Repositories
                 .FirstOrDefaultAsync(item => item.Id == request.RepositoryId);
 
@@ -319,7 +319,7 @@ public class RepositoryService(
                 });
             }
 
-            // 验证所有权
+            // Verify ownership
             if (repository.OwnerUserId != currentUserId)
             {
                 // Allow admin to manage department-owned repos in their departments
@@ -349,7 +349,7 @@ public class RepositoryService(
                 }
             }
 
-            // 无密码仓库不能设为私有
+            // Repositories without credentials cannot be set to private
             if (!request.IsPublic && string.IsNullOrWhiteSpace(repository.AuthPassword))
             {
                 return Results.BadRequest(new UpdateVisibilityResponse
@@ -361,7 +361,7 @@ public class RepositoryService(
                 });
             }
 
-            // 更新可见性
+            // Update visibility
             repository.IsPublic = request.IsPublic;
             await context.SaveChangesAsync();
 
@@ -386,7 +386,7 @@ public class RepositoryService(
     }
 
     /// <summary>
-    /// 判断是否为支持获取统计信息的公开平台
+    /// Determine if it is a public platform that supports getting statistics
     /// </summary>
     private static bool IsPublicPlatform(string gitUrl)
     {
@@ -424,7 +424,7 @@ public class RepositoryService(
     }
 
     /// <summary>
-    /// 重新生成仓库文档
+    /// Regenerate repository documents
     /// </summary>
     [HttpPost("/regenerate")]
     public async Task<RegenerateResponse> RegenerateAsync([FromBody] RegenerateRequest request, CancellationToken cancellationToken = default)
@@ -451,7 +451,7 @@ public class RepositoryService(
             };
         }
 
-        // 验证所有权
+        // Verify ownership
         if (repository.OwnerUserId != currentUserId)
         {
             // Allow admin to manage department-owned repos in their departments
@@ -479,7 +479,7 @@ public class RepositoryService(
             }
         }
 
-        // 只有失败或完成状态才能重新生成
+        // Only repositories in Failed or Completed status can be regenerated
         if (repository.Status != RepositoryStatus.Failed && repository.Status != RepositoryStatus.Completed)
         {
             return new RegenerateResponse
@@ -489,13 +489,13 @@ public class RepositoryService(
             };
         }
 
-        // 获取该仓库的所有分支语言ID
+        // Get all branch language IDs for the repository
         var branchLanguageIds = await context.RepositoryBranches
             .Where(b => b.RepositoryId == repository.Id)
             .Join(context.BranchLanguages, b => b.Id, l => l.RepositoryBranchId, (b, l) => l.Id)
             .ToListAsync(cancellationToken);
 
-        // 清空之前生成的文档目录、文档文件和处理日志（并行查询）
+        // Clear previously generated document catalog, document files, and processing logs (parallel query)
         var oldCatalogsTask = context.DocCatalogs
             .Where(c => branchLanguageIds.Contains(c.BranchLanguageId))
             .ToListAsync(cancellationToken);
@@ -509,20 +509,20 @@ public class RepositoryService(
         var oldCatalogs = await oldCatalogsTask;
         var oldLogs = await oldLogsTask;
 
-        // 收集关联的文档文件ID
+        // Collect associated document file IDs
         var docFileIds = oldCatalogs
             .Where(c => c.DocFileId != null)
             .Select(c => c.DocFileId!)
             .Distinct()
             .ToList();
 
-        // 清空文档目录
+        // Clear document catalog
         if (oldCatalogs.Count > 0)
         {
             context.DocCatalogs.RemoveRange(oldCatalogs);
         }
 
-        // 清空文档文件
+        // Clear document files
         if (docFileIds.Count > 0)
         {
             var oldDocFiles = await context.DocFiles
@@ -535,13 +535,13 @@ public class RepositoryService(
             }
         }
 
-        // 清空之前的处理日志
+        // Clear previous processing logs
         if (oldLogs.Count > 0)
         {
             context.RepositoryProcessingLogs.RemoveRange(oldLogs);
         }
 
-        // 重置状态为 Pending，Worker 会自动拾取处理
+        // Reset status to Pending, the Worker will automatically pick it up for processing
         repository.Status = RepositoryStatus.Pending;
         await context.SaveChangesAsync();
 
@@ -552,7 +552,7 @@ public class RepositoryService(
     }
 
     /// <summary>
-    /// 获取仓库分支列表（从Git平台API获取）
+    /// Get repository branch list (from Git platform API)
     /// </summary>
     [HttpGet("/branches")]
     public async Task<GitBranchesResponse> GetBranchesAsync([FromQuery] string gitUrl)
@@ -582,7 +582,7 @@ public class RepositoryService(
     }
 
     /// <summary>
-    /// 检查仓库是否存在（支持多平台，接受完整 Git URL）
+    /// Check if the repository exists (supports multiple platforms, accepts full Git URL)
     /// </summary>
     [HttpGet("/check")]
     public async Task<GitRepoCheckResponse> CheckByUrlAsync([FromQuery] string gitUrl)

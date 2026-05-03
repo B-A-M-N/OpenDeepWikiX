@@ -6,7 +6,7 @@ using OpenDeepWiki.Models.Admin;
 namespace OpenDeepWiki.Services.Admin;
 
 /// <summary>
-/// 管理端角色服务实现
+/// Admin side role service implementation
 /// </summary>
 public class AdminRoleService : IAdminRoleService
 {

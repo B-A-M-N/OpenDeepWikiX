@@ -11,9 +11,9 @@ using Xunit;
 namespace OpenDeepWiki.Tests.Chat.Providers;
 
 /// <summary>
-/// Feature: multi-platform-agent-chat, Property 5: Provider 启用/禁用状态一致性
-/// 验证启用或禁用操作后，Provider 的 IsEnabled 状态应立即反映变更，
-/// 且只有启用的 Provider 才能处理消息
+/// Feature: multi-platform-agent-chat, Property 5: Provider Enable/Disabled state consistency
+/// Verify after enabling or disabling operation，Provider of / 's IsEnabled Status should reflect changes immediately，
+/// And only enabled ones Provider can process messages
 /// **Validates: Requirements 2.5**
 /// </summary>
 public class ProviderEnableDisablePropertyTests
@@ -21,7 +21,7 @@ public class ProviderEnableDisablePropertyTests
     #region Generators
 
     /// <summary>
-    /// 生成唯一的平台ID
+    /// Generate unique platformID
     /// </summary>
     private static Gen<string> GenerateUniquePlatformId()
     {
@@ -29,7 +29,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// 生成启用/禁用操作序列
+    /// Generation enabled/Disable operation sequence
     /// </summary>
     private static Gen<bool[]> GenerateEnableDisableSequence()
     {
@@ -38,7 +38,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// 生成平台数量（1-5）
+    /// Number of generated platforms（1-5）
     /// </summary>
     private static Gen<int> GeneratePlatformCount()
     {
@@ -48,7 +48,7 @@ public class ProviderEnableDisablePropertyTests
     #endregion
 
     /// <summary>
-    /// Property 5: 启用/禁用操作后，IsEnabled 状态应立即反映变更
+    /// Property 5: Enable/After disable operation，IsEnabled Status should reflect changes immediately
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -65,7 +65,7 @@ public class ProviderEnableDisablePropertyTests
                 {
                     provider.IsEnabled = shouldEnable;
                     
-                    // 验证状态立即反映变更
+                    // Verify state immediately reflects changes
                     if (provider.IsEnabled != shouldEnable)
                         return false;
                 }
@@ -75,7 +75,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 只有启用的 Provider 才能处理消息
+    /// Property 5: Only enabled Provider can process messages
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -88,11 +88,11 @@ public class ProviderEnableDisablePropertyTests
                 var provider = new StatefulTestProvider(platformId, true);
                 var message = CreateTestMessage(platformId);
                 
-                // 启用时应该能处理消息
+                // Should be able to process messages when enabled
                 provider.IsEnabled = true;
                 var enabledResult = provider.TryProcessMessage(message);
                 
-                // 禁用时不应该处理消息
+                // Messages should not be processed when disabled
                 provider.IsEnabled = false;
                 var disabledResult = provider.TryProcessMessage(message);
                 
@@ -101,7 +101,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 通过路由器访问时，禁用的 Provider 不应处理消息
+    /// Property 5: When accessing via router，Disabled Provider Should not process messages
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -117,7 +117,7 @@ public class ProviderEnableDisablePropertyTests
                     .Select(i => $"platform_{i}")
                     .ToList();
                 
-                // 注册所有 Provider，初始状态为启用
+                // Register all Provider，Initial state is enabled
                 var providers = new Dictionary<string, StatefulTestProvider>();
                 foreach (var platformId in platforms)
                 {
@@ -126,11 +126,11 @@ public class ProviderEnableDisablePropertyTests
                     router.RegisterProvider(provider);
                 }
                 
-                // 禁用第一个 Provider
+                // Disable the first one Provider
                 var disabledPlatform = platforms.First();
                 providers[disabledPlatform].IsEnabled = false;
                 
-                // 验证通过路由器获取的 Provider 状态正确
+                // Verify retrieved via router Provider Status correct
                 var retrievedProvider = router.GetProvider(disabledPlatform);
                 
                 return retrievedProvider != null && !retrievedProvider.IsEnabled;
@@ -138,7 +138,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 启用/禁用状态变更应该是原子的
+    /// Property 5: Enable/Disabled state change should be atomic
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -151,7 +151,7 @@ public class ProviderEnableDisablePropertyTests
                 var provider = new StatefulTestProvider(platformId, true);
                 var results = new List<bool>();
                 
-                // 快速切换状态多次
+                // Switch states quickly multiple times
                 for (int i = 0; i < 100; i++)
                 {
                     var expectedState = i % 2 == 0;
@@ -159,13 +159,13 @@ public class ProviderEnableDisablePropertyTests
                     results.Add(provider.IsEnabled == expectedState);
                 }
                 
-                // 所有状态变更都应该立即生效
+                // All status changes should take effect immediately
                 return results.All(r => r);
             });
     }
 
     /// <summary>
-    /// Property 5: 多个 Provider 的启用/禁用状态应该独立
+    /// Property 5: Multiple Provider Enablement of/Disabled state should be independent
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -179,17 +179,17 @@ public class ProviderEnableDisablePropertyTests
                     .Select(i => new StatefulTestProvider($"platform_{i}", true))
                     .ToList();
                 
-                // 禁用偶数索引的 Provider
+                // Disable even-indexed Provider
                 for (int i = 0; i < providers.Count; i++)
                 {
                     if (i % 2 == 0)
                         providers[i].IsEnabled = false;
                 }
                 
-                // 验证状态独立性
+                // Verify state independence
                 for (int i = 0; i < providers.Count; i++)
                 {
-                    var expectedState = i % 2 != 0; // 奇数索引应该启用
+                    var expectedState = i % 2 != 0; // Odd indices should be enabled
                     if (providers[i].IsEnabled != expectedState)
                         return false;
                 }
@@ -199,7 +199,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 初始状态应该正确设置
+    /// Property 5: Initial state should be set correctly
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -216,7 +216,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// Property 5: 禁用后重新启用应该恢复处理能力
+    /// Property 5: Processing capability should be restored after re-enabling after disabling
     /// **Validates: Requirements 2.5**
     /// </summary>
     [Property(MaxTest = 100)]
@@ -229,14 +229,14 @@ public class ProviderEnableDisablePropertyTests
                 var provider = new StatefulTestProvider(platformId, true);
                 var message = CreateTestMessage(platformId);
                 
-                // 初始启用状态
+                // Initial enabled status
                 var initialResult = provider.TryProcessMessage(message);
                 
-                // 禁用
+                // Disable
                 provider.IsEnabled = false;
                 var disabledResult = provider.TryProcessMessage(message);
                 
-                // 重新启用
+                // Re-enable
                 provider.IsEnabled = true;
                 var reEnabledResult = provider.TryProcessMessage(message);
                 
@@ -245,7 +245,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// 单元测试: 验证默认启用状态
+    /// Unit test: Verify default enabled state
     /// </summary>
     [Fact]
     public void DefaultProvider_ShouldBeEnabled()
@@ -255,7 +255,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// 单元测试: 验证禁用后的状态
+    /// Unit test: Verify state after disabling
     /// </summary>
     [Fact]
     public void DisabledProvider_ShouldReflectState()
@@ -266,7 +266,7 @@ public class ProviderEnableDisablePropertyTests
     }
 
     /// <summary>
-    /// 单元测试: 验证启用后的状态
+    /// Unit test: Verify state after enabling
     /// </summary>
     [Fact]
     public void EnabledProvider_ShouldReflectState()
@@ -296,7 +296,7 @@ public class ProviderEnableDisablePropertyTests
 
 
 /// <summary>
-/// 用于启用/禁用测试的有状态 Provider 实现
+/// Used to enable/Disable stateful testing Provider Implementation
 /// </summary>
 public class StatefulTestProvider : IMessageProvider
 {
@@ -319,14 +319,14 @@ public class StatefulTestProvider : IMessageProvider
     }
 
     /// <summary>
-    /// 尝试处理消息，只有启用时才处理
+    /// Try processing message，Process only when enabled
     /// </summary>
     public bool TryProcessMessage(IChatMessage message)
     {
         if (!IsEnabled)
             return false;
         
-        // 模拟消息处理
+        // Simulate message processing
         return true;
     }
 

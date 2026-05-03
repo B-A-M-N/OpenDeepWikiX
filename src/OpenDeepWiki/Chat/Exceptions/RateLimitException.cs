@@ -1,12 +1,12 @@
 namespace OpenDeepWiki.Chat.Exceptions;
 
 /// <summary>
-/// 限流异常
+/// Rate limiting exception
 /// </summary>
 public class RateLimitException : ProviderException
 {
     /// <summary>
-    /// 重试等待时间
+    /// Retry wait time
     /// </summary>
     public TimeSpan RetryAfter { get; }
     

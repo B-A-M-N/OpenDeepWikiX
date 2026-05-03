@@ -9,7 +9,7 @@ namespace OpenDeepWiki.Tests.Services.Chat;
 
 /// <summary>
 /// Property-based tests for ChatAppService.
-/// Feature: doc-chat-assistant, Property 7: AppId唯一性
+/// Feature: doc-chat-assistant, Property 7: AppIdUniqueness
 /// Validates: Requirements 12.2
 /// </summary>
 public class ChatAppServicePropertyTests
@@ -17,7 +17,7 @@ public class ChatAppServicePropertyTests
     private static readonly ILogger<ChatAppService> NullLogger = NullLogger<ChatAppService>.Instance;
 
     /// <summary>
-    /// Property 7: AppId唯一性 - 生成的AppId应该是全局唯一的
+    /// Property 7: AppIdUniqueness - GeneratedAppIdshould be globally unique
     /// For any number of generated AppIds, all should be unique.
     /// Validates: Requirements 12.2
     /// </summary>
@@ -40,7 +40,7 @@ public class ChatAppServicePropertyTests
     }
 
     /// <summary>
-    /// Property 7: AppId唯一性 - AppId应该有正确的格式
+    /// Property 7: AppIdUniqueness - AppIdshould have the correct format
     /// For any generated AppId, it should have the correct format (app_ prefix + 24 hex chars).
     /// Validates: Requirements 12.2
     /// </summary>
@@ -71,7 +71,7 @@ public class ChatAppServicePropertyTests
 
 
     /// <summary>
-    /// Property 7: AppId唯一性 - AppSecret应该是全局唯一的
+    /// Property 7: AppIdUniqueness - AppSecretshould be globally unique
     /// For any number of generated AppSecrets, all should be unique.
     /// Validates: Requirements 12.2
     /// </summary>
@@ -94,7 +94,7 @@ public class ChatAppServicePropertyTests
     }
 
     /// <summary>
-    /// Property 7: AppId唯一性 - AppSecret应该有正确的格式
+    /// Property 7: AppIdUniqueness - AppSecretshould have the correct format
     /// For any generated AppSecret, it should have the correct format (sk_ prefix + 48 hex chars).
     /// Validates: Requirements 12.2
     /// </summary>
@@ -124,7 +124,7 @@ public class ChatAppServicePropertyTests
     }
 
     /// <summary>
-    /// Property 7: AppId唯一性 - 大量生成时仍保持唯一性
+    /// Property 7: AppIdUniqueness - Maintain uniqueness during bulk generation
     /// For a large number of generated AppIds, all should still be unique.
     /// Validates: Requirements 12.2
     /// </summary>
@@ -147,7 +147,7 @@ public class ChatAppServicePropertyTests
     }
 
     /// <summary>
-    /// Property 7: AppId唯一性 - AppId和AppSecret应该互不相同
+    /// Property 7: AppIdUniqueness - AppIdAndAppSecretshould be distinct from each other
     /// For any generated AppId and AppSecret pair, they should be different.
     /// Validates: Requirements 12.2
     /// </summary>

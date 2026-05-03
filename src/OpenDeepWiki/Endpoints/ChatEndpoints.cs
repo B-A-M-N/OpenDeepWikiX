@@ -7,30 +7,30 @@ using OpenDeepWiki.Chat.Routing;
 namespace OpenDeepWiki.Endpoints;
 
 /// <summary>
-/// Chat 端点日志类（用于泛型日志记录器）
+/// Chat Endpoint log class（Used for generic loggers）
 /// </summary>
 public class ChatEndpointsLogger { }
 
 /// <summary>
-/// Chat 系统端点
-/// 包含 Webhook 接收端点和管理端点
+/// Chat System endpoint
+/// Contain / Include Webhook Receiving and management endpoints
 /// </summary>
 public static class ChatEndpoints
 {
     /// <summary>
-    /// 注册所有 Chat 相关端点
+    /// Register all Chat Related endpoints
     /// </summary>
     public static IEndpointRouteBuilder MapChatEndpoints(this IEndpointRouteBuilder app)
     {
-        // Webhook 端点组
+        // Webhook Endpoint group
         var webhookGroup = app.MapGroup("/api/chat/webhook")
             .WithTags("Chat Webhook");
         
         webhookGroup.MapWebhookEndpoints();
         
-        // 管理端点组
+        // Management endpoint group
         var adminGroup = app.MapGroup("/api/chat/admin")
-            .WithTags("Chat 管理");
+            .WithTags("Chat Manage / Management");
         
         adminGroup.MapChatAdminEndpoints();
         
@@ -38,31 +38,31 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 注册 Webhook 端点
+    /// Register Webhook Endpoint
     /// </summary>
     private static IEndpointRouteBuilder MapWebhookEndpoints(this IEndpointRouteBuilder app)
     {
-        // 飞书 Webhook
+        // Feishu (Lark) Webhook
         app.MapPost("/feishu", HandleFeishuWebhookAsync)
             .WithName("FeishuWebhook")
-            .WithSummary("飞书消息 Webhook")
+            .WithSummary("Feishu Message Webhook")
             .AllowAnonymous();
         
-        // QQ 机器人 Webhook
+        // QQ Robot / Bot Webhook
         app.MapPost("/qq", HandleQQWebhookAsync)
             .WithName("QQWebhook")
-            .WithSummary("QQ机器人消息 Webhook")
+            .WithSummary("QQBot message Webhook")
             .AllowAnonymous();
         
-        // 微信客服 Webhook (GET 用于验证，POST 用于接收消息)
+        // WeChat Customer Service Webhook (GET Used for verification，POST Used for receiving messages)
         app.MapGet("/wechat", HandleWeChatVerificationAsync)
             .WithName("WeChatVerification")
-            .WithSummary("微信 Webhook 验证")
+            .WithSummary("WeChat Webhook Verification")
             .AllowAnonymous();
         
         app.MapPost("/wechat", HandleWeChatWebhookAsync)
             .WithName("WeChatWebhook")
-            .WithSummary("微信客服消息 Webhook")
+            .WithSummary("WeChat customer service message Webhook")
             .AllowAnonymous();
         
         // Slack Webhook
@@ -71,78 +71,78 @@ public static class ChatEndpoints
             .WithSummary("Slack message Webhook")
             .AllowAnonymous();
 
-        // 通用 Webhook（根据平台参数路由）
+        // General Webhook（Route based on platform parameters）
         app.MapPost("/{platform}", HandleGenericWebhookAsync)
             .WithName("GenericWebhook")
-            .WithSummary("通用消息 Webhook")
+            .WithSummary("General message Webhook")
             .AllowAnonymous();
         
         return app;
     }
     
     /// <summary>
-    /// 注册管理端点
+    /// Register management endpoints
     /// </summary>
     private static IEndpointRouteBuilder MapChatAdminEndpoints(this IEndpointRouteBuilder app)
     {
-        // Provider 配置管理
+        // Provider Configuration management
         app.MapGet("/providers", GetAllProvidersAsync)
             .WithName("GetAllProviders")
-            .WithSummary("获取所有 Provider 配置");
+            .WithSummary("Get all Provider Configuration");
         
         app.MapGet("/providers/{platform}", GetProviderConfigAsync)
             .WithName("GetProviderConfig")
-            .WithSummary("获取指定 Provider 配置");
+            .WithSummary("Get specified Provider Configuration");
         
         app.MapPost("/providers", SaveProviderConfigAsync)
             .WithName("SaveProviderConfig")
-            .WithSummary("保存 Provider 配置");
+            .WithSummary("Save Provider Configuration");
         
         app.MapDelete("/providers/{platform}", DeleteProviderConfigAsync)
             .WithName("DeleteProviderConfig")
-            .WithSummary("删除 Provider 配置");
+            .WithSummary("Delete Provider Configuration");
         
         app.MapPost("/providers/{platform}/enable", EnableProviderAsync)
             .WithName("EnableProvider")
-            .WithSummary("启用 Provider");
+            .WithSummary("Enable Provider");
         
         app.MapPost("/providers/{platform}/disable", DisableProviderAsync)
             .WithName("DisableProvider")
-            .WithSummary("禁用 Provider");
+            .WithSummary("Disable Provider");
         
         app.MapPost("/providers/{platform}/reload", ReloadProviderConfigAsync)
             .WithName("ReloadProviderConfig")
-            .WithSummary("重载 Provider 配置");
+            .WithSummary("Overload/Reload Provider Configuration");
         
-        // 队列状态监控
+        // Queue status monitoring
         app.MapGet("/queue/status", GetQueueStatusAsync)
             .WithName("GetQueueStatus")
-            .WithSummary("获取队列状态");
+            .WithSummary("Get queue status");
         
         app.MapGet("/queue/deadletter", GetDeadLetterMessagesAsync)
             .WithName("GetDeadLetterMessages")
-            .WithSummary("获取死信队列消息");
+            .WithSummary("Get dead letter queue message");
         
         app.MapPost("/queue/deadletter/{messageId}/reprocess", ReprocessDeadLetterAsync)
             .WithName("ReprocessDeadLetter")
-            .WithSummary("重新处理死信消息");
+            .WithSummary("Reprocess dead-letter message");
         
         app.MapDelete("/queue/deadletter/{messageId}", DeleteDeadLetterAsync)
             .WithName("DeleteDeadLetter")
-            .WithSummary("删除死信消息");
+            .WithSummary("Delete dead-letter message");
         
         app.MapDelete("/queue/deadletter", ClearDeadLetterQueueAsync)
             .WithName("ClearDeadLetterQueue")
-            .WithSummary("清空死信队列");
+            .WithSummary("Clear dead-letter queue");
         
         return app;
     }
 
     
-    #region Webhook 处理方法
+    #region Webhook Processing method / handler
     
     /// <summary>
-    /// 处理飞书 Webhook
+    /// Handle Feishu (Lark) Webhook
     /// </summary>
     private static async Task<IResult> HandleFeishuWebhookAsync(
         HttpContext httpContext,
@@ -153,7 +153,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 处理 QQ 机器人 Webhook
+    /// Process / Handle QQ Robot / Bot Webhook
     /// </summary>
     private static async Task<IResult> HandleQQWebhookAsync(
         HttpContext httpContext,
@@ -164,7 +164,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 处理微信验证请求 (GET)
+    /// Process WeChat validation request (GET)
     /// </summary>
     private static async Task<IResult> HandleWeChatVerificationAsync(
         HttpContext httpContext,
@@ -182,7 +182,7 @@ public static class ChatEndpoints
         
         if (validationResult.IsValid && !string.IsNullOrEmpty(validationResult.Challenge))
         {
-            // 微信验证需要直接返回 echostr
+            // WeChat verification requires direct return echostr
             return Results.Text(validationResult.Challenge);
         }
         
@@ -190,7 +190,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 处理微信消息 Webhook (POST)
+    /// Process WeChat messages Webhook (POST)
     /// </summary>
     private static async Task<IResult> HandleWeChatWebhookAsync(
         HttpContext httpContext,
@@ -212,7 +212,7 @@ public static class ChatEndpoints
     }
 
     /// <summary>
-    /// 处理通用 Webhook
+    /// Handle common / general Webhook
     /// </summary>
     private static async Task<IResult> HandleGenericWebhookAsync(
         string platform,
@@ -224,7 +224,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 统一的平台 Webhook 处理逻辑
+    /// Unified platform Webhook Processing logic
     /// </summary>
     private static async Task<IResult> HandlePlatformWebhookAsync(
         string platform,
@@ -247,10 +247,10 @@ public static class ChatEndpoints
                 return Results.BadRequest(new { error = $"Provider {platform} is disabled" });
             }
             
-            // 验证 Webhook 请求
+            // Verification Webhook Request
             var validationResult = await provider.ValidateWebhookAsync(httpContext.Request);
             
-            // 处理验证请求（如飞书的 url_verification）
+            // Handle validation request（Such as Feishu url_verification）
             if (validationResult.IsValid && !string.IsNullOrEmpty(validationResult.Challenge))
             {
                 logger.LogDebug("Webhook validation challenge for {Platform}", platform);
@@ -264,23 +264,23 @@ public static class ChatEndpoints
                 return Results.BadRequest(new { error = validationResult.ErrorMessage ?? "Validation failed" });
             }
             
-            // 读取请求体
+            // Read request body
             httpContext.Request.EnableBuffering();
             httpContext.Request.Body.Position = 0;
             using var reader = new StreamReader(httpContext.Request.Body, Encoding.UTF8);
             var rawMessage = await reader.ReadToEndAsync();
             
-            // 解析消息
+            // Parse message
             var message = await provider.ParseMessageAsync(rawMessage);
             
             if (message == null)
             {
-                // 可能是非消息事件，返回成功
+                // Maybe a non-message event，Return success
                 logger.LogDebug("No message parsed from {Platform} webhook, possibly non-message event", platform);
                 return Results.Ok(new { status = "ok" });
             }
             
-            // 路由消息（异步处理，立即返回确认）
+            // Route messages（Asynchronous Processing，Return confirmation immediately）
             _ = Task.Run(async () =>
             {
                 try
@@ -311,10 +311,10 @@ public static class ChatEndpoints
     #endregion
 
     
-    #region 管理端点处理方法
+    #region Management endpoint handler method
     
     /// <summary>
-    /// 获取所有 Provider 配置
+    /// Get all Provider Configuration
     /// </summary>
     private static async Task<IResult> GetAllProvidersAsync(
         [FromServices] IChatConfigService configService,
@@ -338,7 +338,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 获取指定 Provider 配置
+    /// Get specified Provider Configuration
     /// </summary>
     private static async Task<IResult> GetProviderConfigAsync(
         string platform,
@@ -362,18 +362,18 @@ public static class ChatEndpoints
             WebhookUrl = config.WebhookUrl,
             MessageInterval = config.MessageInterval,
             MaxRetryCount = config.MaxRetryCount,
-            ConfigData = config.ConfigData // 注意：敏感信息应该脱敏
+            ConfigData = config.ConfigData // Note / Attention：Sensitive information should be desensitized
         });
     }
     
     /// <summary>
-    /// 保存 Provider 配置
+    /// Save Provider Configuration
     /// </summary>
     private static async Task<IResult> SaveProviderConfigAsync(
         [FromBody] ProviderConfigDto config,
         [FromServices] IChatConfigService configService)
     {
-        // 验证配置
+        // Verify configuration
         var validationResult = configService.ValidateConfig(config);
         if (!validationResult.IsValid)
         {
@@ -391,7 +391,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 删除 Provider 配置
+    /// Delete Provider Configuration
     /// </summary>
     private static async Task<IResult> DeleteProviderConfigAsync(
         string platform,
@@ -409,7 +409,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 启用 Provider
+    /// Enable Provider
     /// </summary>
     private static async Task<IResult> EnableProviderAsync(
         string platform,
@@ -424,14 +424,14 @@ public static class ChatEndpoints
         config.IsEnabled = true;
         await configService.SaveConfigAsync(config);
         
-        // 触发配置重载
+        // Triggered configuration reload
         await configService.ReloadConfigAsync(platform);
         
         return Results.Ok(new { status = "ok", platform, isEnabled = true });
     }
     
     /// <summary>
-    /// 禁用 Provider
+    /// Disable Provider
     /// </summary>
     private static async Task<IResult> DisableProviderAsync(
         string platform,
@@ -446,14 +446,14 @@ public static class ChatEndpoints
         config.IsEnabled = false;
         await configService.SaveConfigAsync(config);
         
-        // 触发配置重载
+        // Triggered configuration reload
         await configService.ReloadConfigAsync(platform);
         
         return Results.Ok(new { status = "ok", platform, isEnabled = false });
     }
     
     /// <summary>
-    /// 重载 Provider 配置
+    /// Overload/Reload Provider Configuration
     /// </summary>
     private static async Task<IResult> ReloadProviderConfigAsync(
         string platform,
@@ -473,10 +473,10 @@ public static class ChatEndpoints
     #endregion
 
     
-    #region 队列监控端点处理方法
+    #region Queue monitoring endpoint handler method
     
     /// <summary>
-    /// 获取队列状态
+    /// Get queue status
     /// </summary>
     private static async Task<IResult> GetQueueStatusAsync(
         [FromServices] IMessageQueue messageQueue)
@@ -493,7 +493,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 获取死信队列消息
+    /// Get dead letter queue message
     /// </summary>
     private static async Task<IResult> GetDeadLetterMessagesAsync(
         [FromQuery] int skip,
@@ -527,7 +527,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 重新处理死信消息
+    /// Reprocess dead-letter message
     /// </summary>
     private static async Task<IResult> ReprocessDeadLetterAsync(
         string messageId,
@@ -547,7 +547,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 删除死信消息
+    /// Delete dead-letter message
     /// </summary>
     private static async Task<IResult> DeleteDeadLetterAsync(
         string messageId,
@@ -567,7 +567,7 @@ public static class ChatEndpoints
     }
     
     /// <summary>
-    /// 清空死信队列
+    /// Clear dead-letter queue
     /// </summary>
     private static async Task<IResult> ClearDeadLetterQueueAsync(
         [FromServices] IMessageQueue messageQueue,
@@ -583,10 +583,10 @@ public static class ChatEndpoints
     #endregion
 }
 
-#region 响应模型
+#region Response model
 
 /// <summary>
-/// Provider 状态响应
+/// Provider Status response
 /// </summary>
 public class ProviderStatusResponse
 {
@@ -601,7 +601,7 @@ public class ProviderStatusResponse
 }
 
 /// <summary>
-/// 队列状态响应
+/// Queue status response
 /// </summary>
 public class QueueStatusResponse
 {
@@ -611,7 +611,7 @@ public class QueueStatusResponse
 }
 
 /// <summary>
-/// 死信消息列表响应
+/// Dead-letter message list response
 /// </summary>
 public class DeadLetterListResponse
 {
@@ -622,7 +622,7 @@ public class DeadLetterListResponse
 }
 
 /// <summary>
-/// 死信消息响应
+/// Dead-letter message response
 /// </summary>
 public class DeadLetterMessageResponse
 {

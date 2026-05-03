@@ -6,12 +6,12 @@ using OpenDeepWiki.Services.Admin;
 namespace OpenDeepWiki.Infrastructure;
 
 /// <summary>
-/// 数据库初始化服务
+/// Database initialization service
 /// </summary>
 public static class DbInitializer
 {
     /// <summary>
-    /// 初始化数据库（创建默认角色和OAuth提供商）
+    /// Initialize database (create default roles and OAuth providers)
     /// </summary>
     public static async Task InitializeAsync(IServiceProvider serviceProvider)
     {
@@ -19,19 +19,19 @@ public static class DbInitializer
         var context = scope.ServiceProvider.GetRequiredService<IContext>();
         var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
-        // 确保数据库已创建
+        // Ensure database is created
         if (context is DbContext dbContext)
         {
             await dbContext.Database.EnsureCreatedAsync();
         }
 
-        // 初始化默认角色
+        // Initialize default roles
         await InitializeRolesAsync(context);
 
-        // 初始化默认管理员账户
+        // Initialize default admin account
         await InitializeAdminUserAsync(context);
 
-        // 初始化OAuth提供商
+        // Initialize OAuth providers
         await InitializeOAuthProvidersAsync(context);
 
         // Schema migrations for existing databases
@@ -50,7 +50,7 @@ public static class DbInitializer
             }
         }
 
-        // 初始化系统设置默认值（仅在首次运行时从环境变量创建）
+        // Initialize system setting defaults (created from env variables only on first run)
         await SystemSettingDefaults.InitializeDefaultsAsync(configuration, context);
     }
 
@@ -98,7 +98,7 @@ public static class DbInitializer
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = "Admin",
-                Description = "系统管理员",
+                Description = "System Administrator",
                 IsActive = true,
                 IsSystemRole = true,
                 CreatedAt = DateTime.UtcNow
@@ -107,7 +107,7 @@ public static class DbInitializer
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = "User",
-                Description = "普通用户",
+                Description = "Regular User",
                 IsActive = true,
                 IsSystemRole = true,
                 CreatedAt = DateTime.UtcNow

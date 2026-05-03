@@ -7,16 +7,16 @@ using OpenDeepWiki.Models.Subscription;
 namespace OpenDeepWiki.Services.Subscriptions;
 
 /// <summary>
-/// 订阅服务
-/// 处理用户订阅仓库相关业务逻辑
+/// Subscription service
+/// Handles business logic related to user repository subscriptions
 /// </summary>
 [MiniApi(Route = "/api/v1/subscriptions")]
-[Tags("订阅")]
+[Tags("Subscription")]
 public class SubscriptionService(IContext context)
 {
     /// <summary>
-    /// 添加订阅
-    /// 原子性增加仓库订阅计数
+    /// Add subscription
+    /// Atomically increase repository subscription count
     /// </summary>
     [HttpPost("/")]
     public async Task<IResult> AddSubscriptionAsync([FromBody] AddSubscriptionRequest request)
@@ -59,7 +59,7 @@ public class SubscriptionService(IContext context)
                 return Results.Conflict(new SubscriptionResponse
                 {
                     Success = false,
-                    ErrorMessage = "已订阅该仓库"
+                    ErrorMessage = "Already subscribed to this repository"
                 });
             }
 
@@ -116,8 +116,8 @@ public class SubscriptionService(IContext context)
 
 
     /// <summary>
-    /// 取消订阅
-    /// 原子性减少仓库订阅计数
+    /// Cancel subscription
+    /// Atomically decrease repository subscription count
     /// </summary>
     [HttpDelete("{repositoryId}")]
     public async Task<IResult> RemoveSubscriptionAsync(string repositoryId, [FromQuery] string userId)
@@ -132,7 +132,7 @@ public class SubscriptionService(IContext context)
                 return Results.NotFound(new SubscriptionResponse
                 {
                     Success = false,
-                    ErrorMessage = "订阅记录不存在"
+                    ErrorMessage = "Subscription record not found"
                 });
             }
 
@@ -182,7 +182,7 @@ public class SubscriptionService(IContext context)
 
 
     /// <summary>
-    /// 检查订阅状态
+    /// Check subscription status
     /// </summary>
     [HttpGet("{repositoryId}/status")]
     public async Task<SubscriptionStatusResponse> GetSubscriptionStatusAsync(
@@ -210,7 +210,7 @@ public class SubscriptionService(IContext context)
     }
 
     /// <summary>
-    /// 获取用户订阅列表
+    /// Get user subscription list
     /// </summary>
     [HttpGet("/")]
     public async Task<SubscriptionListResponse> GetUserSubscriptionsAsync(
