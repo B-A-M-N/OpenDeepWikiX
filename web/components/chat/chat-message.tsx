@@ -2,11 +2,12 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
-import { User, Bot, Wrench, ChevronDown, ChevronRight, Coins, Brain, Quote } from "lucide-react"
+import { User, Bot, Wrench, ChevronDown, ChevronRight, Coins, Brain, Quote, Search, CheckCircle, FileCode, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ChatMessage as ChatMessageType, ToolCall, ToolResult, ContentBlock, QuotedText } from "@/hooks/use-chat-history"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { CodemapViewer } from "./codemap-viewer"
 
 /**
  * Message component properties
@@ -188,6 +189,110 @@ function TextContentDisplay({ content }: { content: string }) {
 }
 
 /**
+ * Research finding display — renders progress indicators and per-turn evidence cards.
+ * The content field is a JSON-stringified SSE event payload from RunResearchAsync.
+ */
+function ResearchFindingDisplay({ content }: { content: string }) {
+  const [isExpanded, setIsExpanded] = React.useState(false)
+
+  let data: Record<string, unknown> = {}
+  try { data = JSON.parse(content) } catch { return null }
+
+  const status = data.status as string
+  const turn = data.turn as number | undefined
+  const message = data.message as string | undefined
+  const filesConsulted = (data.filesConsulted as string[] | undefined) ?? []
+
+  if (status === "investigating") {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/5 px-3 py-2 text-sm text-blue-600 dark:text-blue-400">
+        <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+        <span>{message ?? `Research turn ${turn}…`}</span>
+      </div>
+    )
+  }
+
+  if (status === "synthesizing") {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/5 px-3 py-2 text-sm text-blue-600 dark:text-blue-400">
+        <Brain className="h-3.5 w-3.5 shrink-0" />
+        <span>{message ?? "Synthesizing final answer…"}</span>
+      </div>
+    )
+  }
+
+  if (status === "turn_complete" && filesConsulted.length > 0) {
+    return (
+      <div className="w-full overflow-hidden rounded-lg border border-blue-500/20 bg-blue-500/5">
+        <button
+          type="button"
+          onClick={() => setIsExpanded((v) => !v)}
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 transition-colors"
+        >
+          {isExpanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+          <Search className="h-3.5 w-3.5 shrink-0" />
+          <span className="font-medium">Turn {turn} — {filesConsulted.length} file{filesConsulted.length !== 1 ? "s" : ""} consulted</span>
+        </button>
+        {isExpanded && (
+          <div className="border-t border-blue-500/20 px-3 py-2 space-y-1">
+            {filesConsulted.map((f) => (
+              <div key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
+                <FileCode className="h-3 w-3 shrink-0" />
+                <span className="font-mono truncate">{f}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return null
+}
+
+/**
+ * Research complete display — expandable source list with file paths and turn numbers.
+ * The content field is a JSON-stringified SSE event payload from RunResearchAsync.
+ */
+function ResearchCompleteDisplay({ content }: { content: string }) {
+  const [isExpanded, setIsExpanded] = React.useState(false)
+
+  let data: { status: string; sources?: { Path: string; Turn: number }[]; totalTurns?: number } = { status: "" }
+  try { data = JSON.parse(content) } catch { return null }
+
+  const sources = data.sources ?? []
+  if (sources.length === 0) return null
+
+  return (
+    <div className="w-full overflow-hidden rounded-lg border border-green-500/30 bg-green-500/5">
+      <button
+        type="button"
+        onClick={() => setIsExpanded((v) => !v)}
+        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-green-600 dark:text-green-400 hover:bg-green-500/10 transition-colors"
+      >
+        {isExpanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+        <CheckCircle className="h-3.5 w-3.5 shrink-0" />
+        <span className="font-medium">Research complete — {sources.length} source{sources.length !== 1 ? "s" : ""}</span>
+        {data.totalTurns !== undefined && (
+          <span className="ml-auto text-xs text-muted-foreground">{data.totalTurns} turn{data.totalTurns !== 1 ? "s" : ""}</span>
+        )}
+      </button>
+      {isExpanded && (
+        <div className="border-t border-green-500/20 px-3 py-2 space-y-1">
+          {sources.map((s) => (
+            <div key={`${s.Path}-${s.Turn}`} className="flex items-center gap-2 text-xs text-muted-foreground">
+              <FileCode className="h-3 w-3 shrink-0" />
+              <span className="font-mono truncate flex-1">{s.Path}</span>
+              <span className="shrink-0 text-muted-foreground/60">turn {s.Turn}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
  * Content block rendering component
  */
 function ContentBlockRenderer({ block, index }: { block: ContentBlock; index: number }) {
@@ -198,6 +303,12 @@ function ContentBlockRenderer({ block, index }: { block: ContentBlock; index: nu
       return block.toolCall ? <ToolCallDisplay key={`tool-${index}`} toolCall={block.toolCall} /> : null
     case "text":
       return block.content ? <TextContentDisplay key={`text-${index}`} content={block.content} /> : null
+    case "research_finding":
+      return block.content ? <ResearchFindingDisplay key={`rf-${index}`} content={block.content} /> : null
+    case "research_complete":
+      return block.content ? <ResearchCompleteDisplay key={`rc-${index}`} content={block.content} /> : null
+    case "codemap":
+      return block.content ? <CodemapViewer key={`cm-${index}`} content={block.content} /> : null
     default:
       return null
   }
