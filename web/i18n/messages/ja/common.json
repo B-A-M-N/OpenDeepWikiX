@@ -74,6 +74,7 @@
     "friday": "Friday",
     "saturday": "Saturday"
   },
+  "repoConfirmDelete": "リポジトリを削除しますか？この操作は元に戻せません。",
   "repository": {
     "notFound": {
       "title": "リポジトリがSeeつかりません",

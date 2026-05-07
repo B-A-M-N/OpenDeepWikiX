@@ -8,7 +8,8 @@
     "default": "당신을 위해",
     "popular": "트렌드",
     "personalized": "개인화",
-    "explore": "탐색"
+    "explore": "탐색",
+    "trending": "트렌드"
   },
   "reasons": {
     "popular": "인기 프로젝트",
@@ -28,5 +29,10 @@
   },
   "score": {
     "label": "추천 점수"
+  },
+  "loadMore": "Load More",
+  "explore": {
+    "searchPlaceholder": "저장소 검색...",
+    "search": "검색"
   }
 }

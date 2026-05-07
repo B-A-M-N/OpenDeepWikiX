@@ -68,15 +68,10 @@ export default async function RepoLayout({ children, params }: RepoLayoutProps) 
       />
     );
   }
-  // Repository completed but no documents
+  // Repository completed but no documents - show GitHub link
   else if (tree.nodes.length === 0) {
-    content = (
-      <RepositoryProcessingStatus
-        owner={decodedOwner}
-        repo={decodedRepo}
-        status="Completed"
-      />
-    );
+    const gitHubInfo = await getGitHubInfo(decodedOwner, decodedRepo);
+    content = <RepositoryNotFound owner={decodedOwner} repo={decodedRepo} gitHubInfo={gitHubInfo} />;
   }
   else {
     // Get branch and language data

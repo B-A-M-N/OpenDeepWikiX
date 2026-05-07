@@ -8,7 +8,8 @@
     "default": "あなたTo / Towardsけ",
     "popular": "トレンド",
     "personalized": "パーソナライズ",
-    "explore": "Explore"
+    "explore": "Explore",
+    "trending": "トレンド"
   },
   "reasons": {
     "popular": "Popularプロジェクト",
@@ -28,5 +29,10 @@
   },
   "score": {
     "label": "Recommendedスコア"
+  },
+  "loadMore": "Load More",
+  "explore": {
+    "searchPlaceholder": "リポジトリを検索...",
+    "search": "検索"
   }
 }

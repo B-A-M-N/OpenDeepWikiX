@@ -8,7 +8,8 @@
     "default": "Comprehensive recommendation",
     "popular": "Popular projects",
     "personalized": "Personalized",
-    "explore": "Explore & Discover"
+    "explore": "Explore & Discover",
+    "trending": "热门趋势"
   },
   "reasons": {
     "popular": "Popular projects",
@@ -28,5 +29,10 @@
   },
   "score": {
     "label": "Recommendation Index"
+  },
+  "loadMore": "Load More",
+  "explore": {
+    "searchPlaceholder": "搜索仓库...",
+    "search": "搜索"
   }
 }

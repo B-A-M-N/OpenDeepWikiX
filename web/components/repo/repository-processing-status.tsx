@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   Loader2,
@@ -14,9 +15,11 @@ import {
   Sparkles,
   Terminal,
   Wrench,
+  ArrowLeft,
+  Trash2,
 } from "lucide-react";
 import { useTranslations } from "@/hooks/use-translations";
-import { fetchRepoStatus, fetchProcessingLogs, regenerateRepository } from "@/lib/repository-api";
+import { fetchRepoStatus, fetchProcessingLogs, regenerateRepository, deleteRepository } from "@/lib/repository-api";
 import { buildRepoDocPath } from "@/lib/repo-route";
 import type { RepositoryStatus, ProcessingStep, ProcessingLogItem } from "@/types/repository";
 
@@ -29,7 +32,6 @@ interface RepositoryProcessingStatusProps {
   owner: string;
   repo: string;
   status: RepositoryStatus;
-  onRefresh?: () => void;
 }
 
 const statusConfig = {
@@ -75,9 +77,9 @@ export function RepositoryProcessingStatus({
   owner,
   repo,
   status: initialStatus,
-  onRefresh,
 }: RepositoryProcessingStatusProps) {
   const t = useTranslations();
+  const router = useRouter();
   const [status, setStatus] = useState<RepositoryStatus>(initialStatus);
   const [currentStep, setCurrentStep] = useState<ProcessingStep>("Workspace");
   const [logs, setLogs] = useState<ProcessingLogItem[]>([]);
@@ -92,6 +94,24 @@ export function RepositoryProcessingStatus({
   const logsContainerRef = useRef<HTMLDivElement>(null);
   const logIdsRef = useRef<Set<string>>(new Set());
   const shouldScrollRef = useRef(false);
+  const handleDelete = async () => {
+    if (!confirm(t("common.repoConfirmDelete") || "Are you sure you want to delete this repository?")) {
+      return;
+    }
+    try {
+      const result = await deleteRepository(owner, repo);
+      if (result.success) {
+        router.push("/");
+      } else {
+        alert(result.message || "Failed to delete repository");
+      }
+    } catch (error) {
+      console.error("Failed to delete:", error);
+      alert("Failed to delete repository");
+    }
+  };
+
+
 
   // Convert logs to virtualized list items（Includes group titles）- Optimize calculation
   const virtualItems = useMemo<VirtualLogItem[]>(() => {
@@ -320,6 +340,19 @@ export function RepositoryProcessingStatus({
 
   return (
     <div className="flex min-h-[90vh] items-center justify-center p-4">
+        {/* Back button */}
+        <div className="flex items-center mb-4">
+          <button
+            onClick={() => router.push("/")}
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t("common.back") || "Back"}
+          </button>
+        </div>
+
+
       <div
         className={`w-[90%] max-w-6xl rounded-xl border-2 ${config.borderClass} ${config.bgClass} p-8 shadow-lg ${config.glowClass}`}
       >
@@ -367,8 +400,6 @@ export function RepositoryProcessingStatus({
                   const StepIcon = step.icon;
                   const isActive = index === currentStepIndex;
                   const isCompleted = index < currentStepIndex;
-                  const isPending = index > currentStepIndex;
-
                   return (
                     <div
                       key={step.id}
@@ -621,9 +652,16 @@ export function RepositoryProcessingStatus({
               ) : (
                 <RefreshCw className="h-4 w-4" />
               )}
-              {isRegenerating 
+              {isRegenerating
                 ? (t("home.repository.status.regenerating") || "Regenerating...")
                 : t("home.repository.status.retry")}
+            </button>
+            <button
+              onClick={handleDelete}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors font-medium"
+            >
+              <Trash2 className="h-4 w-4" />
+              {t("common.delete") || "Delete"}
             </button>
           </div>
         )}

@@ -241,7 +241,6 @@ try
 
     // Register recommendation service
     builder.Services.AddScoped<RecommendationService>();
-	builder.Services.AddScoped<RecommendationApiService>();
 
     // Register user profile service
     builder.Services.AddScoped<IUserProfileService, UserProfileService>();
@@ -391,8 +390,8 @@ try
     app.MapMiniApis();
     app.MapRecommendationEndpoints();
     app.MapAuthEndpoints();
-    app.MapApiKeyEndpoints();
     app.MapOAuthEndpoints();
+    app.MapApiKeyEndpoints();
     app.MapAdminEndpoints();
     app.MapGitHubImportEndpoints();
     app.MapOrganizationEndpoints();

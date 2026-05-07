@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { RepoTreeNode, RepoBranchesResponse } from "@/types/repository";
 import { BranchLanguageSelector } from "./branch-language-selector";
 import { fetchRepoTree, fetchRepoBranches } from "@/lib/repository-api";
-import { Network, Download, ArrowLeft, MessageCircle, MessageCircleOff } from "lucide-react";
+import { Network, Download, ArrowLeft, MessageCircle, MessageCircleOff, GitCompare } from "lucide-react";
 import { ChatAssistant, buildCatalogMenu } from "@/components/chat";
 import { buildRepoBasePath, buildRepoDocPath, buildRepoMindMapPath } from "@/lib/repo-route";
 

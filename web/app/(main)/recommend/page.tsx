@@ -5,6 +5,7 @@ import { AppLayout } from "@/components/app-layout";
 import { useTranslations } from "@/hooks/use-translations";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,7 +37,7 @@ import {
   Eye,
   Code2
 } from "lucide-react";
-import { 
+import {
   getRecommendations,
   getAvailableLanguages,
   markAsDisliked,
@@ -45,11 +46,16 @@ import {
   type RecommendationParams,
   type LanguageInfo
 } from "@/lib/recommendation-api";
+import {
+  getTrendingRepos,
+  getTrendingLanguages,
+  searchRepositories,
+} from "@/lib/trending-api";
 import { useAuth } from "@/contexts/auth-context";
 import Link from "next/link";
 import { buildRepoBasePath } from "@/lib/repo-route";
 
-type Strategy = "default" | "popular" | "personalized" | "explore";
+type Strategy = "default" | "popular" | "personalized" | "explore" | "trending";
 
 function RepoCardSkeleton() {
   return (
@@ -88,6 +94,10 @@ export default function RecommendPage() {
   const [totalCandidates, setTotalCandidates] = useState(0);
   const [languages, setLanguages] = useState<LanguageInfo[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState<string>("all");
+  const [trendingLangs, setTrendingLangs] = useState<string[]>([]);
+  const [trendingLimit, setTrendingLimit] = useState(20);
+  const [exploreQuery, setExploreQuery] = useState("");
+  const [exploreSort, setExploreSort] = useState<"stars" | "forks" | "updated">("stars");
   const [dislikingId, setDislikingId] = useState<string | null>(null);
 
   // Get available language list
@@ -97,24 +107,84 @@ export default function RecommendPage() {
       .catch(console.error);
   }, []);
 
+  // Get trending languages
+  useEffect(() => {
+    getTrendingLanguages()
+      .then((langs) => setTrendingLangs(langs))
+      .catch(console.error);
+  }, []);
+
   const fetchRecommendations = useCallback(async () => {
     setLoading(true);
     try {
-      const params: RecommendationParams = {
-        userId: user?.id,
-        limit: 20,
-        strategy,
-        language: selectedLanguage === "all" ? undefined : selectedLanguage,
-      };
-      const response = await getRecommendations(params);
-      setRepos(response.items);
-      setTotalCandidates(response.totalCandidates);
+      if (strategy === "trending") {
+        const trending = await getTrendingRepos(
+          selectedLanguage === "all" ? undefined : selectedLanguage,
+          "weekly",
+          trendingLimit
+        );
+        // Map trending repo to RecommendedRepository shape
+        const now = new Date().toISOString();
+        const mapped: RecommendedRepository[] = trending.items.map((item) => ({
+          id: item.id,
+          repoName: item.name,
+          orgName: item.owner,
+          primaryLanguage: item.language ?? undefined,
+          starCount: item.stars,
+          forkCount: item.forks,
+          bookmarkCount: 0,
+          subscriptionCount: 0,
+          viewCount: 0,
+          createdAt: now,
+          updatedAt: now,
+          score: 0,
+          recommendReason: "GitHub Trending",
+        }));
+        setRepos(mapped);
+        setTotalCandidates(trending.totalCount);
+      } else if (strategy === "explore") {
+        // Use GitHub Search API for exploring repos
+        const searchResults = await searchRepositories(
+          exploreQuery || "stars:>1",
+          selectedLanguage === "all" ? undefined : selectedLanguage,
+          exploreSort,
+          trendingLimit
+        );
+        const now = new Date().toISOString();
+        const mapped: RecommendedRepository[] = searchResults.items.map((item) => ({
+          id: item.id,
+          repoName: item.name,
+          orgName: item.owner,
+          primaryLanguage: item.language ?? undefined,
+          starCount: item.stars,
+          forkCount: item.forks,
+          bookmarkCount: 0,
+          subscriptionCount: 0,
+          viewCount: 0,
+          createdAt: now,
+          updatedAt: now,
+          score: 0,
+          recommendReason: "GitHub Search",
+        }));
+        setRepos(mapped);
+        setTotalCandidates(searchResults.totalCount);
+      } else {
+        const params: RecommendationParams = {
+          userId: user?.id,
+          limit: 20,
+          strategy,
+          language: selectedLanguage === "all" ? undefined : selectedLanguage,
+        };
+        const response = await getRecommendations(params);
+        setRepos(response.items);
+        setTotalCandidates(response.totalCandidates);
+      }
     } catch (error) {
       console.error("Failed to fetch recommendations:", error);
     } finally {
       setLoading(false);
     }
-  }, [user?.id, strategy, selectedLanguage]);
+  }, [user?.id, strategy, selectedLanguage, trendingLimit, exploreQuery, exploreSort]);
 
   useEffect(() => {
     fetchRecommendations();
@@ -178,7 +248,7 @@ export default function RecommendPage() {
 
   return (
     <AppLayout activeItem={activeItem} onItemClick={setActiveItem}>
-      <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
+      <div className="flex flex-1 flex-col gap-4 p-4 md:p-6 overflow-y-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight">{t("sidebar.recommend")}</h1>
@@ -196,11 +266,16 @@ export default function RecommendPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("recommend.allLanguages")}</SelectItem>
-                {languages.map((lang) => (
-                  <SelectItem key={lang.name} value={lang.name}>
-                    {lang.name} ({lang.count})
-                  </SelectItem>
-                ))}
+                {(strategy === "trending" || strategy === "explore")
+                  ? trendingLangs.map((lang) => (
+                      <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                    ))
+                  : languages.map((lang) => (
+                      <SelectItem key={lang.name} value={lang.name}>
+                        {lang.name} ({lang.count})
+                      </SelectItem>
+                    ))
+                }
               </SelectContent>
             </Select>
             <Button 
@@ -235,10 +310,42 @@ export default function RecommendPage() {
               <Compass className="h-4 w-4" />
               {t("recommend.strategies.explore")}
             </TabsTrigger>
+            <TabsTrigger value="trending" className="gap-2">
+              <TrendingUp className="h-4 w-4" />
+              {t("recommend.strategies.trending")}
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        {loading ? (
+	        {strategy === "explore" && (
+	          <div className="flex flex-col sm:flex-row gap-2">
+	            <div className="flex-1">
+	              <Input
+	                placeholder={t("recommend.explore.searchPlaceholder") || "Search repositories..."}
+	                value={exploreQuery}
+	                onChange={(e) => setExploreQuery(e.target.value)}
+	                onKeyDown={(e) => e.key === "Enter" && fetchRecommendations()}
+	                className="w-full"
+	              />
+	            </div>
+	            <Select value={exploreSort} onValueChange={(v) => setExploreSort(v as any)}>
+	              <SelectTrigger className="w-[140px]">
+	                <SelectValue />
+	              </SelectTrigger>
+	              <SelectContent>
+	                <SelectItem value="stars">Sort: Stars</SelectItem>
+	                <SelectItem value="forks">Sort: Forks</SelectItem>
+	                <SelectItem value="updated">Sort: Updated</SelectItem>
+	              </SelectContent>
+	            </Select>
+	            <Button onClick={fetchRecommendations} disabled={loading}>
+	              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+	              {t("recommend.explore.search") || "Search"}
+	            </Button>
+	          </div>
+	        )}
+
+	        {loading ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <RepoCardSkeleton key={i} />
@@ -251,6 +358,7 @@ export default function RecommendPage() {
             <p className="text-sm">{t("recommend.empty.description")}</p>
           </div>
         ) : (
+          <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {repos.map((repo) => (
               <Link 
@@ -354,7 +462,21 @@ export default function RecommendPage() {
               </Link>
             ))}
           </div>
-        )}
+          {(strategy === "trending" || strategy === "explore") && repos.length < totalCandidates && (
+            <div className="flex justify-center pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setTrendingLimit((prev) => Math.min(prev + 20, 100))}
+                disabled={loading}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : null}
+                {t("recommend.loadMore")}
+              </Button>
+            </div>
+          )}
+          </>)}
       </div>
     </AppLayout>
   );

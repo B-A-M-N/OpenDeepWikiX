@@ -43,13 +43,21 @@ public class RepositoryService(
             .AsNoTracking()
             .Where(r => r.GitUrl == normalizedUrl && !r.IsDeleted);
 
-        var exists = await repoQuery
-            .Join(context.RepositoryBranches, r => r.Id, b => b.RepositoryId, (r, b) => b)
-            .AnyAsync(b => b.BranchName == request.BranchName);
+        var existing = await repoQuery
+            .Join(context.RepositoryBranches, r => r.Id, b => b.RepositoryId, (r, b) => new { Repo = r, Branch = b })
+            .Where(x => x.Branch.BranchName == request.BranchName)
+            .Select(x => new { Repo = x.Repo, Status = x.Repo.Status })
+            .FirstOrDefaultAsync();
 
-        if (exists)
+        if (existing != null)
         {
-            throw new InvalidOperationException("A repository with the same branch already exists for this Git URL. Please do not submit duplicates.");
+            if (existing.Status == RepositoryStatus.Completed)
+            {
+                throw new InvalidOperationException("A repository with the same branch already exists for this Git URL. Please do not submit duplicates.");
+            }
+
+            // Allow re-submission: return existing repository if not completed
+            return existing.Repo;
         }
 
         // Get star and fork counts for public repositories

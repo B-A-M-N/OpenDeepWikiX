@@ -107,6 +107,121 @@ public static class RecommendationEndpoints
         .Produces<AvailableLanguagesResponse>(200)
         .Produces(500);
 
+        // Record user activity
+        group.MapPost("/activity", async (
+            [FromBody] RecordActivityRequest request,
+            [FromServices] RecommendationService recommendationService,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.UserId))
+                    return Results.BadRequest(new { error = "User ID cannot be empty" });
+                if (string.IsNullOrWhiteSpace(request.ActivityType))
+                    return Results.BadRequest(new { error = "Activity type cannot be empty" });
+
+                var success = await recommendationService.RecordActivityAsync(request, cancellationToken);
+                return Results.Ok(new RecordActivityResponse
+                {
+                    Success = success,
+                    ErrorMessage = success ? null : "Failed to record activity"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status500InternalServerError);
+            }
+        })
+        .WithName("RecordActivity")
+        .WithSummary("Record user activity")
+        .Produces<RecordActivityResponse>(200)
+        .Produces(400)
+        .Produces(500);
+
+        // Mark repository as not interested
+        group.MapPost("/dislike", async (
+            [FromBody] DislikeRequest request,
+            [FromServices] RecommendationService recommendationService,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.UserId))
+                    return Results.BadRequest(new { error = "User ID cannot be empty" });
+                if (string.IsNullOrWhiteSpace(request.RepositoryId))
+                    return Results.BadRequest(new { error = "Repository ID cannot be empty" });
+
+                var success = await recommendationService.MarkAsDislikedAsync(request, cancellationToken);
+                return Results.Ok(new DislikeResponse
+                {
+                    Success = success,
+                    ErrorMessage = success ? null : "Marking failed"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status500InternalServerError);
+            }
+        })
+        .WithName("MarkAsDisliked")
+        .WithSummary("Mark repository as not interested")
+        .Produces<DislikeResponse>(200)
+        .Produces(400)
+        .Produces(500);
+
+        // Remove "not interested" mark
+        group.MapDelete("/dislike/{repositoryId}", async (
+            string repositoryId,
+            [FromQuery] string userId,
+            [FromServices] RecommendationService recommendationService,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(userId))
+                    return Results.BadRequest(new { error = "User ID cannot be empty" });
+
+                var success = await recommendationService.RemoveDislikeAsync(userId, repositoryId, cancellationToken);
+                return success
+                    ? Results.Ok(new { success = true })
+                    : Results.Json(new { success = false, error = "Failed to remove mark" }, statusCode: StatusCodes.Status500InternalServerError);
+            }
+            catch (Exception ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status500InternalServerError);
+            }
+        })
+        .WithName("RemoveDislike")
+        .WithSummary("Remove not interested mark")
+        .Produces(200)
+        .Produces(400)
+        .Produces(500);
+
+        // Refresh user preference cache
+        group.MapPost("/refresh-preference/{userId}", async (
+            string userId,
+            [FromServices] RecommendationService recommendationService,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(userId))
+                    return Results.BadRequest(new { error = "User ID cannot be empty" });
+
+                await recommendationService.UpdateUserPreferenceCacheAsync(userId, cancellationToken);
+                return Results.Ok(new { success = true, message = "User preference cache has been refreshed" });
+            }
+            catch (Exception ex)
+            {
+                return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status500InternalServerError);
+            }
+        })
+        .WithName("RefreshUserPreference")
+        .WithSummary("Refresh user preference cache")
+        .Produces(200)
+        .Produces(400)
+        .Produces(500);
+
         return app;
     }
 }

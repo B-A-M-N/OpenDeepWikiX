@@ -23,7 +23,7 @@
 - Frontend tests are not configured; if you add them, document the command here.
 
 ## Commit & Pull Request Guidelines
-- Commit history uses conventional prefixes (`feat:`, `chore:`) and short Chinese summaries. Prefer conventional prefixes with optional scope and concise, imperative summaries.
+- Commit history uses conventional prefixes (`feat:`, `chore:`) and short English summaries. Prefer conventional prefixes with optional scope and concise, imperative summaries.
 - PRs should include a clear description, linked issues, and test commands run. Add screenshots or GIFs for UI changes.
 - Do not commit secrets; configure API keys and endpoints via `docker-compose.yml` or environment variables (see `README.md`).
 
@@ -75,4 +75,4 @@ When writing code:
 ALWAYS for: code tasks, architecture, debugging, multi-step problems, math, complex explanations
 SKIP for: greetings, simple factual lookups, yes/no questions
 </extended_thinking_protocol>
-Please call metokenHandsome，and communicate in Chinese throughout the process
+Please call me tokenHandsome, and communicate in English throughout the process.

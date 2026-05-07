@@ -68,7 +68,7 @@ public class ConfigPersistencePropertyTests
             null,
             "https://example.com/webhook",
             "https://api.example.com/callback",
-            "http://localhost:8080/hook"
+            "http://localhost:8085/hook"
         );
     }
     

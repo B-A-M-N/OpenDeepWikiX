@@ -494,11 +494,439 @@ public partial class McpRepositoryTools
                string.Equals(name, ".git", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Deep Research MCP tool — iterative multi-turn investigation.
+    /// Runs the research loop to completion and returns JSON result.
+    /// </summary>
+    [McpServerTool, Description("Perform deep research on a question about the repository. Multi-turn iterative investigation with evidence ledger. Use for complex questions requiring thorough analysis. Returns comprehensive answer with source references.")]
+    public static async Task<string> DeepResearch(
+        IContext context,
+        AgentFactory agentFactory,
+        McpServer mcpServer,
+        IOptions<RepositoryAnalyzerOptions> repoOptions,
+        [Description("Research question to investigate in the repository")] string query,
+        [Description("Maximum research turns (default: 3, max: 5)")] int maxTurns = 3,
+        CancellationToken cancellationToken = default)
+    {
+        var scopeError = ValidateAndResolveRepositoryScope(mcpServer, out var resolvedOwner, out var resolvedName);
+        if (scopeError != null)
+            return JsonSerializer.Serialize(new { error = true, message = scopeError });
+
+        if (string.IsNullOrWhiteSpace(query))
+            return JsonSerializer.Serialize(new { error = true, message = "Research query is required" });
+
+        if (maxTurns <= 0) maxTurns = 3;
+        if (maxTurns > 5) maxTurns = 5;
+
+        var repoPath = BuildRepositoryPath(repoOptions.Value, resolvedOwner!, resolvedName!);
+        var tools = new List<AITool>();
+        GitTool? gitTool = null;
+
+        if (Directory.Exists(repoPath))
+        {
+            try
+            {
+                gitTool = new GitTool(repoPath);
+                tools.AddRange(gitTool.GetTools());
+            }
+            catch { /* ignore */ }
+        }
+
+        // Build doc reader tool
+        var chatDocReaderTool = await ChatDocReaderTool.CreateAsync(
+            context, resolvedOwner!, resolvedName!, "tree", "en", cancellationToken);
+        tools.Add(chatDocReaderTool.GetTool());
+
+        // Step 1: Generate research plan
+        var planPrompt = $$$"""
+            Repository: {resolvedOwner}/{resolvedName}
+            Question: {query}
+
+            Generate a research plan with 3-5 specific subquestions. Return JSON: {{"plan": [{{"step": 1, "question": "...", "search_strategy": "grep|read|list"}}]}}
+            """;
+
+        var modelConfig = await ResolveMcpModelConfigAsync(context, cancellationToken);
+        if (modelConfig == null)
+            return JsonSerializer.Serialize(new { error = true, message = "No model configured for MCP" });
+
+        var requestOptions = new AiRequestOptions
+        {
+            ApiKey = modelConfig.ApiKey,
+            Endpoint = modelConfig.Endpoint,
+            RequestType = ParseRequestType(modelConfig.Provider)
+        };
+
+        var planAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions { MaxOutputTokens = 4000, ToolMode = ChatToolMode.None }
+        };
+
+        var (planAgent, _) = agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), planAgentOptions, requestOptions);
+
+        var planResult = new StringBuilder();
+        var planThread = await planAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in planAgent.RunStreamingAsync(
+            new List<ChatMessage>
+            {
+                new(ChatRole.System, "You are a research planning assistant. Generate a structured research plan as JSON."),
+                new(ChatRole.User, planPrompt)
+            }, planThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                planResult.Append(update.Text);
+        }
+
+        // Step 2: Execute research turns
+        var evidence = new List<string>();
+        var allFindings = new StringBuilder();
+
+        for (var turn = 0; turn < maxTurns; turn++)
+        {
+            var researchPrompt = $"""
+                Repository: {resolvedOwner}/{resolvedName}
+                Question: {query}
+
+                Research Plan:
+                {planResult}
+
+                Files Consulted So Far:
+                {(evidence.Count > 0 ? string.Join("\n", evidence.Select(e => $"- {e}")) : "(none yet)")}
+
+                Investigate the next aspect. Use Grep, ReadFile, and ReadDoc tools. Report findings with file:line references.
+                """;
+
+            var researchSystemPrompt = $"""
+                <system>
+                <identity>Deep research assistant for {resolvedOwner}/{resolvedName}. Conduct thorough analysis with evidence tracking.</identity>
+                <approach>Use Grep to find patterns, ReadFile to examine code, ReadDoc for documentation. Track all evidence.</approach>
+                <output>Provide findings with specific file:line references. Identify gaps.</output>
+                </system>
+                """;
+
+            var researchAgentOptions = new ChatClientAgentOptions
+            {
+                ChatOptions = new ChatOptions
+                {
+                    Tools = tools.ToArray(),
+                    ToolMode = ChatToolMode.Auto,
+                    Instructions = researchSystemPrompt,
+                    MaxOutputTokens = 12000
+                }
+            };
+
+            var (researchAgent, _) = agentFactory.CreateChatClientWithTools(
+                modelConfig.ModelId, tools.ToArray(), researchAgentOptions, requestOptions);
+
+            var turnResult = new StringBuilder();
+            var researchThread = await researchAgent.CreateSessionAsync(cancellationToken);
+            await foreach (var update in researchAgent.RunStreamingAsync(
+                new List<ChatMessage> { new(ChatRole.User, researchPrompt) },
+                researchThread, cancellationToken: cancellationToken))
+            {
+                if (!string.IsNullOrEmpty(update.Text))
+                    turnResult.Append(update.Text);
+            }
+
+            allFindings.AppendLine(turnResult.ToString());
+
+            if (gitTool != null)
+            {
+                evidence.AddRange(gitTool.GetReadFiles());
+                gitTool.ClearReadFiles();
+            }
+        }
+
+        // Step 3: Synthesize
+        var synthPrompt = $"""
+            Repository: {resolvedOwner}/{resolvedName}
+            Question: {query}
+
+            Files Consulted:
+            {string.Join("\n", evidence.Distinct().Select(e => $"- {e}"))}
+
+            Research Findings:
+            {allFindings}
+
+            Synthesize a comprehensive answer with: 1) Executive summary 2) Detailed explanation with file:line refs 3) Recommended next steps
+            """;
+
+        var synthAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions { MaxOutputTokens = 12000, ToolMode = ChatToolMode.None }
+        };
+
+        var (synthAgent, _) = agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), synthAgentOptions, requestOptions);
+
+        var synthResult = new StringBuilder();
+        var synthThread = await synthAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in synthAgent.RunStreamingAsync(
+            new List<ChatMessage>
+            {
+                new(ChatRole.System, "Synthesize all research findings into a comprehensive answer with source references."),
+                new(ChatRole.User, synthPrompt)
+            }, synthThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                synthResult.Append(update.Text);
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            repository = $"{resolvedOwner}/{resolvedName}",
+            query,
+            plan = planResult.ToString(),
+            answer = synthResult.ToString(),
+            sources = evidence.Distinct().ToList(),
+            turns = maxTurns
+        });
+    }
+
+    /// <summary>
+    /// Codebase Map MCP tool — structural/graph view generation.
+    /// </summary>
+    [McpServerTool, Description("Generate a codebase map showing structure, data flow, and dependencies for a given area of the repository. Returns outline + Mermaid diagram + source links.")]
+    public static async Task<string> GetCodeMap(
+        IContext context,
+        AgentFactory agentFactory,
+        McpServer mcpServer,
+        IOptions<RepositoryAnalyzerOptions> repoOptions,
+        [Description("What to map (e.g., 'authentication flow', 'CLI command handling', 'data layer')")] string query,
+        [Description("Maximum graph depth (default: 3)")] int maxDepth = 3,
+        CancellationToken cancellationToken = default)
+    {
+        var scopeError = ValidateAndResolveRepositoryScope(mcpServer, out var resolvedOwner, out var resolvedName);
+        if (scopeError != null)
+            return JsonSerializer.Serialize(new { error = true, message = scopeError });
+
+        if (string.IsNullOrWhiteSpace(query))
+            return JsonSerializer.Serialize(new { error = true, message = "Map query is required" });
+
+        if (maxDepth <= 0) maxDepth = 3;
+        if (maxDepth > 5) maxDepth = 5;
+
+        var repoPath = BuildRepositoryPath(repoOptions.Value, resolvedOwner!, resolvedName!);
+        if (!Directory.Exists(repoPath))
+            return JsonSerializer.Serialize(new { error = true, message = "Repository workspace not found" });
+
+        // Step 1: Identify seed files via LLM
+        var modelConfig = await ResolveMcpModelConfigAsync(context, cancellationToken);
+        if (modelConfig == null)
+            return JsonSerializer.Serialize(new { error = true, message = "No model configured for MCP" });
+
+        var requestOptions = new AiRequestOptions
+        {
+            ApiKey = modelConfig.ApiKey,
+            Endpoint = modelConfig.Endpoint,
+            RequestType = ParseRequestType(modelConfig.Provider)
+        };
+
+        var seedPrompt = $$$"""
+            Repository: {resolvedOwner}/{resolvedName}
+            Question: {query}
+
+            Identify key files and directories relevant to this question. Return JSON: {{"seeds": ["path/to/file.ts", "src/module/"]}}
+            """;
+
+        var seedAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions { MaxOutputTokens = 2000, ToolMode = ChatToolMode.None }
+        };
+
+        var (seedAgent, _) = agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), seedAgentOptions, requestOptions);
+
+        var seedResult = new StringBuilder();
+        var seedThread = await seedAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in seedAgent.RunStreamingAsync(
+            new List<ChatMessage>
+            {
+                new(ChatRole.System, "Identify key files and directories. Return JSON with 'seeds' array."),
+                new(ChatRole.User, seedPrompt)
+            }, seedThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                seedResult.Append(update.Text);
+        }
+
+        // Step 2: Expand graph from seeds
+        var visitedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var edges = new List<CodeMapEdge>();
+        var sections = new List<CodeMapSection>();
+
+        var gitTool = new GitTool(repoPath);
+
+        // Grep for key terms from the query
+        var queryTerms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w.Length > 3)
+            .Take(5)
+            .ToList();
+
+        foreach (var term in queryTerms)
+        {
+            var results = await gitTool.GrepAsync(term, null, false, 0, 15, cancellationToken);
+            foreach (var r in results.Take(10))
+                visitedFiles.Add(r.FilePath);
+        }
+
+        // Build sections by directory grouping
+        var fileGroups = visitedFiles
+            .GroupBy(f => GetMapTopLevelDir(f))
+            .OrderBy(g => g.Key)
+            .ToList();
+
+        foreach (var group in fileGroups)
+        {
+            sections.Add(new CodeMapSection
+            {
+                Name = group.Key,
+                Files = group.Select(f => new CodeMapFileEntry { Path = f }).ToList()
+            });
+        }
+
+        // Build edges from imports
+        foreach (var file in visitedFiles.Take(20))
+        {
+            var deps = await GetMapFileImports(repoPath, file, cancellationToken);
+            foreach (var dep in deps.Where(d => visitedFiles.Contains(d)))
+            {
+                edges.Add(new CodeMapEdge { From = file, To = dep, Type = "imports" });
+            }
+        }
+
+        // Step 3: Generate Mermaid
+        var mermaid = GenerateMapMermaid(sections, edges);
+
+        // Step 4: Generate description
+        var descPrompt = $"""
+            Repository: {resolvedOwner}/{resolvedName}
+            Question: {query}
+
+            Discovered sections:
+            {string.Join("\n", sections.Select(s => $"- {s.Name}: {string.Join(", ", s.Files.Take(5).Select(f => f.Path))}"))}
+
+            Key relationships:
+            {string.Join("\n", edges.Take(15).Select(e => $"- {e.From} --> {e.To}"))}
+
+            Describe this codebase structure concisely with bullet points.
+            """;
+
+        var descAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions { MaxOutputTokens = 4000, ToolMode = ChatToolMode.None }
+        };
+
+        var (descAgent, _) = agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), descAgentOptions, requestOptions);
+
+        var descResult = new StringBuilder();
+        var descThread = await descAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in descAgent.RunStreamingAsync(
+            new List<ChatMessage>
+            {
+                new(ChatRole.System, "Describe the codebase structure concisely."),
+                new(ChatRole.User, descPrompt)
+            }, descThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                descResult.Append(update.Text);
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            repository = $"{resolvedOwner}/{resolvedName}",
+            query,
+            title = query,
+            sections = sections.Select(s => new { name = s.Name, files = s.Files.Select(f => new { f.Path }) }).ToList(),
+            mermaid,
+            description = descResult.ToString(),
+            sources = visitedFiles.Select(f => new { path = f }).ToList()
+        });
+    }
+
+    // --- CodeMap MCP helpers ---
+
+    private static string GenerateMapMermaid(List<CodeMapSection> sections, List<CodeMapEdge> edges)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("flowchart TD");
+        var nodeIds = new Dictionary<string, string>();
+        var nodeId = 0;
+        foreach (var section in sections)
+        {
+            var id = $"N{nodeId++}";
+            nodeIds[section.Name] = id;
+            sb.AppendLine($"    {id}[{section.Name}<br/>{section.Files.Count} files]");
+        }
+        foreach (var edge in edges.Take(30))
+        {
+            var fromDir = GetMapTopLevelDir(edge.From);
+            var toDir = GetMapTopLevelDir(edge.To);
+            if (fromDir != toDir && nodeIds.TryGetValue(fromDir, out var fromId) && nodeIds.TryGetValue(toDir, out var toId))
+                sb.AppendLine($"    {fromId} --> {toId}");
+        }
+        return sb.ToString();
+    }
+
+    private static string GetMapTopLevelDir(string filePath)
+    {
+        if (string.IsNullOrEmpty(filePath)) return "(root)";
+        var parts = filePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[0] : "(root)";
+    }
+
+    private static async Task<List<string>> GetMapFileImports(string repoPath, string filePath, CancellationToken ct)
+    {
+        var imports = new List<string>();
+        var fullPath = Path.Combine(repoPath, filePath);
+        if (!File.Exists(fullPath)) return imports;
+        try
+        {
+            var content = await File.ReadAllTextAsync(fullPath, ct);
+            var ext = Path.GetExtension(filePath).ToLowerInvariant();
+            foreach (var line in content.Split('\n').Take(50))
+            {
+                var trimmed = line.Trim();
+                if (ext == ".cs" && trimmed.StartsWith("using ") && trimmed.Contains(';'))
+                    imports.Add(trimmed.Substring(6).Trim().Replace(";", "").Replace("static ", "").Trim());
+                else if ((ext == ".ts" || ext == ".tsx" || ext == ".js" || ext == ".jsx") &&
+                         (trimmed.StartsWith("import ") || trimmed.Contains("require(")))
+                {
+                    var match = System.Text.RegularExpressions.Regex.Match(trimmed, @"(?:from\s+['""]([^'""]+)['""]|require\(['""]([^'""]+)['""])");
+                    if (match.Success) imports.Add(match.Groups[1].Value ?? match.Groups[2].Value);
+                }
+                else if (ext == ".py" && (trimmed.StartsWith("import ") || trimmed.StartsWith("from ")))
+                    imports.Add(trimmed);
+            }
+        }
+        catch { }
+        return imports;
+    }
+
     private sealed class DocSearchMatch
     {
         public string Title { get; init; } = string.Empty;
         public string Path { get; init; } = string.Empty;
         public int MatchLine { get; init; }
         public string Snippet { get; init; } = string.Empty;
+    }
+
+    private sealed class CodeMapSection
+    {
+        public string Name { get; set; } = "";
+        public List<CodeMapFileEntry> Files { get; set; } = new();
+    }
+
+    private sealed class CodeMapFileEntry
+    {
+        public string Path { get; set; } = "";
+    }
+
+    private sealed class CodeMapEdge
+    {
+        public string From { get; set; } = "";
+        public string To { get; set; } = "";
+        public string Type { get; set; } = "imports";
     }
 }

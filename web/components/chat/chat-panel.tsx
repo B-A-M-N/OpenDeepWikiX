@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
-import { Send, Loader2, X, ImagePlus, Trash2, RefreshCw, GripVertical, Share2, Copy, Check, Search } from "lucide-react"
+import { Send, Loader2, X, ImagePlus, Trash2, RefreshCw, GripVertical, Share2, Copy, Check, Search, Map, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -99,7 +99,7 @@ export function ChatPanel({
   const [shareCopied, setShareCopied] = React.useState(false)
   // Quoted selected text (with title)
   const [quotedText, setQuotedText] = React.useState<{ title?: string; text: string } | null>(null)
-  const [deepResearch, setDeepResearch] = React.useState(false)
+  const [chatMode, setChatMode] = React.useState<string>("fast")
   const [lastRequest, setLastRequest] = React.useState<{
     input: string
     images: string[]
@@ -507,7 +507,7 @@ export function ChatPanel({
             userLanguage: locale,
           },
           appId,
-          deepResearch: deepResearch || undefined,
+          mode: chatMode,
         },
         {
           signal: abortControllerRef.current.signal,
@@ -597,6 +597,46 @@ export function ChatPanel({
               role: "tool",
               content: toolResult.result,
               toolResult,
+            })
+            break
+
+          case "research_plan":
+            // Research plan generated — store as metadata on the assistant message
+            updateMessage(assistantMessageId, {
+              content: assistantContent,
+              contentBlocks: [...contentBlocks],
+              toolCalls: currentToolCalls.length > 0 ? currentToolCalls : undefined,
+            })
+            break
+
+          case "research_finding":
+            // Research finding — append as content block
+            contentBlocks.push({ type: "research_finding", content: JSON.stringify(event.data) })
+            updateMessage(assistantMessageId, {
+              content: assistantContent,
+              contentBlocks: [...contentBlocks],
+              toolCalls: currentToolCalls.length > 0 ? currentToolCalls : undefined,
+            })
+            break
+
+          case "research_complete":
+            // Research complete — finalize with source list
+            contentBlocks.push({ type: "research_complete", content: JSON.stringify(event.data) })
+            updateMessage(assistantMessageId, {
+              content: assistantContent,
+              contentBlocks: [...contentBlocks],
+              toolCalls: currentToolCalls.length > 0 ? currentToolCalls : undefined,
+            })
+            setLastRequest(null)
+            break
+
+          case "codemap":
+            // Codebase map result
+            contentBlocks.push({ type: "codemap", content: JSON.stringify(event.data) })
+            updateMessage(assistantMessageId, {
+              content: assistantContent,
+              contentBlocks: [...contentBlocks],
+              toolCalls: currentToolCalls.length > 0 ? currentToolCalls : undefined,
             })
             break
 
@@ -876,23 +916,46 @@ export function ChatPanel({
                 )}
               </div>
 
-              {/* Right: Deep Research + Model selector + Send button */}
+              {/* Right: Mode selector + Model selector + Send button */}
               <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant={deepResearch ? "default" : "outline"}
-                  size="sm"
-                  className={cn(
-                    "h-6 px-2 text-xs gap-1",
-                    deepResearch && "bg-primary/90"
-                  )}
-                  onClick={() => setDeepResearch(prev => !prev)}
-                  disabled={isLoading}
-                  title={t("panel.deepResearch") || "Deep Research"}
-                >
-                  <Search className="h-3 w-3" />
-                  <span className="hidden sm:inline">{t("panel.deepResearch") || "Deep Research"}</span>
-                </Button>
+                <div className="flex items-center border rounded-md overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setChatMode("fast")}
+                    disabled={isLoading}
+                    className={cn(
+                      "h-6 px-1.5 flex items-center justify-center transition-colors",
+                      chatMode === "fast" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                    )}
+                    title="Fast Answer"
+                  >
+                    <Zap className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChatMode("research")}
+                    disabled={isLoading}
+                    className={cn(
+                      "h-6 px-1.5 flex items-center justify-center transition-colors border-l",
+                      chatMode === "research" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                    )}
+                    title="Deep Research"
+                  >
+                    <Search className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChatMode("map")}
+                    disabled={isLoading}
+                    className={cn(
+                      "h-6 px-1.5 flex items-center justify-center transition-colors border-l",
+                      chatMode === "map" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                    )}
+                    title="Codebase Map"
+                  >
+                    <Map className="h-3 w-3" />
+                  </button>
+                </div>
                 <ModelSelector
                   models={models}
                   selectedModelId={selectedModelId}

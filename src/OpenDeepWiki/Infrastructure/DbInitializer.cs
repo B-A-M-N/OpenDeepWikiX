@@ -32,7 +32,7 @@ public static class DbInitializer
         await InitializeAdminUserAsync(context);
 
         // Initialize OAuth providers
-        await InitializeOAuthProvidersAsync(context);
+        await InitializeOAuthProvidersAsync(context, configuration);
 
         // Schema migrations for existing databases
         if (context is DbContext migrationCtx)
@@ -126,8 +126,10 @@ public static class DbInitializer
         await context.SaveChangesAsync();
     }
 
-    private static async Task InitializeOAuthProvidersAsync(IContext context)
+    private static async Task InitializeOAuthProvidersAsync(IContext context, IConfiguration configuration)
     {
+        var baseUrl = configuration["BASE_URL"]?.TrimEnd('/') ?? "http://localhost:8085";
+
         var providers = new[]
         {
             new OAuthProvider
@@ -138,12 +140,12 @@ public static class DbInitializer
                 AuthorizationUrl = "https://github.com/login/oauth/authorize",
                 TokenUrl = "https://github.com/login/oauth/access_token",
                 UserInfoUrl = "https://api.github.com/user",
-                ClientId = "YOUR_GITHUB_CLIENT_ID",
-                ClientSecret = "YOUR_GITHUB_CLIENT_SECRET",
-                RedirectUri = "http://localhost:8080/api/oauth/github/callback",
+                ClientId = configuration["GITHUB_CLIENT_ID"] ?? "YOUR_GITHUB_CLIENT_ID",
+                ClientSecret = configuration["GITHUB_CLIENT_SECRET"] ?? "YOUR_GITHUB_CLIENT_SECRET",
+                RedirectUri = $"{baseUrl}/api/oauth/github/callback",
                 Scope = "user:email",
                 UserInfoMapping = "{\"id\":\"id\",\"name\":\"login\",\"email\":\"email\",\"avatar\":\"avatar_url\"}",
-                IsActive = false,
+                IsActive = !string.IsNullOrEmpty(configuration["GITHUB_CLIENT_ID"]),
                 CreatedAt = DateTime.UtcNow
             },
             new OAuthProvider
@@ -154,22 +156,34 @@ public static class DbInitializer
                 AuthorizationUrl = "https://gitee.com/oauth/authorize",
                 TokenUrl = "https://gitee.com/oauth/token",
                 UserInfoUrl = "https://gitee.com/api/v5/user",
-                ClientId = "YOUR_GITEE_CLIENT_ID",
-                ClientSecret = "YOUR_GITEE_CLIENT_SECRET",
-                RedirectUri = "http://localhost:8080/api/oauth/gitee/callback",
+                ClientId = configuration["GITEE_CLIENT_ID"] ?? "YOUR_GITEE_CLIENT_ID",
+                ClientSecret = configuration["GITEE_CLIENT_SECRET"] ?? "YOUR_GITEE_CLIENT_SECRET",
+                RedirectUri = $"{baseUrl}/api/oauth/gitee/callback",
                 Scope = "user_info emails",
                 UserInfoMapping = "{\"id\":\"id\",\"name\":\"name\",\"email\":\"email\",\"avatar\":\"avatar_url\"}",
-                IsActive = false,
+                IsActive = !string.IsNullOrEmpty(configuration["GITEE_CLIENT_ID"]),
                 CreatedAt = DateTime.UtcNow
             }
         };
 
         foreach (var provider in providers)
         {
-            var exists = await context.OAuthProviders.AnyAsync(p => p.Name == provider.Name && !p.IsDeleted);
-            if (!exists)
+            var existing = await context.OAuthProviders.FirstOrDefaultAsync(p => p.Name == provider.Name && !p.IsDeleted);
+            if (existing == null)
             {
                 context.OAuthProviders.Add(provider);
+            }
+            else
+            {
+                // Update existing provider with latest config values if env vars are set
+                if (!string.IsNullOrEmpty(configuration["GITHUB_CLIENT_ID"]) || !string.IsNullOrEmpty(configuration["GITEE_CLIENT_ID"]))
+                {
+                    existing.ClientId = provider.ClientId;
+                    existing.ClientSecret = provider.ClientSecret;
+                    existing.RedirectUri = provider.RedirectUri;
+                    existing.IsActive = provider.IsActive;
+                    existing.UpdatedAt = DateTime.UtcNow;
+                }
             }
         }
 

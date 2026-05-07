@@ -337,3 +337,36 @@ export async function fetchMindMap(
 
   return (await response.json()) as MindMapResponse;
 }
+
+/**
+ * Delete a repository by owner and repo name.
+ * Looks up the repo ID first, then calls the delete endpoint.
+ */
+export async function deleteRepository(
+  owner: string,
+  repo: string
+): Promise<{ success: boolean; message?: string }> {
+  // First, find the repo ID by searching with keyword "owner/repo"
+  const listResponse = await fetchRepositoryList({
+    keyword: `${owner}/${repo}`,
+    pageSize: 1,
+  });
+
+  if (!listResponse.items || listResponse.items.length === 0) {
+    return { success: false, message: "Repository not found" };
+  }
+
+  const repoId = listResponse.items[0].id;
+
+  // Call the admin delete endpoint using apiClient (handles auth automatically)
+  const url = `/api/v1/admin/repositories/${encodeURIComponent(repoId)}`;
+  try {
+    const response = await api.delete(url);
+    return { success: true, message: "Deleted successfully" };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error?.message || "Failed to delete repository",
+    };
+  }
+}

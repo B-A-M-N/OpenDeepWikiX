@@ -157,7 +157,7 @@ describe('ImageUpload Property Tests', () => {
       )
     })
 
-    it('should be correctly extractedBase64Image'sMIMEType', () => {
+    it("should be correctly extractedBase64Image'sMIMEType", () => {
       fc.assert(
         fc.property(
           fc.constantFrom(...supportedMimeTypes),

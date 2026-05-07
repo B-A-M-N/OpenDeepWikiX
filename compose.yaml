@@ -5,10 +5,10 @@
       context: .
       dockerfile: src/OpenDeepWiki/Dockerfile
     ports:
-      - "8080:8080"
+      - "8085:8085"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8085/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -18,7 +18,7 @@
       - ASPNETCORE_ENVIRONMENT=Production
 
       # Service Listening Address
-      - URLS=http://+:8080
+      - URLS=http://+:8085
 
       # Database Configuration (Supported: sqlite, postgresql)
       - Database__Type=sqlite
@@ -74,4 +74,4 @@
         condition: service_healthy
     environment:
       - NODE_ENV=production
-      - API_PROXY_URL=http://opendeepwiki:8080
+      - API_PROXY_URL=http://opendeepwiki:8085

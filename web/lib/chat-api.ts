@@ -119,13 +119,16 @@ export interface ChatRequest {
   modelId: string
   context: DocContext
   appId?: string
+  /** @deprecated Use mode instead */
   deepResearch?: boolean
+  /** Answer mode: "fast" | "research" | "map" | "auto". Default: "fast". */
+  mode?: string
 }
 
 /**
  * SSE event types
  */
-export type SSEEventType = 'content' | 'thinking' | 'tool_call' | 'tool_result' | 'done' | 'error'
+export type SSEEventType = 'content' | 'thinking' | 'tool_call' | 'tool_result' | 'done' | 'error' | 'research_plan' | 'research_finding' | 'research_complete' | 'codemap'
 
 /**
  * Thinking event data

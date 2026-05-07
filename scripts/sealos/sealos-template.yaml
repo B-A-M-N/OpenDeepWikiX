@@ -174,7 +174,7 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
             - name: URLS
-              value: http://+:8080
+              value: http://+:8085
             
             # Database Configuration
             - name: DB_TYPE
@@ -231,13 +231,13 @@ spec:
               cpu: 1000m
               memory: 2048Mi
           ports:
-            - containerPort: 8080
+            - containerPort: 8085
               name: ${{ defaults.api_port_name }}
           imagePullPolicy: Always
           livenessProbe:
             httpGet:
               path: /health
-              port: 8080
+              port: 8085
             initialDelaySeconds: 30
             periodSeconds: 30
             timeoutSeconds: 10
@@ -245,7 +245,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /health
-              port: 8080
+              port: 8085
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 5
@@ -276,8 +276,8 @@ metadata:
     cloud.sealos.io/app-deploy-manager: ${{ defaults.app_name }}
 spec:
   ports:
-  - port: 8080
-    targetPort: 8080
+  - port: 8085
+    targetPort: 8085
     name: ${{ defaults.api_port_name }}
     protocol: TCP
   selector:
@@ -314,7 +314,7 @@ spec:
               service:
                 name: ${{ defaults.app_name }}
                 port:
-                  number: 8080
+                  number: 8085
   tls:
     - hosts:
         - ${{ defaults.app_host }}.${{ SEALOS_CLOUD_DOMAIN }}
@@ -373,7 +373,7 @@ spec:
             - name: NODE_ENV
               value: production
             - name: API_PROXY_URL
-              value: http://${{ defaults.app_name }}:8080
+              value: http://${{ defaults.app_name }}:8085
           resources:
             requests:
               cpu: 50m

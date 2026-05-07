@@ -8,7 +8,8 @@
     "default": "For You",
     "popular": "Trending",
     "personalized": "Personalized",
-    "explore": "Explore"
+    "explore": "Explore",
+    "trending": "Trending"
   },
   "reasons": {
     "popular": "Popular project",
@@ -28,5 +29,10 @@
   },
   "score": {
     "label": "Recommendation Score"
+  },
+  "loadMore": "Load More",
+  "explore": {
+    "searchPlaceholder": "Search repositories by name, language, topic...",
+    "search": "Search"
   }
 }

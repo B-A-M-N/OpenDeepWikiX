@@ -28,7 +28,12 @@
       "Bash(docker compose:*)",
       "Bash(git *)",
       "Bash(npx tsc *)",
-      "Bash(awk -F: '{print $1}')"
+      "Bash(awk -F: '{print $1}')",
+      "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+      "mcp__plugin_context-mode_context-mode__ctx_execute_file",
+      "Bash(npm run *)",
+      "mcp__plugin_context-mode_context-mode__ctx_execute",
+      "Bash(fuser 3001/tcp)"
     ],
     "deny": [],
     "ask": []

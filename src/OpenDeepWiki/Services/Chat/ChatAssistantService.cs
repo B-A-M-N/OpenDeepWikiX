@@ -131,6 +131,14 @@ public class ChatRequest
     public string ModelId { get; set; } = string.Empty;
     public DocContextDto Context { get; set; } = new();
     public string? AppId { get; set; }
+    /// <summary>
+    /// Answer mode: "fast" | "research" | "map" | "auto". Default: "fast".
+    /// </summary>
+    public string? Mode { get; set; }
+    /// <summary>
+    /// Backward compatibility: when true, uses research mode. Prefer using Mode instead.
+    /// </summary>
+    public bool? DeepResearch { get; set; }
 }
 
 /// <summary>
@@ -144,6 +152,12 @@ public static class SSEEventType
     public const string ToolResult = "tool_result";
     public const string Done = "done";
     public const string Error = "error";
+    // Deep Research events
+    public const string ResearchPlan = "research_plan";
+    public const string ResearchFinding = "research_finding";
+    public const string ResearchComplete = "research_complete";
+    // Codebase Map events
+    public const string CodeMap = "codemap";
 }
 
 /// <summary>
@@ -354,21 +368,30 @@ public class ChatAssistantService : IChatAssistantService
             };
             yield break;
         }
-        // Build tools
-        var tools = new List<AITool>();
 
-        // Calculate repository path from Owner/Repo
+        // Determine answer mode
+        var mode = request.Mode;
+        // Backward compatibility: deepResearch=true maps to "research" mode
+        if (mode == null && request.DeepResearch == true)
+            mode = "research";
+        mode ??= "fast";
+        if (mode == "auto")
+        {
+            var lastUserMsg = GetLastUserMessage(request);
+            mode = QuestionClassifier.Classify(lastUserMsg);
+            _logger.LogInformation("Auto-classified question as mode: {Mode}", mode);
+        }
+
+        // Build common tools and context
+        var tools = new List<AITool>();
         var repositoryPath = GetRepositoryPath(request.Context.Owner, request.Context.Repo);
 
-        // Initialize GitTool with calculated repository path
         GitTool? gitTool = null;
         if (Directory.Exists(repositoryPath))
         {
             try
             {
-                // Checkout to the specified branch before initializing GitTool
                 CheckoutBranch(repositoryPath, request.Context.Branch);
-
                 gitTool = new GitTool(repositoryPath);
                 tools.AddRange(gitTool.GetTools());
                 _logger.LogInformation("GitTool initialized for {Owner}/{Repo}@{Branch} with path {RepoPath}",
@@ -385,7 +408,6 @@ public class ChatAssistantService : IChatAssistantService
             _logger.LogWarning("Repository path does not exist: {RepoPath}", repositoryPath);
         }
 
-        // Add ChatDocReaderTool with dynamic catalog
         var chatDocReaderTool = await ChatDocReaderTool.CreateAsync(
             _context,
             request.Context.Owner,
@@ -411,6 +433,83 @@ public class ChatAssistantService : IChatAssistantService
             tools.AddRange(skillTools);
         }
 
+
+        // Build common request context for all modes
+        var commonContext = new AgentRunContext
+        {
+            Request = request,
+            Config = config,
+            ModelConfig = modelConfig,
+            Tools = tools,
+            GitTool = gitTool,
+            RepositoryPath = repositoryPath,
+            SessionId = sessionId
+        };
+
+        // Route to the appropriate engine
+        await foreach (var evt in RunModeAsync(mode, commonContext, cancellationToken))
+        {
+            yield return evt;
+        }
+    }
+
+    private async IAsyncEnumerable<SSEEvent> RunModeAsync(
+        string mode,
+        AgentRunContext common,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        switch (mode)
+        {
+            case "research":
+                await foreach (var evt in RunResearchAsync(common, cancellationToken))
+                    yield return evt;
+                break;
+
+            case "map":
+                await foreach (var evt in RunMapAsync(common, cancellationToken))
+                    yield return evt;
+                break;
+
+            default: // "fast" — existing behavior
+                await foreach (var evt in RunFastAsync(common, cancellationToken))
+                    yield return evt;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Shared context for all answer modes.
+    /// </summary>
+    private class AgentRunContext
+    {
+        public required ChatRequest Request { get; init; }
+        public required ChatAssistantConfigDto Config { get; init; }
+        public required ModelConfig ModelConfig { get; init; }
+        public required List<AITool> Tools { get; init; }
+        public GitTool? GitTool { get; init; }
+        public required string RepositoryPath { get; init; }
+        public required Guid SessionId { get; init; }
+    }
+
+    private static string GetLastUserMessage(ChatRequest request)
+    {
+        var lastUser = request.Messages.LastOrDefault(m =>
+            string.Equals(m.Role, "user", StringComparison.OrdinalIgnoreCase));
+        return lastUser?.Content ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Fast Ask — existing single-pass RAG behavior.
+    /// </summary>
+    private async IAsyncEnumerable<SSEEvent> RunFastAsync(
+        AgentRunContext common,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var request = common.Request;
+        var config = common.Config;
+        var modelConfig = common.ModelConfig;
+        var tools = common.Tools;
+        var gitTool = common.GitTool;
 
         // Build system prompt
         var systemPrompt = BuildSystemPrompt(request.Context, gitTool != null);
@@ -440,22 +539,16 @@ public class ChatAssistantService : IChatAssistantService
             agentOptions,
             requestOptions);
 
-
-        // Build chat messages with system prompt
-        var chatMessages = new List<ChatMessage>( );
+        var chatMessages = new List<ChatMessage>();
         chatMessages.AddRange(BuildChatMessages(request.Messages));
 
-        // Stream response
         var inputTokens = 0;
         var outputTokens = 0;
-
-        // Track tool calls with a stack to handle nested calls
         var currentBlockIndex = -1;
         var currentBlockType = "";
         var currentToolId = "";
         var currentToolName = "";
         var toolInputJson = new System.Text.StringBuilder();
-
         var openAiToolCalls = new Dictionary<int, (string Id, string Name, System.Text.StringBuilder Args)>();
 
         var thread = await agent.CreateSessionAsync(cancellationToken);
@@ -471,22 +564,17 @@ public class ChatAssistantService : IChatAssistantService
                     Data = update.Text
                 };
             }
-            
-            // handle tool results
+
             if (update.RawRepresentation is OpenAI.Chat.StreamingChatCompletionUpdate chatCompletionUpdate &&
                 chatCompletionUpdate.ToolCallUpdates.Count > 0)
             {
                 foreach (var toolCall in chatCompletionUpdate.ToolCallUpdates)
                 {
                     var index = toolCall.Index;
-
-                    // if this is the start of a tool call, initialize tracking
                     if (!string.IsNullOrEmpty(toolCall.FunctionName))
                     {
                         var toolId = toolCall.ToolCallId ?? Guid.NewGuid().ToString();
                         openAiToolCalls[index] = (toolId, toolCall.FunctionName, new System.Text.StringBuilder());
-
-                       // send initial tool call event with empty arguments
                         yield return new SSEEvent
                         {
                             Type = SSEEventType.ToolCall,
@@ -498,9 +586,7 @@ public class ChatAssistantService : IChatAssistantService
                             }
                         };
                     }
-
                     var str = Encoding.UTF8.GetString(toolCall.FunctionArgumentsUpdate);
-                    // concatenate argument updates for this tool call
                     if (!string.IsNullOrEmpty(str) && openAiToolCalls.ContainsKey(index))
                     {
                         openAiToolCalls[index].Args.Append(str);
@@ -508,40 +594,25 @@ public class ChatAssistantService : IChatAssistantService
                 }
             }
 
-            // handle tool call completions for OpenAI streaming format (based on finish reason)
             if (update.RawRepresentation is OpenAI.Chat.StreamingChatCompletionUpdate finishUpdate)
             {
                 var finishReason = finishUpdate.FinishReason;
                 if (finishReason == OpenAI.Chat.ChatFinishReason.ToolCalls)
                 {
-                    // send tool call events for all completed tool calls
                     foreach (var kvp in openAiToolCalls)
                     {
                         var (id, name, args) = kvp.Value;
                         var argsStr = args.ToString();
                         Dictionary<string, object>? arguments = null;
-
                         if (!string.IsNullOrEmpty(argsStr))
                         {
-                            try
-                            {
-                                arguments = JsonSerializer.Deserialize<Dictionary<string, object>>(argsStr);
-                            }
-                            catch
-                            {
-                                // failed to parse arguments, keep as null
-                            }
+                            try { arguments = JsonSerializer.Deserialize<Dictionary<string, object>>(argsStr); }
+                            catch { /* ignore */ }
                         }
-
                         yield return new SSEEvent
                         {
                             Type = SSEEventType.ToolCall,
-                            Data = new ToolCallDto
-                            {
-                                Id = id,
-                                Name = name,
-                                Arguments = arguments
-                            }
+                            Data = new ToolCallDto { Id = id, Name = name, Arguments = arguments }
                         };
                     }
                     openAiToolCalls.Clear();
@@ -550,10 +621,7 @@ public class ChatAssistantService : IChatAssistantService
 
             if (update.RawRepresentation is ChatResponseUpdate chatResponseUpdate)
             {
-                if (chatResponseUpdate.RawRepresentation is RawMessageStreamEvent
-                    {
-                        Value: RawMessageDeltaEvent deltaEvent
-                    })
+                if (chatResponseUpdate.RawRepresentation is RawMessageStreamEvent { Value: RawMessageDeltaEvent deltaEvent })
                 {
                     inputTokens = (int)((int)(deltaEvent.Usage.InputTokens ?? inputTokens) +
                         deltaEvent.Usage.CacheCreationInputTokens + deltaEvent.Usage.CacheReadInputTokens ?? 0);
@@ -561,137 +629,72 @@ public class ChatAssistantService : IChatAssistantService
                 }
                 else if (chatResponseUpdate.RawRepresentation is RawMessageStreamEvent rawMessageStreamEvent)
                 {
-                     // handle custom streaming format with content block events for more granular tool call tracking
                     if (rawMessageStreamEvent.Json.TryGetProperty("type", out var typeElement))
                     {
                         var eventType = typeElement.GetString();
-
-                        // handle content block start event to track new tool calls 
                         if (eventType == "content_block_start")
                         {
-                           // reset current block tracking
-                            if (rawMessageStreamEvent.Json.TryGetProperty("index", out var indexElement))
+                            if (rawMessageStreamEvent.Json.TryGetProperty("index", out var idxElem))
+                                currentBlockIndex = idxElem.GetInt32();
+                            if (rawMessageStreamEvent.Json.TryGetProperty("content_block", out var cb))
                             {
-                                currentBlockIndex = indexElement.GetInt32();
-                            }
-
-                            if (rawMessageStreamEvent.Json.TryGetProperty("content_block", out var contentBlock))
-                            {
-                                var blockType = contentBlock.TryGetProperty("type", out var blockTypeElement)
-                                    ? blockTypeElement.GetString() ?? ""
-                                    : "";
+                                var blockType = cb.TryGetProperty("type", out var btElem) ? btElem.GetString() ?? "" : "";
                                 currentBlockType = blockType;
-
-                               // handle start of thinking block
                                 if (blockType == "thinking")
                                 {
-                                    yield return new SSEEvent
-                                    {
-                                        Type = SSEEventType.Thinking,
-                                        Data = new { type = "start", index = currentBlockIndex }
-                                    };
+                                    yield return new SSEEvent { Type = SSEEventType.Thinking, Data = new { type = "start", index = currentBlockIndex } };
                                 }
-                                // handle start of tool_use block
                                 else if (blockType == "tool_use")
                                 {
-                                    currentToolId = contentBlock.TryGetProperty("id", out var idElement)
-                                        ? idElement.GetString() ?? ""
-                                        : "";
-                                    currentToolName = contentBlock.TryGetProperty("name", out var nameElement)
-                                        ? nameElement.GetString() ?? ""
-                                        : "";
+                                    currentToolId = cb.TryGetProperty("id", out var idElem) ? idElem.GetString() ?? "" : "";
+                                    currentToolName = cb.TryGetProperty("name", out var nameElem) ? nameElem.GetString() ?? "" : "";
                                     toolInputJson.Clear();
-
-                                    // send initial tool call event with empty arguments
                                     yield return new SSEEvent
                                     {
                                         Type = SSEEventType.ToolCall,
-                                        Data = new ToolCallDto
-                                        {
-                                            Id = currentToolId,
-                                            Name = currentToolName,
-                                            Arguments = null
-                                        }
+                                        Data = new ToolCallDto { Id = currentToolId, Name = currentToolName, Arguments = null }
                                     };
                                 }
                             }
                         }
-                        // handle content block delta events to capture thinking text and tool input updates
                         else if (eventType == "content_block_delta")
                         {
                             if (rawMessageStreamEvent.Json.TryGetProperty("delta", out var delta))
                             {
-                                var deltaType = delta.TryGetProperty("type", out var deltaTypeElement)
-                                    ? deltaTypeElement.GetString()
-                                    : null;
-
-                                 // handle thinking delta updates
+                                var deltaType = delta.TryGetProperty("type", out var dtElem) ? dtElem.GetString() : null;
                                 if (deltaType == "thinking_delta")
                                 {
-                                    var thinkingText = delta.TryGetProperty("thinking", out var thinkingElement)
-                                        ? thinkingElement.GetString() ?? ""
-                                        : "";
-
+                                    var thinkingText = delta.TryGetProperty("thinking", out var thElem) ? thElem.GetString() ?? "" : "";
                                     if (!string.IsNullOrEmpty(thinkingText))
-                                    {
-                                        yield return new SSEEvent
-                                        {
-                                            Type = SSEEventType.Thinking,
-                                            Data = new { type = "delta", content = thinkingText, index = currentBlockIndex }
-                                        };
-                                    }
+                                        yield return new SSEEvent { Type = SSEEventType.Thinking, Data = new { type = "delta", content = thinkingText, index = currentBlockIndex } };
                                 }
-                                // handle tool input delta updates
                                 else if (deltaType == "input_json_delta")
                                 {
-                                    var partialJson = delta.TryGetProperty("partial_json", out var jsonElement)
-                                        ? jsonElement.GetString() ?? ""
-                                        : "";
-
-                                    // append partial JSON updates for the current tool call
+                                    var partialJson = delta.TryGetProperty("partial_json", out var pjElem) ? pjElem.GetString() ?? "" : "";
                                     toolInputJson.Append(partialJson);
                                 }
                             }
                         }
-                        
-                       
                         else if (eventType == "content_block_stop")
                         {
-                            // handle end of thinking block
                             if (currentBlockType == "tool_use" && !string.IsNullOrEmpty(currentToolId))
                             {
                                 Dictionary<string, object>? arguments = null;
                                 var jsonStr = toolInputJson.ToString();
                                 if (!string.IsNullOrEmpty(jsonStr))
                                 {
-                                    try
-                                    {
-                                        arguments = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonStr);
-                                    }
-                                    catch
-                                    {
-                                        // failed to parse arguments, keep as null
-                                    }
+                                    try { arguments = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonStr); }
+                                    catch { /* ignore */ }
                                 }
-
-                                // send final tool call event with complete arguments when tool_use block ends
                                 yield return new SSEEvent
                                 {
                                     Type = SSEEventType.ToolCall,
-                                    Data = new ToolCallDto
-                                    {
-                                        Id = currentToolId,
-                                        Name = currentToolName,
-                                        Arguments = arguments
-                                    }
+                                    Data = new ToolCallDto { Id = currentToolId, Name = currentToolName, Arguments = arguments }
                                 };
-
-                                // reset tool call tracking
                                 currentToolId = "";
                                 currentToolName = "";
                                 toolInputJson.Clear();
                             }
-
                             currentBlockType = "";
                         }
                     }
@@ -699,7 +702,6 @@ public class ChatAssistantService : IChatAssistantService
             }
             else
             {
-                // try to extract token usage from other response formats
                 var usage = update.Contents.OfType<UsageContent>().FirstOrDefault()?.Details;
                 if (usage != null)
                 {
@@ -709,20 +711,629 @@ public class ChatAssistantService : IChatAssistantService
             }
         }
 
-        // send final done event with token usage
-        await RecordTokenUsageAsync(
-            inputTokens,
-            outputTokens,
-            modelConfig.ModelId,
-            request.Context,
-            cancellationToken);
+        await RecordTokenUsageAsync(inputTokens, outputTokens, modelConfig.ModelId, request.Context, cancellationToken);
 
-        // Send done event
         yield return new SSEEvent
         {
             Type = SSEEventType.Done,
             Data = new { inputTokens, outputTokens }
         };
+    }
+
+    /// <summary>
+    /// Deep Research — iterative multi-turn investigation.
+    /// </summary>
+    private async IAsyncEnumerable<SSEEvent> RunResearchAsync(
+        AgentRunContext common,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var request = common.Request;
+        var modelConfig = common.ModelConfig;
+        var tools = common.Tools;
+        var gitTool = common.GitTool;
+
+        // Emit research start
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchPlan,
+            Data = new { status = "starting", message = "Analyzing question and planning research..." }
+        };
+
+        // Step 1: Generate research plan
+        var lastUserMsg = GetLastUserMessage(request);
+        var planPrompt = BuildResearchPlanPrompt(lastUserMsg, request.Context);
+
+        var planAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions
+            {
+                MaxOutputTokens = 4000,
+                ToolMode = ChatToolMode.None
+            }
+        };
+
+        var planRequestOptions = new AiRequestOptions
+        {
+            ApiKey = modelConfig.ApiKey,
+            Endpoint = modelConfig.Endpoint,
+            RequestType = ParseRequestType(modelConfig.Provider)
+        };
+
+        var (planAgent, _) = _agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), planAgentOptions, planRequestOptions);
+
+        var planMessages = new List<ChatMessage>
+        {
+            new(ChatRole.System, "You are a research planning assistant. Given a question about a codebase, generate a structured research plan with 3-7 specific subquestions. Return JSON: {\"plan\": [{\"step\": 1, \"question\": \"...\", \"search_strategy\": \"grep|read|list\"}]}"),
+            new(ChatRole.User, planPrompt)
+        };
+
+        var planResult = new StringBuilder();
+        var planThread = await planAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in planAgent.RunStreamingAsync(planMessages, planThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                planResult.Append(update.Text);
+        }
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchPlan,
+            Data = new { status = "planned", plan = planResult.ToString() }
+        };
+
+        // Step 2: Execute research turns
+        var evidence = new List<ResearchEvidence>();
+        var maxTurns = 3; // Keep it reasonable for streaming
+
+        for (var turn = 0; turn < maxTurns; turn++)
+        {
+            yield return new SSEEvent
+            {
+                Type = SSEEventType.ResearchFinding,
+                Data = new { status = "investigating", turn = turn + 1, message = $"Research turn {turn + 1}..." }
+            };
+
+            // Build research context from plan + accumulated evidence
+            var researchPrompt = BuildResearchExecutionPrompt(lastUserMsg, planResult.ToString(), evidence, request.Context);
+
+            var researchSystemPrompt = BuildResearchSystemPrompt(request.Context, gitTool != null);
+
+            var researchAgentOptions = new ChatClientAgentOptions
+            {
+                ChatOptions = new ChatOptions
+                {
+                    Tools = tools.ToArray(),
+                    ToolMode = ChatToolMode.Auto,
+                    Instructions = researchSystemPrompt,
+                    MaxOutputTokens = 16000
+                }
+            };
+
+            var (researchAgent, _) = _agentFactory.CreateChatClientWithTools(
+                modelConfig.ModelId, tools.ToArray(), researchAgentOptions, planRequestOptions);
+
+            var researchMessages = new List<ChatMessage>
+            {
+                new(ChatRole.User, researchPrompt)
+            };
+
+            var turnResult = new StringBuilder();
+            var researchThread = await researchAgent.CreateSessionAsync(cancellationToken);
+            await foreach (var update in researchAgent.RunStreamingAsync(researchMessages, researchThread, cancellationToken: cancellationToken))
+            {
+                if (!string.IsNullOrEmpty(update.Text))
+                {
+                    turnResult.Append(update.Text);
+                    yield return new SSEEvent
+                    {
+                        Type = SSEEventType.Content,
+                        Data = update.Text
+                    };
+                }
+            }
+
+            // Collect evidence from this turn
+            if (gitTool != null)
+            {
+                evidence.AddRange(gitTool.GetReadFiles().Select(f => new ResearchEvidence
+                {
+                    Path = f,
+                    Turn = turn + 1
+                }));
+            }
+
+            yield return new SSEEvent
+            {
+                Type = SSEEventType.ResearchFinding,
+                Data = new
+                {
+                    status = "turn_complete",
+                    turn = turn + 1,
+                    filesConsulted = gitTool?.GetReadFiles() ?? new List<string>()
+                }
+            };
+        }
+
+        // Step 3: Synthesize final answer
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchFinding,
+            Data = new { status = "synthesizing", message = "Synthesizing final answer..." }
+        };
+
+        var synthesisPrompt = BuildResearchSynthesisPrompt(lastUserMsg, evidence, request.Context);
+
+        var synthAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions
+            {
+                MaxOutputTokens = 16000,
+                ToolMode = ChatToolMode.None
+            }
+        };
+
+        var (synthAgent, _) = _agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), synthAgentOptions, planRequestOptions);
+
+        var synthMessages = new List<ChatMessage>
+        {
+            new(ChatRole.System, $"You are a research synthesis assistant. Synthesize all research findings into a comprehensive, well-structured answer. Include source file references. Respond in {GetResponseLanguage(request.Context.UserLanguage)}."),
+            new(ChatRole.User, synthesisPrompt)
+        };
+
+        var synthThread = await synthAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in synthAgent.RunStreamingAsync(synthMessages, synthThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+            {
+                yield return new SSEEvent
+                {
+                    Type = SSEEventType.Content,
+                    Data = update.Text
+                };
+            }
+        }
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchComplete,
+            Data = new
+            {
+                status = "complete",
+                sources = evidence.Select(e => new { e.Path, e.Turn }).ToList(),
+                totalTurns = maxTurns
+            }
+        };
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.Done,
+            Data = new { inputTokens = 0, outputTokens = 0 }
+        };
+    }
+
+    /// <summary>
+    /// Codebase Map — structural/graph view generation.
+    /// </summary>
+    private async IAsyncEnumerable<SSEEvent> RunMapAsync(
+        AgentRunContext common,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var request = common.Request;
+        var modelConfig = common.ModelConfig;
+        var tools = common.Tools;
+        var gitTool = common.GitTool;
+        var repositoryPath = common.RepositoryPath;
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.CodeMap,
+            Data = new { status = "starting", message = "Generating codebase map..." }
+        };
+
+        var lastUserMsg = GetLastUserMessage(request);
+
+        // Step 1: Use LLM to identify seed files/symbols from the question
+        var seedPrompt = BuildMapSeedPrompt(lastUserMsg, request.Context);
+
+        var seedAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions
+            {
+                MaxOutputTokens = 4000,
+                ToolMode = ChatToolMode.None
+            }
+        };
+
+        var requestOptions = new AiRequestOptions
+        {
+            ApiKey = modelConfig.ApiKey,
+            Endpoint = modelConfig.Endpoint,
+            RequestType = ParseRequestType(modelConfig.Provider)
+        };
+
+        var (seedAgent, _) = _agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), seedAgentOptions, requestOptions);
+
+        var seedMessages = new List<ChatMessage>
+        {
+            new(ChatRole.System, "You are a codebase analysis assistant. Given a question about codebase structure, identify the key files, symbols, and directories to investigate. Return a JSON list of seed paths: {\"seeds\": [\"path/to/file.ts\", \"src/module/\"]}"),
+            new(ChatRole.User, seedPrompt)
+        };
+
+        var seedResult = new StringBuilder();
+        var seedThread = await seedAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in seedAgent.RunStreamingAsync(seedMessages, seedThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                seedResult.Append(update.Text);
+        }
+
+        // Step 2: Expand graph from seeds using GitTool
+        var mapSections = new List<MapSection>();
+        var allEdges = new List<MapEdge>();
+        var visitedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (gitTool != null && Directory.Exists(repositoryPath))
+        {
+            // Grep for key symbols to find actual file references
+            var seedTerms = lastUserMsg.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => w.Length > 3 && !IsCommonWord(w))
+                .Take(5)
+                .ToList();
+
+            foreach (var term in seedTerms)
+            {
+                var grepResults = await gitTool.GrepAsync(term, null, false, 0, 20, cancellationToken);
+                foreach (var result in grepResults.Take(10))
+                {
+                    if (!visitedFiles.Contains(result.FilePath))
+                    {
+                        visitedFiles.Add(result.FilePath);
+                    }
+                }
+            }
+
+            // Build sections by grouping files by directory
+            var fileGroups = visitedFiles
+                .GroupBy(f => GetTopLevelDir(f))
+                .OrderBy(g => g.Key);
+
+            foreach (var group in fileGroups)
+            {
+                mapSections.Add(new MapSection
+                {
+                    Name = group.Key,
+                    Files = group.Select(f => new MapFileEntry
+                    {
+                        Path = f,
+                        Summary = ""
+                    }).ToList()
+                });
+            }
+
+            // Build edges from import analysis
+            foreach (var file in visitedFiles.Take(30))
+            {
+                var deps = await GetFileImports(repositoryPath, file, cancellationToken);
+                foreach (var dep in deps)
+                {
+                    allEdges.Add(new MapEdge
+                    {
+                        From = file,
+                        To = dep,
+                        Type = "imports"
+                    });
+                }
+            }
+        }
+
+        // Step 3: Generate Mermaid diagram
+        var mermaid = GenerateMermaidDiagram(mapSections, allEdges);
+
+        // Step 4: Use LLM to generate structured description
+        var mapDescriptionPrompt = BuildMapDescriptionPrompt(lastUserMsg, mapSections, allEdges, request.Context);
+
+        var mapDescAgentOptions = new ChatClientAgentOptions
+        {
+            ChatOptions = new ChatOptions
+            {
+                MaxOutputTokens = 8000,
+                ToolMode = ChatToolMode.None
+            }
+        };
+
+        var (mapDescAgent, _) = _agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(), mapDescAgentOptions, requestOptions);
+
+        var mapDescMessages = new List<ChatMessage>
+        {
+            new(ChatRole.System, $"You are a codebase mapping assistant. Describe the codebase structure shown in the map. Be concise. Use bullet points. Respond in {GetResponseLanguage(request.Context.UserLanguage)}."),
+            new(ChatRole.User, mapDescriptionPrompt)
+        };
+
+        var mapDescription = new StringBuilder();
+        var mapDescThread = await mapDescAgent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in mapDescAgent.RunStreamingAsync(mapDescMessages, mapDescThread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+            {
+                mapDescription.Append(update.Text);
+                yield return new SSEEvent { Type = SSEEventType.Content, Data = update.Text };
+            }
+        }
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.CodeMap,
+            Data = new
+            {
+                status = "complete",
+                title = lastUserMsg,
+                sections = mapSections.Select(s => new
+                {
+                    name = s.Name,
+                    files = s.Files.Select(f => new { f.Path, f.Summary })
+                }).ToList(),
+                mermaid,
+                sources = visitedFiles.Select(f => new { path = f }).ToList()
+            }
+        };
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.Done,
+            Data = new { inputTokens = 0, outputTokens = 0 }
+        };
+    }
+
+    // --- Research helpers ---
+
+    private string BuildResearchPlanPrompt(string question, DocContextDto context)
+    {
+        return $$$"""
+            Repository: {context.Owner}/{context.Repo}
+            Branch: {context.Branch}
+            Question: {question}
+
+            Generate a research plan to answer this question. Break it into 3-7 specific subquestions that can be investigated by reading source code, searching for patterns, and examining file relationships.
+
+            Return JSON: {{"plan": [{{"step": 1, "question": "...", "search_strategy": "grep|read|list"}}]}}
+            """;
+    }
+
+    private string BuildResearchSystemPrompt(DocContextDto context, bool hasCodeAccess)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("<system>");
+        sb.AppendLine($"<identity>You are a deep research assistant investigating the repository \"{context.Owner}/{context.Repo}\". You conduct thorough, multi-turn analysis with evidence tracking.</identity>");
+        sb.AppendLine();
+        sb.AppendLine("<approach>");
+        sb.AppendLine("1. Use Grep to find relevant code patterns and symbols");
+        sb.AppendLine("2. Use ReadFile to examine key files in detail");
+        sb.AppendLine("3. Use ListFiles to understand module structure");
+        sb.AppendLine("4. Use ReadDoc to check generated documentation");
+        sb.AppendLine("5. Track all evidence: file paths, line numbers, key findings");
+        sb.AppendLine("6. Identify gaps and follow up with additional searches");
+        sb.AppendLine("</approach>");
+        sb.AppendLine();
+        sb.AppendLine("<output>");
+        sb.AppendLine("Provide a comprehensive analysis with:");
+        sb.AppendLine("- Clear claims backed by specific file:line references");
+        sb.AppendLine("- Confidence levels for each claim");
+        sb.AppendLine("- Identified gaps or areas needing further investigation");
+        sb.AppendLine("</output>");
+        sb.AppendLine("</system>");
+        return sb.ToString();
+    }
+
+    private string BuildResearchExecutionPrompt(string question, string plan, List<ResearchEvidence> evidence, DocContextDto context)
+    {
+        var evidenceStr = evidence.Count > 0
+            ? string.Join("\n", evidence.Select(e => $"- {e.Path} (turn {e.Turn})"))
+            : "(no evidence yet)";
+
+        return $"""
+            Repository: {context.Owner}/{context.Repo}
+            Question: {question}
+
+            Research Plan:
+            {plan}
+
+            Evidence Collected So Far:
+            {evidenceStr}
+
+            Investigate the next aspect of the question. Use your tools to find relevant code, read files, and gather evidence. Report your findings with specific file:line references.
+            """;
+    }
+
+    private string BuildResearchSynthesisPrompt(string question, List<ResearchEvidence> evidence, DocContextDto context)
+    {
+        var evidenceStr = evidence.Count > 0
+            ? string.Join("\n", evidence.DistinctBy(e => e.Path).Select(e => $"- {e.Path}"))
+            : "(no evidence collected)";
+
+        return $"""
+            Repository: {context.Owner}/{context.Repo}
+            Question: {question}
+
+            Files Consulted During Research:
+            {evidenceStr}
+
+            Synthesize all findings into a comprehensive answer. Include:
+            1. Executive summary (2-3 sentences)
+            2. Detailed explanation with file:line references
+            3. Recommended next steps or related areas to explore
+
+            If evidence is incomplete, clearly state what could not be verified.
+            """;
+    }
+
+    // --- Map helpers ---
+
+    private string BuildMapSeedPrompt(string question, DocContextDto context)
+    {
+        return $$$"""
+            Repository: {context.Owner}/{context.Repo}
+            Branch: {context.Branch}
+            Question: {question}
+
+            Identify the key files, modules, and directories that are most relevant to this question about the codebase structure.
+
+            Return JSON: {{"seeds": ["path/to/key/file.ts", "src/module/"]}}
+            """;
+    }
+
+    private string BuildMapDescriptionPrompt(string question, List<MapSection> sections, List<MapEdge> edges, DocContextDto context)
+    {
+        var sectionsStr = string.Join("\n", sections.Select(s => $"- {s.Name}: {string.Join(", ", s.Files.Take(5).Select(f => f.Path))}"));
+        var edgesStr = edges.Count > 0
+            ? string.Join("\n", edges.Take(20).Select(e => $"- {e.From} --[{e.Type}]--> {e.To}"))
+            : "(no edges detected)";
+
+        return $"""
+            Repository: {context.Owner}/{context.Repo}
+            Question: {question}
+
+            Discovered Sections:
+            {sectionsStr}
+
+            Key Relationships:
+            {edgesStr}
+
+            Provide a concise description of the codebase structure relevant to the question. Use bullet points. Highlight the most important files and their roles.
+            """;
+    }
+
+    private static string GenerateMermaidDiagram(List<MapSection> sections, List<MapEdge> edges)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("flowchart TD");
+
+        // Create nodes for each section
+        var nodeIds = new Dictionary<string, string>();
+        var nodeId = 0;
+        foreach (var section in sections)
+        {
+            var id = $"N{nodeId++}";
+            nodeIds[section.Name] = id;
+            var fileCount = section.Files.Count;
+            sb.AppendLine($"    {id}[{section.Name}<br/>{fileCount} files]");
+        }
+
+        // Create edges
+        foreach (var edge in edges.Take(30))
+        {
+            var fromDir = GetTopLevelDir(edge.From);
+            var toDir = GetTopLevelDir(edge.To);
+            if (fromDir != toDir && nodeIds.TryGetValue(fromDir, out var fromId) && nodeIds.TryGetValue(toDir, out var toId))
+            {
+                sb.AppendLine($"    {fromId} --> {toId}");
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    private static string GetTopLevelDir(string filePath)
+    {
+        if (string.IsNullOrEmpty(filePath)) return "(root)";
+        var parts = filePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[0] : "(root)";
+    }
+
+    private static bool IsCommonWord(string word)
+    {
+        var common = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "what", "where", "when", "which", "how", "does", "have", "this", "that",
+            "with", "from", "into", "about", "would", "could", "should", "will",
+            "the", "and", "for", "are", "but", "not", "you", "all", "can", "had",
+            "her", "was", "one", "our", "out", "has", "its", "let", "may", "now",
+            "too", "way", "who", "show", "make", "like", "just", "over", "such",
+            "take", "than", "them", "well", "were", "map", "tell", "give", "most",
+            "find", "know", "come", "good", "much", "some", "time", "very", "work"
+        };
+        return common.Contains(word);
+    }
+
+    private static async Task<List<string>> GetFileImports(string repoPath, string filePath, CancellationToken ct)
+    {
+        var imports = new List<string>();
+        var fullPath = Path.Combine(repoPath, filePath);
+        if (!File.Exists(fullPath)) return imports;
+
+        try
+        {
+            var content = await File.ReadAllTextAsync(fullPath, ct);
+            var ext = Path.GetExtension(filePath).ToLowerInvariant();
+            var lines = content.Split('\n');
+
+            foreach (var line in lines.Take(50)) // Only check first 50 lines for imports
+            {
+                var trimmed = line.Trim();
+                if (ext == ".cs" && trimmed.StartsWith("using ") && trimmed.Contains(';'))
+                {
+                    var import = trimmed.Substring(6).Trim().Replace(";", "").Replace("static ", "").Trim();
+                    if (!string.IsNullOrEmpty(import)) imports.Add(import);
+                }
+                else if ((ext == ".ts" || ext == ".tsx" || ext == ".js" || ext == ".jsx") &&
+                         (trimmed.StartsWith("import ") || trimmed.Contains("require(")))
+                {
+                    var match = System.Text.RegularExpressions.Regex.Match(trimmed, @"(?:from\s+['""]([^'""]+)['""]|require\(['""]([^'""]+)['""])");
+                    if (match.Success)
+                        imports.Add(match.Groups[1].Value ?? match.Groups[2].Value);
+                }
+                else if (ext == ".py" && (trimmed.StartsWith("import ") || trimmed.StartsWith("from ")))
+                {
+                    imports.Add(trimmed);
+                }
+            }
+        }
+        catch { /* skip unreadable files */ }
+
+        return imports;
+    }
+
+    private static string GetResponseLanguage(string langCode) => langCode switch
+    {
+        "zh-CN" or "zh" => "Chinese (Simplified)",
+        "zh-TW" => "Chinese (Traditional)",
+        "ja" => "Japanese",
+        "ko" => "Korean",
+        "es" => "Spanish",
+        "fr" => "French",
+        "de" => "German",
+        _ => "English"
+    };
+
+    // --- Research/Map data models ---
+
+    private class ResearchEvidence
+    {
+        public string Path { get; set; } = "";
+        public int Turn { get; set; }
+        public string? Snippet { get; set; }
+    }
+
+    private class MapSection
+    {
+        public string Name { get; set; } = "";
+        public List<MapFileEntry> Files { get; set; } = new();
+    }
+
+    private class MapFileEntry
+    {
+        public string Path { get; set; } = "";
+        public string Summary { get; set; } = "";
+    }
+
+    private class MapEdge
+    {
+        public string From { get; set; } = "";
+        public string To { get; set; } = "";
+        public string Type { get; set; } = "imports";
     }
 
     private async Task RecordTokenUsageAsync(

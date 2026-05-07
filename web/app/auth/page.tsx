@@ -80,8 +80,7 @@ export default function AuthPage() {
   };
 
   const handleOAuthLogin = (provider: string) => {
-    // TODO: Implement OAuth login
-    console.log(`Login with ${provider}`);
+    window.location.href = `/api/oauth/${provider}/login`;
   };
 
   const switchMode = () => {
@@ -339,12 +338,12 @@ export default function AuthPage() {
               </Button>
               <Button
                 variant="outline"
-                onClick={() => handleOAuthLogin("google")}
+                onClick={() => handleOAuthLogin("gitee")}
                 disabled={isLoading}
                 className="gap-2 h-11"
               >
-                <Mail className="h-4 w-4" />
-                Google
+                <Github className="h-4 w-4" />
+                Gitee
               </Button>
             </div>
 

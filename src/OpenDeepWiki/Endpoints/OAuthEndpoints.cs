@@ -57,7 +57,7 @@ public static class OAuthEndpoints
                 // Determine frontend URL for redirect after OAuth callback
                 // IMPORTANT: This must be the browser-accessible frontend URL, not the backend URL
                 var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/')
-                    ?? "http://localhost:3001";
+                    ?? "http://localhost:3002";
 
                 // Build callback URL with token in fragment (not query - more secure)
                 var separator = returnUrl?.Contains('?') == true ? '&' : '?';
@@ -67,12 +67,12 @@ public static class OAuthEndpoints
             }
             catch (InvalidOperationException ex)
             {
-                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/') ?? "http://localhost:3001";
+                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/') ?? "http://localhost:3002";
                 return Results.Redirect($"{frontendUrl}/auth?error={Uri.EscapeDataString(ex.Message)}");
             }
             catch (Exception ex)
             {
-                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/') ?? "http://localhost:3001";
+                var frontendUrl = configuration["FRONTEND_URL"]?.TrimEnd('/') ?? "http://localhost:3002";
                 return Results.Redirect($"{frontendUrl}/auth?error={Uri.EscapeDataString(ex.Message)}");
             }
         })

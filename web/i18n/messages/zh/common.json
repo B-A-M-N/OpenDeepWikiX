@@ -75,6 +75,7 @@
     "friday": "Friday",
     "saturday": "Saturday"
   },
+  "repoConfirmDelete": "确认删除此仓库？此操作不可撤销。",
   "repository": {
     "wikiTitle": "Repository Wiki",
     "exportDocs": "Export documents",

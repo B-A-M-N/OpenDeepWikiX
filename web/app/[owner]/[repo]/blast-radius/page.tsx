@@ -3,7 +3,7 @@ import { RepoShell } from "@/components/repo/repo-shell";
 import { decodeRouteSegment } from "@/lib/repo-route";
 import { cookies } from "next/headers";
 import RouteProviders from "@/app/route-providers";
-import BlastRadiusClient from "@/components/repo/blast-radius-client";
+import { BlastRadiusClient } from "@/components/repo/blast-radius-client";
 
 export const dynamic = "force-dynamic";
 

@@ -2,9 +2,37 @@
   "login": "Login",
   "logout": "Logout",
   "profile": "Profile",
-  "settings": "Settings",
-  "theme": "Theme",
-  "language": "Language",
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "appearanceDescription": "Customize the look and feel of the app",
+    "theme": "Theme",
+    "themeDescription": "Select the color theme for the app",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "languageDescription": "Select the display language",
+    "notifications": "Notifications",
+    "notificationsDescription": "Manage your notification preferences",
+    "emailNotifications": "Email Notifications",
+    "emailNotificationsDescription": "Receive email notifications for important updates",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDescription": "Receive browser push notifications",
+    "about": "About",
+    "aboutDescription": "AI-powered code knowledge base platform",
+    "saveSuccess": "Settings saved",
+    "saveFailed": "Failed to save settings"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "selectLanguage": "Select language"
+  },
   "save": "Save",
   "cancel": "Cancel",
   "confirm": "Confirm",
@@ -18,6 +46,9 @@
   "success": "Success",
   "user": "User",
   "backToHome": "Back to Home",
+  "back": "Back",
+  "repoConfirmDelete": "Are you sure you want to delete this repository? This action cannot be undone.",
+  "repoDeleteWarning": "This action cannot be undone.",
   "openMenu": "Open menu",
   "submitting": "Submitting...",
   "submitFailed": "Submit failed",
@@ -40,28 +71,6 @@
     "total": "{count} records",
     "confirmDelete": "Confirm Delete",
     "deleteWarning": "This action cannot be undone. Are you sure?"
-  },
-  "settings": {
-    "title": "Settings",
-    "appearance": "Appearance",
-    "appearanceDescription": "Customize the look and feel of the app",
-    "theme": "Theme",
-    "themeDescription": "Select the color theme for the app",
-    "themeLight": "Light",
-    "themeDark": "Dark",
-    "themeSystem": "System",
-    "language": "Language",
-    "languageDescription": "Select the display language",
-    "notifications": "Notifications",
-    "notificationsDescription": "Manage your notification preferences",
-    "emailNotifications": "Email Notifications",
-    "emailNotificationsDescription": "Receive email notifications for important updates",
-    "pushNotifications": "Push Notifications",
-    "pushNotificationsDescription": "Receive browser push notifications",
-    "about": "About",
-    "aboutDescription": "AI-powered code knowledge base platform",
-    "saveSuccess": "Settings saved",
-    "saveFailed": "Failed to save settings"
   },
   "privateRepos": {
     "title": "Private Repositories",
@@ -102,17 +111,8 @@
       "description": "The page you requested does not exist or has moved."
     }
   },
-  "theme": {
-    "toggle": "Toggle theme",
-    "light": "Light",
-    "dark": "Dark",
-    "system": "System"
-  },
   "branch": {
     "selectBranch": "Select branch"
-  },
-  "language": {
-    "selectLanguage": "Select language"
   },
   "mcp": {
     "title": "MCP Providers",

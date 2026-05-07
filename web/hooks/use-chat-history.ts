@@ -37,7 +37,7 @@ export interface TokenUsage {
 /**
  * Content block type
  */
-export type ContentBlockType = 'thinking' | 'text' | 'tool_call'
+export type ContentBlockType = 'thinking' | 'text' | 'tool_call' | 'research_finding' | 'research_complete' | 'codemap'
 
 /**
  * Content block

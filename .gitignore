@@ -5,6 +5,20 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
+
+# Claude Code local settings and runtime
+.claude/settings.local.json
+.claude/handshake/runtime.json
+
+# Local scripts and temp files
+run-backend.sh
+PRForgeMistralFlow.txt
+
+# Secrets and local config
+*.local.json
+**/appsettings.Local.json
 
 # User-specific files
 *.rsuser

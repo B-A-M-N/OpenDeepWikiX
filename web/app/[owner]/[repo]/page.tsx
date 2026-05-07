@@ -1,4 +1,4 @@
-import { redirect } from "next/redirect";
+import { permanentRedirect } from "next/navigation";
 import { fetchRepoTree } from "@/lib/repository-api";
 import { DocNotFound } from "@/components/repo/doc-not-found";
 import { buildRepoDocPath, decodeRouteSegment } from "@/lib/repo-route";
@@ -42,7 +42,7 @@ export default async function RepoIndex({ params }: RepoIndexProps) {
 
   // Has default document，Redirect
   if (tree.defaultSlug) {
-    redirect(buildRepoDocPath(decodedOwner, decodedRepo, tree.defaultSlug));
+    permanentRedirect(buildRepoDocPath(decodedOwner, decodedRepo, tree.defaultSlug));
   }
 
   // No default doc but directory exists，Show hint
