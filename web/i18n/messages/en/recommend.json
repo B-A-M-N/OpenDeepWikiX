@@ -33,6 +33,9 @@
   "loadMore": "Load More",
   "explore": {
     "searchPlaceholder": "Search repositories by name, language, topic...",
-    "search": "Search"
+    "search": "Search",
+    "sortStars": "Sort: Stars",
+    "sortForks": "Sort: Forks",
+    "sortUpdated": "Sort: Updated"
   }
 }

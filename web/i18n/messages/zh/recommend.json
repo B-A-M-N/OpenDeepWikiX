@@ -32,7 +32,10 @@
   },
   "loadMore": "Load More",
   "explore": {
-    "searchPlaceholder": "搜索仓库...",
-    "search": "搜索"
+    "searchPlaceholder": "搜索仓库名称、语言、主题...",
+    "search": "搜索",
+    "sortStars": "排序：Star 数",
+    "sortForks": "排序：Fork 数",
+    "sortUpdated": "排序：更新时间"
   }
 }
