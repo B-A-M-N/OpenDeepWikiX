@@ -82,6 +82,17 @@
     "noModels": "No available models",
     "provider": "Provider"
   },
+  "mode": {
+    "fast": "Fast",
+    "fastDesc": "Quick answers from indexed docs",
+    "research": "Research",
+    "researchDesc": "Deep multi-turn analysis across the codebase",
+    "map": "Map",
+    "mapDesc": "Structural overview with architecture diagram",
+    "auto": "Auto",
+    "autoDesc": "Automatically choose the best mode for your question",
+    "shortcutHint": "Alt+{n}"
+  },
   "quote": {
     "icon": "📎",
     "label": "Quoted from:",

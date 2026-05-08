@@ -8,23 +8,64 @@ namespace OpenDeepWiki.Services.Chat;
 /// </summary>
 public static class QuestionClassifier
 {
-    private static readonly string[] ResearchKeywords = [
-        "trace", "end-to-end", "end to end", "why", "compare", "architecture",
-        "security", "risk", "analyze", "deep dive", "in-depth", "indepth",
-        "how does.*work", "explain.*flow", "walk through", "walkthrough",
-        "investigate", "explore", "understand.*fully", "impact",
-        "vulnerability", "audit", "review", "pattern", "anti-pattern",
-        "bottleneck", "performance", "scalability", "reliability"
+    // Weight 2 = strong signal, weight 1 = moderate signal
+    private static readonly (string Pattern, int Weight)[] ResearchPatterns =
+    [
+        ("end.to.end", 2),
+        ("how does .+ work", 2),
+        ("explain .+ flow", 2),
+        ("walk.?through", 2),
+        ("deep.?dive", 2),
+        ("in.?depth", 2),
+        ("understand .+ fully", 2),
+        ("vulnerability", 2),
+        ("security audit", 2),
+        ("trace", 1),
+        ("why", 1),
+        ("compare", 1),
+        ("architecture", 1),
+        ("security", 1),
+        ("risk", 1),
+        ("analyze", 1),
+        ("investigate", 1),
+        ("explore", 1),
+        ("impact", 1),
+        ("audit", 1),
+        ("review", 1),
+        ("pattern", 1),
+        ("anti.?pattern", 1),
+        ("bottleneck", 1),
+        ("performance", 1),
+        ("scalability", 1),
+        ("reliability", 1),
     ];
 
-    private static readonly string[] MapKeywords = [
-        "map", "show structure", "how pieces connect", "where should i look",
-        "show me.*structure", "codebase.*structure", "project layout",
-        "module layout", "dependency graph", "data flow", "architecture diagram",
-        "overview", "high.level", "highlevel", "bird.*eye", "big picture",
-        "how.*organized", "how.*structured", "layout",
-        "show.*relationship", "show.*dependency"
+    private static readonly (string Pattern, int Weight)[] MapPatterns =
+    [
+        ("architecture diagram", 2),
+        ("dependency graph", 2),
+        ("show .* structure", 2),
+        ("how .* organized", 2),
+        ("how .* structured", 2),
+        ("show .* relationship", 2),
+        ("show .* dependency", 2),
+        ("bird.?s?.?eye", 2),
+        ("big picture", 2),
+        ("map", 1),
+        ("show structure", 1),
+        ("how pieces connect", 1),
+        ("where should i look", 1),
+        ("codebase .* structure", 1),
+        ("project layout", 1),
+        ("module layout", 1),
+        ("data flow", 1),
+        ("overview", 1),
+        ("high.?level", 1),
+        ("layout", 1),
     ];
+
+    private const int ResearchThreshold = 2;
+    private const int MapThreshold = 2;
 
     public static string Classify(string question)
     {
@@ -33,39 +74,42 @@ public static class QuestionClassifier
 
         var q = question.ToLowerInvariant().Trim();
 
-        // Check map keywords first (more specific)
-        foreach (var keyword in MapKeywords)
-        {
-            if (ContainsPattern(q, keyword))
-                return "map";
-        }
+        int mapScore = ScorePatterns(q, MapPatterns);
+        int researchScore = ScorePatterns(q, ResearchPatterns);
 
-        // Check research keywords
-        foreach (var keyword in ResearchKeywords)
-        {
-            if (ContainsPattern(q, keyword))
-                return "research";
-        }
+        if (mapScore >= MapThreshold && mapScore >= researchScore)
+            return "map";
+
+        if (researchScore >= ResearchThreshold)
+            return "research";
 
         return "fast";
     }
 
-    private static bool ContainsPattern(string text, string pattern)
+    private static int ScorePatterns(string text, (string Pattern, int Weight)[] patterns)
     {
-        // Support simple wildcard patterns like "how.*organized"
-        if (pattern.Contains('*') || pattern.Contains('.'))
+        int score = 0;
+        foreach (var (pattern, weight) in patterns)
+        {
+            if (MatchesPattern(text, pattern))
+                score += weight;
+        }
+        return score;
+    }
+
+    private static bool MatchesPattern(string text, string pattern)
+    {
+        if (pattern.Contains('*') || pattern.Contains('.') || pattern.Contains('+'))
         {
             try
             {
-                var regex = new Regex(pattern, RegexOptions.IgnoreCase);
-                return regex.IsMatch(text);
+                return Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase);
             }
             catch
             {
                 return text.Contains(pattern, StringComparison.OrdinalIgnoreCase);
             }
         }
-
         return text.Contains(pattern, StringComparison.OrdinalIgnoreCase);
     }
 }

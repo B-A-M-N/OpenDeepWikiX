@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
-import { Send, Loader2, X, ImagePlus, Trash2, RefreshCw, GripVertical, Share2, Copy, Check, Search, Map, Zap } from "lucide-react"
+import { Send, Loader2, X, ImagePlus, Trash2, RefreshCw, GripVertical, Share2, Copy, Check, Search, Map, Zap, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -99,7 +99,9 @@ export function ChatPanel({
   const [shareCopied, setShareCopied] = React.useState(false)
   // Quoted selected text (with title)
   const [quotedText, setQuotedText] = React.useState<{ title?: string; text: string } | null>(null)
-  const [chatMode, setChatMode] = React.useState<string>("fast")
+  const [chatMode, setChatMode] = React.useState<string>(() =>
+    typeof window !== "undefined" ? (localStorage.getItem("chat-mode") ?? "fast") : "fast"
+  )
   const [lastRequest, setLastRequest] = React.useState<{
     input: string
     images: string[]
@@ -212,6 +214,26 @@ export function ChatPanel({
         setPanelWidth(width)
       }
     }
+  }, [])
+
+  // Persist mode to localStorage whenever it changes
+  React.useEffect(() => {
+    localStorage.setItem("chat-mode", chatMode)
+  }, [chatMode])
+
+  // Keyboard shortcuts: Alt+1=fast, Alt+2=research, Alt+3=map, Alt+4=auto
+  React.useEffect(() => {
+    const modes = ["fast", "research", "map", "auto"]
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey) return
+      const idx = parseInt(e.key, 10) - 1
+      if (idx >= 0 && idx < modes.length) {
+        e.preventDefault()
+        setChatMode(modes[idx])
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
   }, [])
 
   // Drag to resize width
@@ -918,43 +940,30 @@ export function ChatPanel({
 
               {/* Right: Mode selector + Model selector + Send button */}
               <div className="flex items-center gap-1.5">
-                <div className="flex items-center border rounded-md overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setChatMode("fast")}
-                    disabled={isLoading}
-                    className={cn(
-                      "h-6 px-1.5 flex items-center justify-center transition-colors",
-                      chatMode === "fast" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-                    )}
-                    title="Fast Answer"
-                  >
-                    <Zap className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setChatMode("research")}
-                    disabled={isLoading}
-                    className={cn(
-                      "h-6 px-1.5 flex items-center justify-center transition-colors border-l",
-                      chatMode === "research" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-                    )}
-                    title="Deep Research"
-                  >
-                    <Search className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setChatMode("map")}
-                    disabled={isLoading}
-                    className={cn(
-                      "h-6 px-1.5 flex items-center justify-center transition-colors border-l",
-                      chatMode === "map" ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-                    )}
-                    title="Codebase Map"
-                  >
-                    <Map className="h-3 w-3" />
-                  </button>
+                <div className="flex items-center border rounded-md overflow-hidden" role="group" aria-label={t("mode.fast")}>
+                  {[
+                    { key: "fast",     Icon: Zap,       label: t("mode.fast"),     desc: t("mode.fastDesc"),     shortcut: "Alt+1" },
+                    { key: "research", Icon: Search,    label: t("mode.research"), desc: t("mode.researchDesc"), shortcut: "Alt+2" },
+                    { key: "map",      Icon: Map,       label: t("mode.map"),      desc: t("mode.mapDesc"),      shortcut: "Alt+3" },
+                    { key: "auto",     Icon: Sparkles,  label: t("mode.auto"),     desc: t("mode.autoDesc"),     shortcut: "Alt+4" },
+                  ].map(({ key, Icon, label, desc, shortcut }, i) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setChatMode(key)}
+                      disabled={isLoading}
+                      className={cn(
+                        "h-6 px-1.5 flex items-center justify-center transition-colors",
+                        i > 0 && "border-l",
+                        chatMode === key ? "bg-primary text-primary-foreground" : "hover:bg-muted"
+                      )}
+                      title={`${label}: ${desc} (${shortcut})`}
+                      aria-label={label}
+                      aria-pressed={chatMode === key}
+                    >
+                      <Icon className="h-3 w-3" />
+                    </button>
+                  ))}
                 </div>
                 <ModelSelector
                   models={models}
