@@ -237,9 +237,12 @@ export default function RecommendPage() {
     }
   };
 
+  const isExternalStrategy = strategy === "trending" || strategy === "explore";
+
   const getStrategyIcon = (s: Strategy) => {
     switch (s) {
       case "popular": return <TrendingUp className="h-4 w-4" />;
+      case "trending": return <TrendingUp className="h-4 w-4" />;
       case "personalized": return <Sparkles className="h-4 w-4" />;
       case "explore": return <Compass className="h-4 w-4" />;
       default: return <Star className="h-4 w-4" />;
@@ -317,35 +320,35 @@ export default function RecommendPage() {
           </TabsList>
         </Tabs>
 
-	        {strategy === "explore" && (
-	          <div className="flex flex-col sm:flex-row gap-2">
-	            <div className="flex-1">
-	              <Input
-	                placeholder={t("recommend.explore.searchPlaceholder") || "Search repositories..."}
-	                value={exploreQuery}
-	                onChange={(e) => setExploreQuery(e.target.value)}
-	                onKeyDown={(e) => e.key === "Enter" && fetchRecommendations()}
-	                className="w-full"
-	              />
-	            </div>
-	            <Select value={exploreSort} onValueChange={(v) => setExploreSort(v as any)}>
-	              <SelectTrigger className="w-[140px]">
-	                <SelectValue />
-	              </SelectTrigger>
-	              <SelectContent>
-	                <SelectItem value="stars">Sort: Stars</SelectItem>
-	                <SelectItem value="forks">Sort: Forks</SelectItem>
-	                <SelectItem value="updated">Sort: Updated</SelectItem>
-	              </SelectContent>
-	            </Select>
-	            <Button onClick={fetchRecommendations} disabled={loading}>
-	              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-	              {t("recommend.explore.search") || "Search"}
-	            </Button>
-	          </div>
-	        )}
+        {strategy === "explore" && (
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex-1">
+              <Input
+                placeholder={t("recommend.explore.searchPlaceholder")}
+                value={exploreQuery}
+                onChange={(e) => setExploreQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && fetchRecommendations()}
+                className="w-full"
+              />
+            </div>
+            <Select value={exploreSort} onValueChange={(v) => setExploreSort(v as "stars" | "forks" | "updated")}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="stars">{t("recommend.explore.sortStars")}</SelectItem>
+                <SelectItem value="forks">{t("recommend.explore.sortForks")}</SelectItem>
+                <SelectItem value="updated">{t("recommend.explore.sortUpdated")}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button onClick={fetchRecommendations} disabled={loading}>
+              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              {t("recommend.explore.search")}
+            </Button>
+          </div>
+        )}
 
-	        {loading ? (
+        {loading ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <RepoCardSkeleton key={i} />
@@ -380,12 +383,12 @@ export default function RecommendPage() {
                             {repo.primaryLanguage}
                           </Badge>
                         )}
-                        {user && (
+                        {user && !isExternalStrategy && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
                                 onClick={(e) => e.preventDefault()}
                               >
@@ -393,7 +396,7 @@ export default function RecommendPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={(e) => handleDislike(repo, e)}
                                 disabled={dislikingId === repo.id}
                               >
@@ -441,18 +444,18 @@ export default function RecommendPage() {
                       </div>
                     </div>
 
-                    {repo.scoreBreakdown && (
+                    {repo.score > 0 && !isExternalStrategy && (
                       <div className="pt-2 border-t">
                         <div className="flex items-center justify-between text-xs text-muted-foreground">
                           <span>{t("recommend.score.label")}</span>
                           <span className="font-medium text-foreground">
-                            {(repo.score * 100).toFixed(0)}%
+                            {(Math.min(repo.score, 1) * 100).toFixed(0)}%
                           </span>
                         </div>
                         <div className="mt-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div 
+                          <div
                             className="h-full bg-primary rounded-full transition-all"
-                            style={{ width: `${repo.score * 100}%` }}
+                            style={{ width: `${Math.min(repo.score, 1) * 100}%` }}
                           />
                         </div>
                       </div>
