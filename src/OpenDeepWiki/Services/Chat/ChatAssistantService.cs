@@ -139,6 +139,12 @@ public class ChatRequest
     /// Backward compatibility: when true, uses research mode. Prefer using Mode instead.
     /// </summary>
     public bool? DeepResearch { get; set; }
+    /// <summary>
+    /// Additional repositories to include in cross-repo research or map modes.
+    /// Each entry is "owner/repo" format. When non-empty and mode is "research" or "map",
+    /// routes to the cross-repo implementation.
+    /// </summary>
+    public List<string>? AdditionalRepos { get; set; }
 }
 
 /// <summary>
@@ -458,16 +464,27 @@ public class ChatAssistantService : IChatAssistantService
         AgentRunContext common,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        var additionalRepos = common.Request.AdditionalRepos ?? new List<string>();
+        var hasCrossRepos = additionalRepos.Count > 0;
+
         switch (mode)
         {
             case "research":
-                await foreach (var evt in RunResearchAsync(common, cancellationToken))
-                    yield return evt;
+                if (hasCrossRepos)
+                    await foreach (var evt in RunCrossResearchAsync(common, additionalRepos, cancellationToken))
+                        yield return evt;
+                else
+                    await foreach (var evt in RunResearchAsync(common, cancellationToken))
+                        yield return evt;
                 break;
 
             case "map":
-                await foreach (var evt in RunMapAsync(common, cancellationToken))
-                    yield return evt;
+                if (hasCrossRepos)
+                    await foreach (var evt in RunCrossMapAsync(common, additionalRepos, cancellationToken))
+                        yield return evt;
+                else
+                    await foreach (var evt in RunMapAsync(common, cancellationToken))
+                        yield return evt;
                 break;
 
             default: // "fast" — existing behavior
@@ -1307,6 +1324,254 @@ public class ChatAssistantService : IChatAssistantService
         "de" => "German",
         _ => "English"
     };
+
+    // --- Cross-repo modes ---
+
+    private async IAsyncEnumerable<SSEEvent> RunCrossResearchAsync(
+        AgentRunContext common,
+        List<string> additionalRepos,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var request = common.Request;
+        var modelConfig = common.ModelConfig;
+        var query = GetLastUserMessage(request);
+        var allRepos = new List<string>();
+
+        // Include the current repo if context is available
+        if (!string.IsNullOrEmpty(request.Context?.Owner) && !string.IsNullOrEmpty(request.Context?.Repo))
+            allRepos.Add($"{request.Context.Owner}/{request.Context.Repo}");
+
+        foreach (var r in additionalRepos)
+            if (!string.IsNullOrWhiteSpace(r) && !allRepos.Contains(r, StringComparer.OrdinalIgnoreCase))
+                allRepos.Add(r.Trim());
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchPlan,
+            Data = new { status = "starting", message = $"Starting cross-repo research across {allRepos.Count} repo(s)..." }
+        };
+
+        // Search docs in each repo via DB
+        var crossFindings = new List<(string Repo, string Path, string Snippet)>();
+        var escapedQuery = query.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+        var pattern = $"%{escapedQuery}%";
+
+        foreach (var repoPath in allRepos)
+        {
+            var parts = repoPath.Split('/', 2);
+            if (parts.Length != 2) continue;
+            var (orgName, repoName) = (parts[0], parts[1]);
+
+            yield return new SSEEvent
+            {
+                Type = SSEEventType.ResearchFinding,
+                Data = new { status = "investigating", message = $"Searching {repoPath}..." }
+            };
+
+            var repo = await _context.Repositories
+                .FirstOrDefaultAsync(r => r.OrgName == orgName && r.RepoName == repoName && !r.IsDeleted, cancellationToken);
+
+            if (repo == null) continue;
+
+            var branchIds = await _context.RepositoryBranches
+                .Where(b => b.RepositoryId == repo.Id && !b.IsDeleted)
+                .Select(b => b.Id).ToListAsync(cancellationToken);
+
+            var langIds = await _context.BranchLanguages
+                .Where(bl => branchIds.Contains(bl.RepositoryBranchId) && !bl.IsDeleted)
+                .Select(bl => bl.Id).ToListAsync(cancellationToken);
+
+            var hits = await _context.DocCatalogs
+                .Where(c => langIds.Contains(c.BranchLanguageId) && !c.IsDeleted && !string.IsNullOrEmpty(c.DocFileId))
+                .Join(_context.DocFiles.Where(d => !d.IsDeleted && EF.Functions.Like(d.Content, pattern)),
+                      c => c.DocFileId, d => d.Id,
+                      (c, d) => new { c.Path, d.Content })
+                .Take(5)
+                .ToListAsync(cancellationToken);
+
+            foreach (var hit in hits)
+            {
+                var lines = hit.Content.Split('\n');
+                var matchIdx = Array.FindIndex(lines, l => l.Contains(query, StringComparison.OrdinalIgnoreCase));
+                var start = Math.Max(0, (matchIdx >= 0 ? matchIdx : 0) - 1);
+                var snippet = string.Join("\n", lines.Skip(start).Take(4));
+                crossFindings.Add((repoPath, hit.Path, snippet.Length > 300 ? snippet[..300] + "..." : snippet));
+            }
+
+            yield return new SSEEvent
+            {
+                Type = SSEEventType.ResearchFinding,
+                Data = new { status = "turn_complete", repo = repoPath, matchCount = hits.Count }
+            };
+        }
+
+        // Synthesize with LLM
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchFinding,
+            Data = new { status = "synthesizing", message = "Synthesizing findings across all repos..." }
+        };
+
+        var evidenceSummary = crossFindings.Count > 0
+            ? string.Join("\n\n", crossFindings.Select(f => $"### [{f.Repo}] {f.Path}\n{f.Snippet}"))
+            : "No matching documentation found in the specified repositories.";
+
+        var synthesisPrompt = $"""
+            Question: {query}
+
+            Cross-repository research findings:
+            {evidenceSummary}
+
+            Synthesize a comprehensive answer referencing each relevant repository. Cite repo and path for each claim.
+            """;
+
+        var requestOptions = new AiRequestOptions
+        {
+            ApiKey = modelConfig.ApiKey,
+            Endpoint = modelConfig.Endpoint,
+            RequestType = ParseRequestType(modelConfig.Provider)
+        };
+
+        var (agent, _) = _agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(),
+            new ChatClientAgentOptions { ChatOptions = new ChatOptions { MaxOutputTokens = 8000 } },
+            requestOptions);
+
+        var messages = new List<ChatMessage>
+        {
+            new(ChatRole.System, "You are a cross-repository research assistant. Synthesize findings from multiple repositories and provide a clear, referenced answer."),
+            new(ChatRole.User, synthesisPrompt)
+        };
+
+        var thread = await agent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in agent.RunStreamingAsync(messages, thread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                yield return new SSEEvent { Type = SSEEventType.Content, Data = new { text = update.Text } };
+        }
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.ResearchComplete,
+            Data = new
+            {
+                sources = crossFindings.Select(f => new { repo = f.Repo, path = f.Path }).Distinct().ToList(),
+                totalMatches = crossFindings.Count
+            }
+        };
+    }
+
+    private async IAsyncEnumerable<SSEEvent> RunCrossMapAsync(
+        AgentRunContext common,
+        List<string> additionalRepos,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var request = common.Request;
+        var modelConfig = common.ModelConfig;
+        var allRepos = new List<string>();
+
+        if (!string.IsNullOrEmpty(request.Context?.Owner) && !string.IsNullOrEmpty(request.Context?.Repo))
+            allRepos.Add($"{request.Context.Owner}/{request.Context.Repo}");
+
+        foreach (var r in additionalRepos)
+            if (!string.IsNullOrWhiteSpace(r) && !allRepos.Contains(r, StringComparer.OrdinalIgnoreCase))
+                allRepos.Add(r.Trim());
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.CodeMap,
+            Data = new { status = "starting", message = $"Generating cross-repo map across {allRepos.Count} repo(s)..." }
+        };
+
+        // Collect doc catalog summaries per repo
+        var repoSummaries = new List<(string Repo, int DocCount, List<string> TopPaths)>();
+        foreach (var repoPath in allRepos)
+        {
+            var parts = repoPath.Split('/', 2);
+            if (parts.Length != 2) continue;
+            var (orgName, repoName) = (parts[0], parts[1]);
+
+            var repo = await _context.Repositories
+                .FirstOrDefaultAsync(r => r.OrgName == orgName && r.RepoName == repoName && !r.IsDeleted, cancellationToken);
+            if (repo == null) continue;
+
+            var branchIds = await _context.RepositoryBranches
+                .Where(b => b.RepositoryId == repo.Id && !b.IsDeleted)
+                .Select(b => b.Id).ToListAsync(cancellationToken);
+
+            var langIds = await _context.BranchLanguages
+                .Where(bl => branchIds.Contains(bl.RepositoryBranchId) && !bl.IsDeleted)
+                .Select(bl => bl.Id).ToListAsync(cancellationToken);
+
+            var topPaths = await _context.DocCatalogs
+                .Where(c => langIds.Contains(c.BranchLanguageId) && !c.IsDeleted)
+                .OrderBy(c => c.Path)
+                .Take(20)
+                .Select(c => c.Path)
+                .ToListAsync(cancellationToken);
+
+            var docCount = await _context.DocCatalogs
+                .CountAsync(c => langIds.Contains(c.BranchLanguageId) && !c.IsDeleted, cancellationToken);
+
+            repoSummaries.Add((repoPath, docCount, topPaths));
+        }
+
+        // Ask LLM to generate a multi-repo mermaid diagram
+        var repoContext = string.Join("\n\n", repoSummaries.Select(rs =>
+            $"**{rs.Repo}** ({rs.DocCount} docs)\nTop paths: {string.Join(", ", rs.TopPaths.Take(10))}"));
+
+        var mapPrompt = $"""
+            Generate a Mermaid graph diagram showing relationships between these repositories and their key modules.
+            Use subgraphs for each repo. Include edges only when there is clear dependency or integration.
+
+            {repoContext}
+
+            Question context: {GetLastUserMessage(request)}
+
+            Return ONLY the mermaid diagram code, starting with "graph TD" or "graph LR".
+            """;
+
+        var requestOptions = new AiRequestOptions
+        {
+            ApiKey = modelConfig.ApiKey,
+            Endpoint = modelConfig.Endpoint,
+            RequestType = ParseRequestType(modelConfig.Provider)
+        };
+
+        var (agent, _) = _agentFactory.CreateChatClientWithTools(
+            modelConfig.ModelId, Array.Empty<AITool>(),
+            new ChatClientAgentOptions { ChatOptions = new ChatOptions { MaxOutputTokens = 4000 } },
+            requestOptions);
+
+        var messages = new List<ChatMessage>
+        {
+            new(ChatRole.System, "You are a cross-repository architecture assistant. Generate accurate Mermaid diagrams showing repo relationships."),
+            new(ChatRole.User, mapPrompt)
+        };
+
+        var mermaidOutput = new StringBuilder();
+        var thread = await agent.CreateSessionAsync(cancellationToken);
+        await foreach (var update in agent.RunStreamingAsync(messages, thread, cancellationToken: cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                mermaidOutput.Append(update.Text);
+        }
+
+        yield return new SSEEvent
+        {
+            Type = SSEEventType.CodeMap,
+            Data = new
+            {
+                status = "complete",
+                mermaid = mermaidOutput.ToString().Trim(),
+                sections = repoSummaries.Select(rs => new
+                {
+                    name = rs.Repo,
+                    files = rs.TopPaths.Select(p => new { path = p, summary = "" }).ToList()
+                }).ToList()
+            }
+        };
+    }
 
     // --- Research/Map data models ---
 

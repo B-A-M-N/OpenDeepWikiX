@@ -100,6 +100,7 @@ export function ChatPanel({
   // Quoted selected text (with title)
   const [quotedText, setQuotedText] = React.useState<{ title?: string; text: string } | null>(null)
   const [chatMode, setChatMode] = React.useState<string>("fast")
+  const [additionalReposInput, setAdditionalReposInput] = React.useState("")
   const [lastRequest, setLastRequest] = React.useState<{
     input: string
     images: string[]
@@ -508,6 +509,9 @@ export function ChatPanel({
           },
           appId,
           mode: chatMode,
+          additionalRepos: additionalReposInput.trim()
+            ? additionalReposInput.split(",").map(s => s.trim()).filter(Boolean)
+            : undefined,
         },
         {
           signal: abortControllerRef.current.signal,
@@ -848,6 +852,32 @@ export function ChatPanel({
                   >
                     <X className="h-3 w-3 text-muted-foreground" />
                   </button>
+                </div>
+              </div>
+            )}
+
+            {/* Cross-repo selector — shows for research/map/auto modes */}
+            {(chatMode === "research" || chatMode === "map" || chatMode === "auto") && (
+              <div className="border-b border-border/50 px-3 py-1.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground shrink-0">+ repos:</span>
+                  <input
+                    type="text"
+                    value={additionalReposInput}
+                    onChange={(e) => setAdditionalReposInput(e.target.value)}
+                    placeholder="owner/repo, owner/repo2..."
+                    className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/50"
+                    disabled={isLoading}
+                  />
+                  {additionalReposInput && (
+                    <button
+                      type="button"
+                      onClick={() => setAdditionalReposInput("")}
+                      className="shrink-0 rounded p-0.5 hover:bg-muted"
+                    >
+                      <X className="h-3 w-3 text-muted-foreground" />
+                    </button>
+                  )}
                 </div>
               </div>
             )}
