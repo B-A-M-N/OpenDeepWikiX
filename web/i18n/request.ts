@@ -28,6 +28,7 @@ async function loadMessages(locale: Locale) {
   const admin = (await import(`./messages/${locale}/admin.json`)).default;
   const chat = (await import(`./messages/${locale}/chat.json`)).default;
   const subscribe = (await import(`./messages/${locale}/subscribe.json`)).default;
+  const blastRadius = (await import(`./messages/${locale}/blast-radius.json`)).default;
 
   return {
     common,
@@ -45,6 +46,7 @@ async function loadMessages(locale: Locale) {
     admin,
     chat,
     subscribe,
+    blastRadius,
   };
 }
 
