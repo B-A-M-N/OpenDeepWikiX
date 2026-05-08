@@ -123,6 +123,8 @@ export interface ChatRequest {
   deepResearch?: boolean
   /** Answer mode: "fast" | "research" | "map" | "auto". Default: "fast". */
   mode?: string
+  /** Additional repos for cross-repo research/map. Each entry is "owner/repo". */
+  additionalRepos?: string[]
 }
 
 /**
