@@ -82,6 +82,17 @@
     "noModels": "No models available yet",
     "provider": "Provider"
   },
+  "mode": {
+    "fast": "快速",
+    "fastDesc": "从文档索引快速获取答案",
+    "research": "研究",
+    "researchDesc": "跨代码库的深度多轮分析",
+    "map": "地图",
+    "mapDesc": "包含架构图的结构概览",
+    "auto": "自动",
+    "autoDesc": "自动为您的问题选择最佳模式",
+    "shortcutHint": "Alt+{n}"
+  },
   "quote": {
     "icon": "📎",
     "label": "Quoted from：",
